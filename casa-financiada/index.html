@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casa Financiada Sem Susto</title>
+<meta name="claude:search" content="Página de vendas de um curso sobre como construir uma casa financiada pela Caixa, em 11 etapas do terreno à averbação, com aulas ao vivo, planilha de gestão da obra e modelos de contrato. Mostra a linha das etapas, a grade de aulas, os bônus, o preço da turma fundadora, a garantia e perguntas frequentes. Landing page de infoproduto, estilo azul-marinho e âmbar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE engenheiro que já conduziu 40 obras financiadas falando com quem vai construir: direto, honesto, sem promessa milagrosa
+   IDEA a ficha de acompanhamento da obra: uma linha de 11 etapas que a pessoa vai riscando, do terreno à matrícula averbada
+   PICTURE a linha das 11 etapas como um cartão de obra, com a etapa atual marcada e a PCI em destaque
+   COLOUR identidade do Método: azul-marinho #14243A, papel #FFFDF8, âmbar #E8A33D como única luz, verde só para "feito"
+   TYPE Space Grotesk 700 + Inter
+   LAYOUT laptop: título e preço à esquerda, cartão das etapas à direita; celular: título, cartão, preço; seções alternam marinho e papel, barra fixa de compra */
+:root{--navy:#14243A;--deep:#0D1828;--edge:#2A3D5C;--gold:#E8A33D;--gold2:#F4C36E;--paper:#FFFDF8;--sand:#F3EEE3;--ink:#14243A;--soft:#5A6577;--mute:#A9B6CA;--ok:#2F9E68;--line:#E4DCCB;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:12px}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:78px;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.06;letter-spacing:-.02em;margin:0 0 .45em;text-wrap:balance}
+h1{font-size:clamp(34px,4vw,52px)}
+h2{font-size:clamp(28px,3.4vw,44px)}
+h3{font-size:20px;letter-spacing:-.01em}
+p{margin:0 0 1em}
+img{max-width:100%;display:block}
+.wrap{max-width:1180px;margin:0 auto}
+.band{padding:clamp(52px,7vw,100px) max(5vw,16px)}
+.dark{background:var(--navy);color:#F3F0E8}
+.dark .soft,.dark .lead{color:var(--mute)}
+.sand{background:var(--sand)}
+.lead{font-size:clamp(17px,1.5vw,20px);color:var(--soft);max-width:40em}
+.soft{color:var(--soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:58px;padding:0 30px;border-radius:12px;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1E1405;font:700 19px "Space Grotesk",sans-serif;text-decoration:none;text-align:center;box-shadow:0 10px 26px -10px rgba(232,163,61,.7);transition:transform .15s}
+.btn::after{content:"→"}
+.btn:hover{transform:translateY(-1px)}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.seals{display:flex;flex-wrap:wrap;gap:6px 18px;margin:16px 0 0;padding:0;list-style:none;font-size:14px;color:var(--mute)}
+.seals li{padding-left:20px;position:relative}
+.seals li::before{content:"";position:absolute;left:2px;top:6px;width:10px;height:5px;border-left:2px solid var(--ok);border-bottom:2px solid var(--ok);transform:rotate(-45deg)}
+.notice{background:var(--gold);color:#1E1405;text-align:center;font:600 14px Inter,sans-serif;padding:9px 16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:16px max(5vw,16px);background:var(--navy);color:#F3F0E8}
+.brand{display:flex;align-items:center;gap:10px;font:700 19px "Space Grotesk"}
+.brand i{width:30px;height:30px;border-radius:8px;background:var(--gold);display:grid;place-items:center;color:#1E1405;font:700 13px "Space Grotesk";font-style:normal}
+.top span{font-size:14px;color:var(--mute)}
+.hero{background:radial-gradient(800px 420px at 85% 20%,rgba(232,163,61,.13),transparent 65%),var(--navy);color:#F3F0E8;padding:clamp(28px,4vw,56px) max(5vw,16px) clamp(56px,7vw,96px)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:clamp(28px,4vw,60px);align-items:center;max-width:1180px;margin:0 auto}
+.hero h1 b{color:var(--gold)}
+.hero .lead{color:#C9D3E2}
+.price{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:22px 0 16px}
+.price s{color:var(--mute);font-size:19px;white-space:nowrap}
+.price strong{font:700 56px/1 "Space Grotesk";white-space:nowrap}
+.price span{font-size:14px;color:var(--mute);line-height:1.35}
+.card{background:var(--paper);color:var(--ink);border-radius:18px;padding:22px 22px 18px;box-shadow:0 30px 70px -24px rgba(0,0,0,.6);position:relative}
+.card header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:6px}
+.card header b{font:700 18px "Space Grotesk"}
+.card header span{font-size:13px;color:var(--soft)}
+.route{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}
+.route li{display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:15px;font-weight:500}
+.route li i{width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font:700 13px "Space Grotesk";font-style:normal}
+.route li.done i{background:var(--ok);border-color:var(--ok);color:#fff}
+.route li.now i{background:var(--gold);border-color:var(--gold);color:#1E1405;box-shadow:0 0 0 5px rgba(232,163,61,.25)}
+.route li.key{font-weight:700}
+.route li small{display:block;font-size:12px;color:var(--soft);font-weight:500}
+.card footer{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--navy);color:#F3F0E8;font-size:14px}
+.card footer svg{flex:none}
+.card footer b{color:var(--gold2)}
+.pains{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px;margin-top:28px}
+.pain{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;font-size:16px}
+.pain q{display:block;font:600 18px/1.3 "Space Grotesk";margin-bottom:8px;quotes:"“" "”"}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4vw,56px);align-items:start}
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(17em,1fr));gap:14px;margin-top:30px}
+.mod{border:1px solid var(--edge);border-radius:14px;padding:18px 20px;background:rgba(255,255,255,.03)}
+.mod h3{display:flex;gap:10px;align-items:baseline}
+.mod h3 span{color:var(--gold);font-size:15px;white-space:nowrap}
+.mod ul{margin:0;padding-left:18px;color:#D3DBE7;font-size:15px}
+.mod.pci{border-color:var(--gold);background:rgba(232,163,61,.08)}
+.stack{display:grid;gap:12px;margin-top:26px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 20px}
+.item b{font-family:"Space Grotesk";font-size:18px}
+.item p{margin:2px 0 0;font-size:15px;color:var(--soft)}
+.item s{color:var(--soft);white-space:nowrap;font-size:15px}
+.total{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px 20px;font:700 19px "Space Grotesk"}
+.cal{width:100%;border-collapse:collapse;font-size:15px;background:#fff;border-radius:14px;overflow:hidden}
+.cal th,.cal td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.cal th{background:var(--navy);color:#F3F0E8;font:600 14px Inter}
+.cal td:first-child{font-weight:700;white-space:nowrap}
+.scroll{overflow-x:auto}
+.isnt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:26px}
+.isnt div{border-radius:14px;padding:20px 22px;background:#fff;border:1px solid var(--line)}
+.isnt ul{margin:0;padding-left:18px}
+.isnt li{margin-bottom:6px}
+.author{display:grid;grid-template-columns:minmax(0,.6fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.author img{border-radius:18px;aspect-ratio:4/5;object-fit:cover;object-position:50% 12%;width:100%}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:12px;margin:22px 0}
+.nums div{border-top:2px solid var(--gold);padding-top:8px}
+.nums b{display:block;font:700 30px/1.1 "Space Grotesk";white-space:nowrap}
+.nums span{font-size:14px;color:var(--mute)}
+.offer{max-width:640px;margin:0 auto;background:var(--paper);color:var(--ink);border-radius:20px;padding:clamp(24px,4vw,40px);box-shadow:0 30px 70px -24px rgba(0,0,0,.55);text-align:center}
+.offer ul{list-style:none;padding:0;margin:18px 0;text-align:left;display:grid;gap:8px}
+.offer li{padding-left:28px;position:relative}
+.offer li::before{content:"";position:absolute;left:4px;top:7px;width:12px;height:6px;border-left:2.5px solid var(--ok);border-bottom:2.5px solid var(--ok);transform:rotate(-45deg)}
+.offer .price{justify-content:center}
+.offer .price s,.offer .price span{color:var(--soft)}
+.offer .btn{width:100%}
+.guar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center;max-width:820px;margin:0 auto}
+.seal{width:112px;height:112px;border-radius:50%;border:3px solid var(--gold);display:grid;place-items:center;text-align:center;font:700 15px/1.1 "Space Grotesk";color:var(--ink);background:#fff}
+.seal b{display:block;font-size:34px}
+.faq{max-width:820px;margin:26px auto 0}
+.faq details{border-bottom:1px solid var(--line);padding:6px 0}
+.faq summary{cursor:pointer;font:600 18px "Space Grotesk";padding:12px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::after{content:"+";color:#B57618;font-size:22px}
+.faq details[open] summary::after{content:"–"}
+.faq p{color:var(--soft);font-size:16px}
+.final{text-align:center}
+.foot{background:var(--deep);color:var(--mute);font-size:13px;padding:28px max(5vw,16px);text-align:center}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap;padding:10px 16px;background:rgba(13,24,40,.96);color:#F3F0E8;font-size:15px}
+.bar .btn{min-height:46px;font-size:16px;padding:0 20px}
+.center{text-align:center}.center .lead{margin-inline:auto}
+
+.kicker{display:inline-block;font:600 13px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--gold2);border:1px solid rgba(244,195,110,.4);border-radius:99px;padding:5px 12px;margin:0 0 16px}
+.hvis{position:relative;display:grid;place-items:center;padding:10px 0 20px}
+.phone{width:min(300px,78vw);aspect-ratio:9/16;border-radius:34px;padding:9px;background:#0A1320;box-shadow:0 0 0 2px #2A3D5C,0 40px 80px -30px rgba(0,0,0,.8),0 0 120px -20px rgba(232,163,61,.35);transform:rotate(2deg);animation:float 6s ease-in-out infinite}
+.phone video{width:100%;height:100%;object-fit:cover;border-radius:26px;display:block;background:#0D1828}
+.chip{position:absolute;display:flex;align-items:center;gap:10px;background:var(--paper);color:var(--ink);border-radius:14px;padding:9px 14px 9px 9px;font-size:13px;line-height:1.25;box-shadow:0 18px 40px -16px rgba(0,0,0,.6)}
+.chip b{display:block;font:700 14px "Space Grotesk"}
+.chip img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:50% 15%}
+.chip.who{left:0;bottom:18%;animation:float 7s ease-in-out -2s infinite}
+.chip.ok{right:0;top:14%;animation:pop 5s ease-in-out infinite}
+.chip.ok i{width:34px;height:34px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:700}
+@keyframes float{50%{translate:0 -10px}}
+@keyframes pop{0%,8%{opacity:0;transform:scale(.85)}16%,80%{opacity:1;transform:none}92%,100%{opacity:0;transform:scale(.95)}}
+.pulse{animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 10px 26px -10px rgba(232,163,61,.7)}50%{box-shadow:0 10px 26px -10px rgba(232,163,61,.7),0 0 0 9px rgba(232,163,61,.16)}}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.rv.in{opacity:1;transform:none}
+.risk{list-style:none;margin:34px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;position:relative}
+.risk::before{content:"";position:absolute;left:0;right:0;top:23px;height:3px;background:linear-gradient(90deg,var(--gold),#C0392B);transform-origin:left;transform:scaleX(var(--p,0));transition:transform 1.4s ease}
+.risk li{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:62px 18px 18px;font-size:15px}
+.risk li i{position:absolute;top:4px;left:18px;width:40px;height:40px;border-radius:50%;background:var(--navy);color:var(--gold2);display:grid;place-items:center;font:700 16px "Space Grotesk";font-style:normal;box-shadow:0 0 0 5px var(--paper)}
+.risk li b{display:block;font:700 18px/1.25 "Space Grotesk";margin-bottom:6px}
+.risk li em{display:block;font-style:normal;color:#A3341F;font-weight:600;font-size:14px;margin-bottom:10px}
+.risk li span{display:block;border-top:1px dashed var(--line);padding-top:10px;color:var(--soft)}
+.risk li span::before{content:"No curso: ";font-weight:700;color:var(--ok)}
+.vs table,.cmp table{width:100%;border-collapse:collapse;font-size:15px}
+.vs{margin-top:22px}
+.vs th,.vs td,.cmp th,.cmp td{padding:11px 12px;border-bottom:1px solid var(--edge);text-align:left;vertical-align:top}
+.vs th,.cmp th{font:600 13px Inter;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.vs td:first-child,.cmp td:first-child{font-weight:600;color:#F3F0E8}
+.vs td:nth-child(2),.cmp td:nth-child(2){color:var(--mute)}
+.vs td:nth-child(2)::before,.cmp td:nth-child(2)::before{content:"✕ ";color:#E07A5F}
+.vs td:nth-child(3),.cmp td:nth-child(3){color:#F3F0E8}
+.vs td:nth-child(3)::before,.cmp td:nth-child(3)::before{content:"✓ ";color:#5BD08F;font-weight:700}
+.cmp{margin-top:28px;background:rgba(255,255,255,.03);border:1px solid var(--edge);border-radius:16px;padding:6px 16px;overflow-x:auto}
+.cmp td:nth-child(3){font-weight:600}
+.reels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:30px}
+.reel{margin:0}
+.reel video{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:20px;background:var(--navy);box-shadow:0 24px 50px -24px rgba(0,0,0,.5)}
+.reel figcaption{font:600 16px "Space Grotesk";margin-top:10px}
+.route li{transition:background .3s}
+.route li.tick i{animation:tick .5s ease}
+@keyframes tick{40%{transform:scale(1.25)}}
+@media(max-width:900px){.risk{grid-template-columns:repeat(2,minmax(0,1fr))}.risk::before{display:none}.hvis{order:0}.hero .hgrid{gap:22px}}
+@media(max-width:600px){.vs table,.cmp table{font-size:13.5px}.vs th,.vs td,.cmp th,.cmp td{padding:9px 6px}.risk{grid-template-columns:minmax(0,1fr)}.reels{grid-template-columns:repeat(4,72%);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}.reel{scroll-snap-align:start}.phone{width:min(230px,62vw)}.chip{font-size:12px}.chip.who{left:-4px}.chip.ok{right:-4px}.hero h1{font-size:31px}}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.phone,.chip,.pulse{animation:none}.risk::before{transition:none}}
+
+.rent{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:baseline;margin:24px 0 8px;font-weight:600}
+.rent b{font:700 32px "Space Grotesk";color:var(--gold2)}
+.rent input{grid-column:1/-1;width:100%;accent-color:var(--gold);height:28px}
+.paid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 16px}
+.paid div{background:rgba(255,255,255,.04);border:1px solid var(--edge);border-radius:14px;padding:14px 12px}
+.paid span{display:block;font-size:13px;color:var(--mute)}
+.paid b{display:block;font:700 clamp(18px,2vw,24px) "Space Grotesk";color:#FF8A73;white-space:nowrap}
+.years{display:grid;gap:8px}
+.years div{display:grid;grid-template-columns:80px 1fr auto;align-items:center;gap:12px;padding:14px 18px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--edge);font-weight:600}
+.years b{font:700 26px "Space Grotesk";color:var(--mute)}
+.years i{font-style:normal;font-size:22px;color:#E07A5F}
+.years div.y{background:rgba(232,163,61,.12);border-color:var(--gold)}
+.years div.y b{color:var(--gold2)}.years div.y i{color:#5BD08F}
+.years div:not(.y) span{color:var(--mute);text-decoration:line-through}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:clamp(36px,5vw,60px)}
+.stats div{border-top:3px solid var(--gold);padding-top:12px}
+.stats b{display:block;font:700 clamp(28px,3vw,40px)/1.1 "Space Grotesk";color:#F3F0E8}
+.stats span{font-size:15px;color:var(--mute)}
+.reels{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.paid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.hgrid,.two,.author{grid-template-columns:minmax(0,1fr)}.author img{max-width:340px}}
+@media(max-width:600px){.route{grid-template-columns:minmax(0,1fr)}.isnt,.guar{grid-template-columns:minmax(0,1fr)}.seal{margin:0 auto}.item{grid-template-columns:minmax(0,1fr)}.bar span{display:none}.price strong{font-size:46px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+<!-- Meta Pixel -->
+<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");fbq("init","439428815263584");fbq("track","PageView");fbq("track","ViewContent",{content_name:"Casa Financiada Sem Susto",value:197,currency:"BRL"});</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=439428815263584&ev=PageView&noscript=1"/></noscript>
+</head>
+<body>
+<div class="notice">Preço de lançamento R$197 até domingo, 10/01/2027. Aulas ao vivo a partir de 11/01.</div>
+<div class="top"><div class="brand"><i>CF</i>Casa Financiada Sem Susto</div><span>Eng. Civil Elivelton Santos</span></div>
+
+<section class="hero">
+ <div class="hgrid">
+  <div class="hcopy">
+   <p class="kicker rv">2027: R$144,5 bilhões do FGTS para habitação</p>
+   <h1 class="rv">2027 vai ser <b>mais um ano de aluguel</b>, ou o ano da sua casa própria?</h1>
+   <p class="lead rv">O dinheiro para habitação em 2027 já está aprovado. O que segura a maioria das famílias no aluguel é não saber por onde começar e o medo de a obra parar no meio. Eu te mostro as 11 etapas para construir sua casa financiada com segurança, do terreno à averbação.</p>
+   <div class="price rv"><s>R$378</s><strong>R$197</strong><span>preço de lançamento<br>ou 12x de R$20,37 no cartão</span></div>
+   <a class="btn pulse rv cta" href="https://pay.kiwify.com.br/axlUjGp?src=pagina-cfss">Quero sair do aluguel em 2027</a>
+   <ul class="seals rv"><li>Garantia de 30 dias</li><li>Planilha e kits liberados na hora</li><li>Aulas ao vivo e gravadas</li></ul>
+  </div>
+  <div class="hvis">
+   <div class="phone"><video src="v/aluguel.mp4" poster="v/aluguel.jpg" autoplay muted loop playsinline preload="auto" aria-label="Vídeo curto: 2027 vai ser mais um ano de aluguel?"></video></div>
+   <div class="chip who"><img src="autor.jpg" alt="" width="44" height="44"><span><b>Eng. Elivelton Santos</b>+40 obras financiadas</span></div>
+   <div class="chip ok"><i>✓</i><span><b>Medição aprovada</b>repasse liberado</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="band dark" id="conta" style="background:var(--deep)">
+ <div class="wrap two">
+  <div>
+   <h2 class="rv">A conta do aluguel que ninguém faz</h2>
+   <p class="lead rv">Arraste e veja quanto vai embora enquanto a casa própria fica para o ano que vem.</p>
+   <label class="rent rv"><span>Seu aluguel por mês</span><b id="rv">R$1.200</b><input type="range" id="rent" min="500" max="3500" step="50" value="1200" aria-label="Valor do aluguel por mês"></label>
+   <div class="paid rv" id="paid"></div>
+   <p class="soft rv" style="font-size:14px">O aluguel subiu 9,13% em 12 meses até setembro de 2026, quase o dobro da inflação (FipeZAP). A conta acima nem conta esse reajuste.</p>
+  </div>
+  <div>
+   <div class="years rv" id="years"></div>
+   <h3 class="rv" style="font-size:26px;margin-top:22px">Vai adiar até quando?</h3>
+   <p class="rv" style="color:#C9D3E2">A casa ia sair no ano passado. E no outro. Todo ano a mesma promessa, e os filhos crescendo em casa alugada. Sua família merece abrir a porta da própria casa. Você também merece.</p>
+  </div>
+ </div>
+ <div class="wrap stats" id="stats"></div>
+</section>
+
+<section class="band" id="trava">
+ <div class="wrap">
+  <h2 class="rv">O medo que segura no aluguel: a obra travar no meio</h2>
+  <p class="lead rv">Quatro pontos onde quem constrói pela primeira vez perde tempo e dinheiro. O curso tem uma aula para cada um, com o que fazer antes de chegar lá.</p>
+  <ol class="risk" id="risk"></ol>
+ </div>
+</section>
+
+<section class="band dark" id="caminho">
+ <div class="wrap two">
+  <div>
+   <h2 class="rv">O caminho seguro: 11 etapas, nesta ordem</h2>
+   <p class="lead rv">É a ficha que você vai riscando até a casa estar na matrícula. Cada etapa é um módulo, com aula ao vivo, gravação e o material da etapa.</p>
+   <div class="vs rv"><table><thead><tr><th></th><th>Sem um caminho</th><th>Com o curso</th></tr></thead><tbody id="vs"></tbody></table></div>
+  </div>
+  <div class="card rv" aria-label="As 11 etapas da casa financiada">
+   <header><b>Ficha da sua obra financiada</b><span>11 etapas, nesta ordem</span></header>
+   <ol class="route" id="route"></ol>
+   <footer><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="5" width="28" height="24" rx="4" fill="none" stroke="#F4C36E" stroke-width="2"/><path d="M3 12h28M12 12v17M21 12v17" stroke="#F4C36E" stroke-width="2"/></svg><span><b>PCI do zero, na tela.</b> Três aulas só sobre a planilha que a Caixa analisa, com uma casa de 79 m² preenchida ao vivo.</span></footer>
+  </div>
+ </div>
+</section>
+
+<section class="band sand" id="videos">
+ <div class="wrap">
+  <h2 class="rv">Assista em 30 segundos</h2>
+  <p class="lead rv">Uma amostra do jeito de ensinar: direto, com número na tela e a regra da Caixa explicada sem enrolação.</p>
+  <div class="reels" id="reels"></div>
+ </div>
+</section>
+
+<section class="band sand">
+ <div class="wrap">
+  <h2>As perguntas que todo mundo faz, respondidas aula por aula</h2>
+  <p class="lead">Estas dúvidas aparecem o tempo todo em cursos e grupos sobre construção financiada. Cada uma tem uma aula com a resposta.</p>
+  <div class="pains" id="pains"></div>
+ </div>
+</section>
+
+<section class="band dark" id="grade">
+ <div class="wrap">
+  <h2>22 aulas em 11 módulos, uma etapa por módulo</h2>
+  <p class="lead">Cerca de 7 horas de conteúdo direto ao ponto. Cada aula vem com resumo em PDF e o material da etapa.</p>
+  <div class="mods" id="mods"></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap two">
+  <div>
+   <h2>Tudo o que você recebe</h2>
+   <p class="lead">Não é só aula. São as ferramentas que quem está construindo usa toda semana.</p>
+   <p class="soft">Exemplo real da Planilha GO numa casa de 79 m²: o mês mais apertado do caixa aparece antes de a obra começar, no mês 2, com R$24.414 a cobrir antes do repasse do banco. É isso que evita o susto.</p>
+  </div>
+  <div>
+   <div class="stack" id="stack"></div>
+   <div class="total"><span>Tudo isso vale</span><span>R$378</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="band dark" id="compara">
+ <div class="wrap">
+  <h2 class="rv">Por que este curso e não outro de R$197</h2>
+  <p class="lead rv">Comprei e estudei os cursos de construção financiada que mais anunciam. Montei este para cobrir o que faltava neles.</p>
+  <div class="cmp rv"><table><thead><tr><th></th><th>O que se encontra por aí</th><th>Casa Financiada Sem Susto</th></tr></thead><tbody id="cmp"></tbody></table></div>
+ </div>
+</section>
+
+<section class="band sand">
+ <div class="wrap">
+  <h2>As aulas são ao vivo, com você tirando dúvida no fim</h2>
+  <p class="lead">12 encontros às segundas, quartas e sextas, 20h (Brasília). Não pôde ir? A gravação entra na área de membros no dia seguinte.</p>
+  <div class="scroll"><table class="cal"><thead><tr><th>Semana</th><th>Segunda</th><th>Quarta</th><th>Sexta</th></tr></thead><tbody id="cal"></tbody></table></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Antes de comprar, saiba o que é e o que não é</h2>
+  <div class="isnt">
+   <div><h3>É para você se</h3><ul><li>Vai construir a sua casa com financiamento da Caixa (MCMV, Pró-cotista ou SBPE)</li><li>Tem ou vai comprar o terreno e quer saber a ordem certa antes de gastar</li><li>Quer controlar o dinheiro da obra e não depender só da palavra do construtor</li><li>Já começou e quer entender medições, habite-se e averbação</li></ul></div>
+   <div><h3>Não é para você se</h3><ul><li>Procura aprovação de crédito sem renda: isso não existe</li><li>Quer que o curso substitua o engenheiro responsável pela sua obra</li><li>Espera atendimento individual do seu projeto: isso é o Acompanhamento, à parte</li></ul></div>
+  </div>
+ </div>
+</section>
+
+<section class="band dark" id="autor">
+ <div class="wrap author">
+  <img src="autor.jpg" alt="Eng. Civil Elivelton Santos" width="557" height="1280" loading="lazy">
+  <div>
+   <h2>Quem ensina</h2>
+   <p>Sou Elivelton Santos, engenheiro civil, dono da ESANTOS Engenharia e Arquitetura. Há mais de 10 anos conduzo obras financiadas pela Caixa, do primeiro documento à casa averbada na matrícula.</p>
+   <div class="nums"><div><b>+40</b><span>obras financiadas</span></div><div><b>+100</b><span>processos conduzidos</span></div><div><b>R$10 mi</b><span>em operações</span></div><div><b>10+ anos</b><span>de obra</span></div></div>
+   <p class="soft">Tudo no curso vem da cartilha pública de habitação da Caixa e da minha prática de obra. Regras e faixas mudam: quando mudarem, a aula é atualizada.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band dark" id="oferta" style="background:radial-gradient(700px 380px at 50% 0,rgba(232,163,61,.16),transparent 70%),var(--deep)">
+ <div class="offer">
+  <h2>Turma fundadora</h2>
+  <ul id="offerlist"></ul>
+  <div class="price"><s>R$378</s><strong>R$197</strong><span>à vista no Pix<br>ou 12x de R$20,37 no cartão</span></div>
+  <a class="btn cta" id="buy" href="https://pay.kiwify.com.br/axlUjGp?src=pagina-cfss">Garantir minha vaga por R$197</a>
+  <p class="soft" style="font-size:14px;margin:12px 0 0">O preço de lançamento vale até 10/01, quando fecham as inscrições da turma fundadora.</p>
+ </div>
+</section>
+
+<section class="band">
+ <div class="guar">
+  <div class="seal"><span><b>30</b>dias</span></div>
+  <div><h2>Garantia de 30 dias</h2><p class="soft">Assista às aulas, use a planilha e os modelos. Se em até 30 dias você achar que não valeu, pede o reembolso pela plataforma e recebe tudo de volta, sem perguntas.</p></div>
+ </div>
+</section>
+
+<section class="band sand">
+ <div class="wrap">
+  <h2 class="center">Perguntas frequentes</h2>
+  <div class="faq" id="faq"></div>
+ </div>
+</section>
+
+<section class="band dark final">
+ <div class="wrap">
+  <h2>2027 pode ser o último ano de aluguel da sua família</h2>
+  <p class="lead" style="margin-inline:auto">Comece com o caminho certo: 11 etapas, PCI na tela, planilha e modelos prontos. Preço de lançamento R$197 até 10/01.</p>
+  <a class="btn cta" href="https://pay.kiwify.com.br/axlUjGp?src=pagina-cfss">Quero sair do aluguel em 2027</a>
+ </div>
+</section>
+
+<footer class="foot">Casa Financiada Sem Susto · Eng. Civil Elivelton Santos · ESANTOS Engenharia e Arquitetura<br>Material educacional sem vínculo com a Caixa Econômica Federal. Não garante aprovação de crédito nem substitui o responsável técnico da obra. Regras, faixas e taxas mudam e variam por agência e município.<br>Fontes: orçamento do FGTS 2027 aprovado pelo Conselho Curador em 30/10/2026; faixas do MCMV vigentes desde 22/04/2026 (Ministério das Cidades); FipeZAP Locação, setembro de 2026; Déficit Habitacional 2023, Fundação João Pinheiro.</footer>
+
+<div class="bar"><span>Lançamento · R$197 até 10/01</span><a class="btn cta" href="https://pay.kiwify.com.br/axlUjGp?src=pagina-cfss">Garantir vaga</a></div>
+
+<script>
+{
+const etapas=[["Perfil","faixa e FGTS"],["Simulação","quanto financia"],["Custos","além da parcela"],["Aprovação","crédito"],["Terreno","matrícula"],["Projeto e PCI","o que a Caixa analisa"],["Prefeitura","alvará"],["Contrato","assinatura e CNO"],["Obra e medições","PLS e repasses"],["Entrega","habite-se"],["Averbação","casa na matrícula"]];
+document.getElementById('route').innerHTML=etapas.map((e,i)=>`<li class="${i<2?'done':i===2?'now':''}${i===5?' key':''}"><i>${i<2?'✓':i+1}</i><span>${e[0]}<small>${e[1]}</small></span></li>`).join('');
+const pains=[["O valor do terreno entra no financiamento?","Aula 2.1 mostra a simulação de terreno próprio e de terreno com construção, na tela do simulador."],["O terreno ainda está no nome do antigo dono.","Aula 5.1: o que fazer com contrato particular, loteadora e matrícula com pendência."],["Quando eu peço a primeira medição?","Aula 9.1: como a Caixa mede, o que precisa estar pronto e como não travar o repasse."],["Vou pagar juros de obra para sempre?","Aulas 8.1 e 11.1: encargos na fase de obra e o que encerra essa fase."],["Como monto a PCI sem a Caixa devolver?","Aulas 6.2 a 6.4: a PCI explicada parte por parte e preenchida do zero, ao vivo."],["Tem modelo de contrato para o pedreiro?","Aula 8.2 e o kit de contratação: empreita por etapas, recibos e relatório semanal."]];
+document.getElementById('pains').innerHTML=pains.map(p=>`<div class="pain"><q>${p[0]}</q>${p[1]}</div>`).join('');
+const mods=[["Perfil",["Boas-vindas e o mapa das 11 etapas","Você se enquadra? Faixas, renda e FGTS"]],["Simulação",["O simulador da Caixa na tela","Lendo a simulação: SAC, Price e parcela"]],["Custos",["O que não está na parcela","O caixa da obra antes do repasse"]],["Aprovação",["Documentos e correspondente","Onde mais reprovam"]],["Terreno",["A matrícula manda","Rua, água, luz e recuos"]],["Projeto e PCI",["Projetos que o banco exige","PCI parte 1: o orçamento","PCI parte 2: o cronograma","PCI ao vivo, do zero"]],["Prefeitura",["Alvará sem travar"]],["Contrato",["Antes de assinar: encargos, ITBI, CNO","Contratar a mão de obra por etapa"]],["Obra e medições",["Como a Caixa mede e paga","Obra adiantada, atrasada ou parada","Real x previsto na planilha"]],["Entrega",["Habite-se, certidão da obra e ligações"]],["Averbação",["A casa no papel e o fim da fase de obra"]]];
+document.getElementById('mods').innerHTML=mods.map((m,i)=>`<div class="mod${i===5?' pci':''}"><h3><span>Módulo ${i+1}</span>${m[0]}</h3><ul>${m[1].map(a=>`<li>${a}</li>`).join('')}</ul></div>`).join('');
+const stack=[["Curso Casa Financiada Sem Susto","22 aulas das 11 etapas, ao vivo e gravadas, com resumos em PDF",197],["Planilha GO + 3 aulas de uso","Orçamento, cronograma, caixa e medições, com o exemplo de 79 m²",97],["Kit Sem Susto","Checklist das 11 etapas, planilha de custo total, guia das medições, perguntas para o construtor",37],["Kit de contratação","Contrato de empreita por etapas, recibos, proposta e relatório semanal (Word)",47],["Obra do zero à averbação","Uma casa de 79 m² do início ao fim, com custo, caixa e medições",0]];
+document.getElementById('stack').innerHTML=stack.map(s=>`<div class="item"><div><b>${s[0]}</b><p>${s[1]}</p></div>${s[2]?`<s>R$${s[2]}</s>`:'<s>bônus</s>'}</div>`).join('');
+document.getElementById('offerlist').innerHTML=stack.map(s=>`<li>${s[0]}</li>`).join('')+'<li>12 encontros ao vivo da turma fundadora</li><li>Garantia de 30 dias</li>';
+const cal=[["1 · 11 a 15/01","Mapa e perfil","Simulação","Custos e caixa"],["2 · 18 a 22/01","Aprovação","Terreno","Projetos e PCI 1"],["3 · 25 a 29/01","PCI 2: cronograma","PCI ao vivo, do zero","Prefeitura e contrato"],["4 · 01 a 05/02","Mão de obra e medições","Imprevistos e controle","Entrega e averbação"]];
+document.getElementById('cal').innerHTML=cal.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+const faq=[["Funciona para MCMV, Pró-cotista e SBPE?","Sim. As etapas são as mesmas; onde a regra muda entre as linhas, a aula mostra a diferença."],["Já comecei o processo. Ainda serve?","Serve. Você entra na etapa em que está e usa a planilha e os modelos dali em diante. Os módulos de obra, medições, entrega e averbação são os que mais ajudam quem já assinou."],["Sou leigo. Vou entender?","O curso foi feito para quem vai construir a própria casa, não para engenheiros. Cada termo técnico é explicado com exemplo."],["E se eu não puder assistir ao vivo?","Todas as aulas ficam gravadas na área de membros no dia seguinte, com o resumo em PDF."],["Posso tirar dúvidas do meu caso?","Nos encontros da turma fundadora há tempo de perguntas ao fim de cada aula. Para acompanhamento contínuo, com grupo de WhatsApp e encontro semanal de dúvidas por 12 meses, existe o Acompanhamento, oferecido à parte logo depois da compra."],["Preciso de Excel?","A Planilha GO funciona no Excel e também abre no Google Planilhas."],["Por quanto tempo tenho acesso?","Acesso às aulas, à planilha e aos modelos por 1 ano, com as atualizações de regras nesse período."],["Como recebo?","Na hora da compra você recebe o acesso por e-mail. A planilha e os kits já ficam liberados; as aulas entram a partir de 11/01."]];
+
+
+const brl=v=>'R$'+Math.round(v).toLocaleString('pt-BR');
+const rent=document.getElementById('rent'),paid=document.getElementById('paid');
+const drawRent=()=>{const v=+rent.value;document.getElementById('rv').textContent=brl(v);paid.innerHTML=[[1,'1 ano'],[3,'3 anos'],[5,'5 anos'],[10,'10 anos']].map(([n,l])=>`<div><span>${l}</span><b>${brl(v*12*n)}</b></div>`).join('')};
+rent.addEventListener('input',drawRent);drawRent();
+document.getElementById('years').innerHTML=[["2024","A casa ia sair este ano"],["2025","Ficou para o ano que vem"],["2026","Mais um ano de aluguel"]].map(y=>`<div><b>${y[0]}</b><span>${y[1]}</span><i>✕</i></div>`).join('')+'<div class="y"><b>2027</b><span>O ano da sua casa própria?</span><i>?</i></div>';
+document.getElementById('stats').innerHTML=[["R$144,5 bi","do FGTS aprovados para habitação em 2027"],["Até R$13 mil","de renda familiar no Minha Casa Minha Vida, com imóvel até R$600 mil na faixa 4"],["3,66 milhões","de famílias comprometem 30% ou mais da renda com aluguel (FJP, 2023)"]].map(x=>`<div class="rv"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+const risk=[["Terreno com pendência","Crédito aprovado, obra não sai","Matrícula, contrato particular e loteadora: o que conferir antes de pagar o terreno (aula 5.1)."],["PCI devolvida","Semanas perdidas na análise","A PCI preenchida do zero, ao vivo, na tela, com a casa de 79 m² (aulas 6.2 a 6.4)."],["Medição negada","Repasse não vem e o dinheiro é seu","O que precisa estar pronto e como pedir a medição sem travar (aula 9.1)."],["Fase de obra sem fim","Encargos correndo todo mês","Habite-se, ligações e averbação para encerrar a fase de obra (aulas 10.1 e 11.1)."]];
+document.getElementById('risk').innerHTML=risk.map((r,i)=>`<li class="rv"><i>${i+1}</i><b>${r[0]}</b><em>${r[1]}</em><span>${r[2]}</span></li>`).join('');
+const vs=[["Ordem das etapas","Cada um fala uma coisa","Uma sequência só, do terreno à averbação"],["Dinheiro da obra","Descobre o buraco no meio","O mês mais apertado aparece na planilha antes de começar"],["Contratação","Acordo de boca com o pedreiro","Contrato de empreita por etapa e recibos prontos"]];
+document.getElementById('vs').innerHTML=vs.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+const cmp=[["Aulas","Só gravadas","Ao vivo com perguntas, e gravadas"],["Obra real","Para no começo da obra","Uma casa acompanhada até a averbação"],["PCI","Explicada por cima","Três aulas e preenchida do zero na tela"],["Planilha","Não vem ou vem solta","Planilha GO com 3 aulas de uso"],["Modelos","Não vêm","Contrato, recibos, proposta e relatório em Word"],["Garantia","7 dias","30 dias"]];
+document.getElementById('cmp').innerHTML=cmp.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+const reels=[["adiar","Vai adiar até quando?"],["medicao","A Caixa só paga o que já está pronto"],["pci","A PCI que a Caixa analisa"],["etapas","As 11 etapas em 26 segundos"]];
+document.getElementById('reels').innerHTML=reels.map(r=>`<figure class="reel rv"><video src="v/${r[0]}.mp4" poster="v/${r[0]}.jpg" muted loop playsinline preload="none"></video><figcaption>${r[1]}</figcaption></figure>`).join('');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.rv,h2,.item,.pain,.mod').forEach(el=>{el.classList.add('rv');io.observe(el)});
+const rl=document.getElementById('risk');new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){rl.style.setProperty('--p',1);o.disconnect()}},{threshold:.3}).observe(rl);
+const vio=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){v.play().catch(()=>{})}else v.pause()}),{threshold:.5});
+document.querySelectorAll('.reel video').forEach(v=>vio.observe(v));
+document.querySelectorAll('.nums b').forEach(b=>{const m=b.textContent.match(/(\D*)(\d+)(.*)/);if(!m||reduce)return;const [_,a,n,z]=m;const o=new IntersectionObserver(es=>{if(!es[0].isIntersecting)return;o.disconnect();const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/1200);b.textContent=a+Math.round(n*(1-Math.pow(1-k,3)))+z;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)});o.observe(b)});
+if(!reduce){const lis=[...document.querySelectorAll('#route li')];let step=2;setInterval(()=>{lis.forEach((li,i)=>{li.className=(i<step?'done':i===step?'now tick':'')+(i===5?' key':'');li.querySelector('i').textContent=i<step?'✓':i+1});step=(step+1)%12},1400)}
+setTimeout(()=>document.querySelectorAll('.hero .rv').forEach(e=>e.classList.add('in')),60);
+document.getElementById('faq').innerHTML=faq.map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
+}
+</script>
+<script>(function(){var q=location.search.slice(1);document.querySelectorAll('a[href*="pay.kiwify.com.br"]').forEach(function(a){if(q)a.href+=(a.href.indexOf("?")>-1?"&":"?")+q;a.removeAttribute("target");a.addEventListener("click",function(){try{fbq("track","InitiateCheckout",{content_name:"Casa Financiada Sem Susto",value:197,currency:"BRL"})}catch(e){}})})})();</script>
+</body>
+</html>
