@@ -5,43 +5,160 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Compra confirmada · Método Construção Financiada</title>
 <meta name="robots" content="noindex">
+<meta name="description" content="12 meses com um engenheiro que vive construção financiada todos os dias: grupo de WhatsApp e encontro ao vivo toda terça para tirar as dúvidas da sua obra.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#14243A;--deep:#0D1828;--edge:#2A3D5C;--gold:#E8A33D;--gold2:#F4C36E;--paper:#FFFDF8;--sand:#F3EEE3;--soft:#5A6577;--mute:#A9B6CA;--ok:#2F9E68;--line:#E4DCCB;color-scheme:light}
+:root{--navy:#14243A;--deep:#0D1828;--edge:#2A3D5C;--gold:#E8A33D;--gold2:#F4C36E;--paper:#FFFDF8;--sand:#F3EEE3;--soft:#5A6577;--mute:#A9B6CA;--ok:#2F9E68;--bad:#D2553F;--line:#E4DCCB;--wa:#0B141A;--wa2:#1F2C33;--wa3:#005C4B;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--navy);font:17px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0 0 .45em;text-wrap:balance}
-h1{font-size:clamp(30px,4vw,44px)}h2{font-size:clamp(26px,3.2vw,38px)}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.06;letter-spacing:-.02em;margin:0 0 .45em;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,58px)}h2{font-size:clamp(28px,3.6vw,44px)}h3{font-size:21px}
 p{margin:0 0 1em}
-.wrap{max-width:860px;margin:0 auto;padding:0 max(5vw,16px)}
-.ok{background:var(--navy);color:#F3F0E8;padding:40px 0 34px}
-.badge{display:inline-flex;align-items:center;gap:10px;background:rgba(47,158,104,.16);color:#7FE0AE;border:1px solid rgba(127,224,174,.4);border-radius:99px;padding:6px 14px;font-weight:600;font-size:14px;margin-bottom:16px}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
-.steps div{border:1px solid var(--edge);border-radius:14px;padding:14px 16px;font-size:15px;color:#D3DBE7}
-.steps b{display:block;color:var(--gold2);font:700 15px "Space Grotesk";margin-bottom:4px}
-.wait{background:var(--gold);color:#1E1405;text-align:center;font:700 18px "Space Grotesk";padding:14px 16px}
-.offer{padding:44px 0 60px}
-.lead{font-size:19px;color:var(--soft)}
-.box{background:#fff;border:2px solid var(--gold);border-radius:20px;padding:clamp(22px,4vw,36px);box-shadow:0 30px 60px -30px rgba(20,36,58,.35);margin-top:24px}
-.box ul{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:12px}
-.box li{padding-left:32px;position:relative}
-.box li::before{content:"";position:absolute;left:4px;top:7px;width:13px;height:7px;border-left:3px solid var(--ok);border-bottom:3px solid var(--ok);transform:rotate(-45deg)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(5vw,18px)}
+.narrow{max-width:820px}
+.kick{display:inline-flex;align-items:center;gap:8px;font:600 13px/1 Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.kick::before{content:"";width:22px;height:2px;background:currentColor}
+section{padding:clamp(56px,8vw,96px) 0}
+.dark{background:var(--navy);color:#EEF1F6}
+.dark .lead{color:#C3CDDC}
+.lead{font-size:clamp(18px,1.6vw,20px);color:var(--soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:62px;padding:0 30px;border-radius:14px;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1E1405;font:700 19px "Space Grotesk";text-decoration:none;text-align:center;box-shadow:0 14px 30px -12px rgba(232,163,61,.75);transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.under{font-size:14px;color:var(--mute);margin-top:12px}
+/* topo */
+.top{background:var(--deep);color:#C9D3E2;text-align:center;font-size:14px;padding:9px 16px}
+.top b{color:var(--gold2)}
+/* hero */
+.hero{background:radial-gradient(1200px 600px at 75% 10%,#20385A 0%,var(--navy) 50%,var(--deep) 100%);color:#F3F0E8;padding:clamp(40px,6vw,80px) 0 clamp(56px,7vw,90px);overflow:hidden}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(28px,5vw,64px);align-items:center}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero .lead{color:#C9D3E2;max-width:560px}
+.pills{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 28px}
+.pills span{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--edge);background:rgba(255,255,255,.04);border-radius:99px;padding:8px 14px;font-size:15px;color:#E3E8F0}
+.pills svg{width:18px;height:18px;flex:none}
+/* telefone */
+.phone{width:min(340px,100%);margin:0 auto;background:#000;border-radius:44px;padding:12px;box-shadow:0 40px 80px -30px rgba(0,0,0,.8),0 0 0 2px #2A3D5C;position:relative}
+.screen{background:var(--wa);border-radius:34px;overflow:hidden;height:600px;display:flex;flex-direction:column}
+.wahead{background:var(--wa2);display:flex;align-items:center;gap:10px;padding:16px 14px 12px}
+.wahead i{width:38px;height:38px;border-radius:50%;background:var(--navy);display:grid;place-items:center;flex:none;border:2px solid var(--gold)}
+.wahead i svg{width:22px;height:22px}
+.wahead b{display:block;color:#E9EDEF;font:600 14px/1.2 Inter}
+.wahead small{color:#8696A0;font-size:12px}
+.chat{flex:1;padding:14px 10px;display:flex;flex-direction:column;gap:8px;background:#0B141A url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath d='M10 10h4v4h-4zM40 30h3v3h-3zM20 45h2v2h-2z' fill='%23162229'/%3E%3C/svg%3E");overflow:hidden}
+.m{max-width:84%;padding:7px 10px 18px;border-radius:10px;font-size:13.5px;line-height:1.4;color:#E9EDEF;position:relative;opacity:0;transform:translateY(10px);animation:in .45s ease forwards}
+.m small{position:absolute;right:8px;bottom:3px;font-size:10.5px;color:#8696A0}
+.m .who{display:block;font-weight:600;font-size:12.5px;margin-bottom:2px}
+.l{background:var(--wa2);align-self:flex-start;border-top-left-radius:2px}
+.r{background:var(--wa3);align-self:flex-end;border-top-right-radius:2px}
+.doc{display:flex;gap:8px;align-items:center;background:rgba(0,0,0,.18);border-radius:8px;padding:8px;margin:2px 0 4px}
+.doc i{width:28px;height:34px;border-radius:4px;background:#2F9E68;flex:none;display:grid;place-items:center;font:700 9px Inter;color:#fff;font-style:normal}
+.typing{align-self:flex-start;background:var(--wa2);border-radius:10px;padding:10px 14px;display:flex;gap:4px;opacity:0;animation:in .3s ease forwards,out .3s ease forwards}
+.typing span{width:6px;height:6px;border-radius:50%;background:#8696A0;animation:dot 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+.live{align-self:center;background:#182229;color:var(--gold2);font:600 12px Inter;border-radius:8px;padding:6px 12px;opacity:0;animation:in .45s ease forwards}
+@keyframes in{to{opacity:1;transform:none}}
+@keyframes out{to{opacity:0;height:0;padding:0;margin:-8px 0 0}}
+@keyframes dot{50%{transform:translateY(-3px);opacity:.5}}
+.cap{text-align:center;font-size:12.5px;color:var(--mute);margin-top:12px}
+/* dor */
+.pain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:34px}
+.pain div{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 22px 20px;position:relative}
+.pain b{display:block;padding-right:28px;font:700 19px/1.25 "Space Grotesk";margin-bottom:6px}
+.pain p{margin:0;color:var(--soft);font-size:15.5px}
+.pain .n{position:absolute;top:18px;right:20px;font:700 13px "Space Grotesk";color:var(--bad);opacity:.8}
+.quote{margin:40px auto 0;max-width:820px;text-align:center;font:600 clamp(22px,2.6vw,30px)/1.3 "Space Grotesk";letter-spacing:-.01em}
+.quote em{font-style:normal;color:var(--gold);background:linear-gradient(transparent 62%,rgba(232,163,61,.22) 0)}
+/* calculadora */
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:center}
+.panel{background:var(--deep);border:1px solid var(--edge);border-radius:22px;padding:clamp(22px,3vw,32px)}
+.panel label{display:flex;justify-content:space-between;font-size:15px;color:#C9D3E2;margin:0 0 6px}
+.panel label b{color:#fff;font:700 18px "Space Grotesk"}
+.panel input[type=range]{width:100%;accent-color:var(--gold);margin:0 0 22px;height:28px}
+.res{border-top:1px dashed var(--edge);padding-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.res div{background:rgba(255,255,255,.04);border-radius:14px;padding:14px}
+.res small{display:block;font-size:13px;color:var(--mute)}
+.res strong{font:700 clamp(24px,3vw,32px)/1.1 "Space Grotesk"}
+.res .bad strong{color:#FF9B84}.res .good strong{color:#7FE0AE}
+.note{font-size:13px;color:var(--mute);margin:14px 0 0}
+/* como funciona */
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:34px}
+.how div{background:var(--sand);border-radius:20px;padding:26px}
+.how .ic{width:52px;height:52px;border-radius:14px;background:var(--navy);display:grid;place-items:center;margin-bottom:16px}
+.how .ic svg{width:28px;height:28px}
+.how p{margin:0;color:var(--soft);font-size:15.5px}
+/* trilha do ano */
+.year{position:relative;margin-top:36px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.year::before{content:"";position:absolute;left:4%;right:4%;top:22px;height:3px;background:linear-gradient(90deg,var(--gold),var(--ok))}
+.year div{position:relative;text-align:center;font-size:14px;color:#C9D3E2;padding-top:58px}
+.year div::before{content:attr(data-i);position:absolute;left:50%;top:0;transform:translateX(-50%);width:46px;height:46px;border-radius:50%;background:var(--navy);border:3px solid var(--gold);display:grid;place-items:center;font:700 16px/40px "Space Grotesk";color:#fff}
+.year b{display:block;color:#fff;font:700 15px "Space Grotesk";margin-bottom:2px}
+/* comparação */
+.cmp{width:100%;border-collapse:separate;border-spacing:0;margin-top:30px;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;font-size:15.5px}
+.cmp th,.cmp td{padding:15px 16px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.cmp tr:last-child td{border-bottom:0}
+.cmp th{font:700 15px "Space Grotesk";background:var(--sand)}
+.cmp th.us,.cmp td.us{background:#FFF6E6}
+.cmp th.us{background:var(--gold);color:#1E1405}
+.cmp td:first-child{font-weight:600;width:28%}
+.y{color:var(--ok);font-weight:700}.x{color:var(--bad);font-weight:700}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* autor */
+.author{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,56px);align-items:center}
+.author img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:24px;box-shadow:0 30px 60px -30px rgba(20,36,58,.5)}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
+.nums div{background:var(--sand);border-radius:14px;padding:14px 12px;text-align:center}
+.nums strong{display:block;font:700 26px/1 "Space Grotesk";color:var(--navy)}
+.nums small{font-size:13px;color:var(--soft)}
+/* oferta */
+.offer{background:radial-gradient(900px 500px at 50% 0%,#20385A,var(--navy) 60%,var(--deep));color:#F3F0E8}
+.box{max-width:640px;margin:30px auto 0;background:var(--paper);color:var(--navy);border-radius:24px;padding:clamp(24px,4vw,40px);box-shadow:0 40px 80px -30px rgba(0,0,0,.6);border:3px solid var(--gold)}
+.box ul{list-style:none;padding:0;margin:0 0 22px;display:grid;gap:13px}
+.box li{padding-left:34px;position:relative}
+.box li::before{content:"";position:absolute;left:5px;top:7px;width:14px;height:7px;border-left:3px solid var(--ok);border-bottom:3px solid var(--ok);transform:rotate(-45deg)}
 .box li b{font-family:"Space Grotesk"}
-.price{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:8px 0 18px}
-.price strong{font:700 52px/1 "Space Grotesk"}
+.price{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:6px 0 20px;padding-top:18px;border-top:1px dashed var(--line)}
+.price strong{font:700 58px/1 "Space Grotesk"}
 .price span{color:var(--soft);font-size:15px;line-height:1.35}
-.btn{display:flex;align-items:center;justify-content:center;min-height:60px;padding:0 24px;border-radius:12px;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1E1405;font:700 19px "Space Grotesk";text-decoration:none;text-align:center;box-shadow:0 10px 26px -10px rgba(232,163,61,.7)}
-.no{display:block;text-align:center;margin-top:16px;color:var(--soft);font-size:15px}
-.why{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:28px}
-.why div{background:var(--sand);border-radius:14px;padding:16px 18px;font-size:15px}
-.why b{display:block;font:700 17px "Space Grotesk";margin-bottom:4px}
-.small{font-size:14px;color:var(--soft)}
-a:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
-@media(max-width:640px){.steps,.why{grid-template-columns:minmax(0,1fr)}}
+.box .btn{width:100%}
+.seal{display:flex;gap:14px;align-items:center;margin-top:20px;font-size:14.5px;color:var(--soft)}
+.seal i{flex:none;width:58px;height:58px;border-radius:50%;border:3px solid var(--gold);display:grid;place-items:center;font:700 13px/1 "Space Grotesk";color:var(--navy);text-align:center;font-style:normal}
+/* fit */
+.fit{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:30px}
+.fit div{border-radius:18px;padding:24px}
+.fit .ok{background:#EAF6EF}.fit .no{background:#FBEDEA}
+.fit ul{margin:0;padding-left:20px}.fit li{margin:6px 0}
+/* faq */
+details{border-bottom:1px solid var(--line);padding:18px 0}
+summary{cursor:pointer;font:600 18px "Space Grotesk";list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::after{content:"+";color:var(--gold);font-size:24px;line-height:1}
+details[open] summary::after{content:"–"}
+details p{margin:10px 0 0;color:var(--soft)}
+footer{background:var(--deep);color:var(--mute);font-size:13px;padding:30px 0 100px}
+footer a{color:var(--gold2)}
+/* barra fixa */
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(13,24,40,.96);backdrop-filter:blur(8px);border-top:1px solid var(--edge);padding:10px max(4vw,14px);display:flex;align-items:center;justify-content:space-between;gap:14px;z-index:20;transform:translateY(110%);transition:transform .3s}
+.bar.on{transform:none}
+.bar p{margin:0;color:#E3E8F0;font-size:15px;line-height:1.3}
+.bar p b{color:var(--gold2);font-family:"Space Grotesk"}
+.bar .btn{min-height:48px;font-size:16px;padding:0 20px;white-space:nowrap}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}
+.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.m,.typing,.live{animation:none!important;opacity:1;transform:none}.typing{display:none}.rv{opacity:1;transform:none}}
+@media(max-width:900px){.hgrid,.calc,.author{grid-template-columns:minmax(0,1fr)}.pain,.how{grid-template-columns:minmax(0,1fr)}.year{grid-template-columns:minmax(0,1fr);gap:0}.year::before{left:22px;right:auto;top:10px;bottom:10px;width:3px;height:auto;background:linear-gradient(180deg,var(--gold),var(--ok))}.year div{text-align:left;padding:4px 0 18px 64px;min-height:56px}.year div::before{left:0;transform:none}.nums{grid-template-columns:repeat(2,minmax(0,1fr))}.fit{grid-template-columns:minmax(0,1fr)}.screen{height:540px}}
+@media(max-width:560px){.bar p span{display:none}.res{grid-template-columns:1fr}}
+.ok{background:var(--deep);color:#F3F0E8;padding:34px 0 30px}.ok h1{font-size:clamp(26px,3.4vw,38px)}.ok .wrap{max-width:860px}
+.badge{display:inline-flex;align-items:center;gap:10px;background:rgba(47,158,104,.16);color:#7FE0AE;border:1px solid rgba(127,224,174,.4);border-radius:99px;padding:6px 14px;font-weight:600;font-size:14px;margin-bottom:14px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}.steps div{border:1px solid var(--edge);border-radius:14px;padding:14px 16px;font-size:15px;color:#D3DBE7}.steps b{display:block;color:var(--gold2);font:700 15px "Space Grotesk";margin-bottom:4px}
+.wait{background:var(--gold);color:#1E1405;text-align:center;font:700 18px "Space Grotesk";padding:14px 16px}
+.skip{display:block;text-align:center;margin:18px auto 0;color:#C9D3E2;font-size:15px}
+@media(max-width:640px){.steps{grid-template-columns:minmax(0,1fr)}}
 </style>
 <!-- Meta Pixel -->
-<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");fbq("init","439428815263584");fbq("track","PageView");</script>
+<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");fbq("init","439428815263584");fbq("track","PageView");fbq("track","ViewContent",{content_name:"Acompanhamento 12 meses",value:397,currency:"BRL"});</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=439428815263584&ev=PageView&noscript=1"/></noscript>
 </head>
 <body>
 <section class="ok">
@@ -56,30 +173,212 @@ a:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
   </div>
  </div>
 </section>
-<div class="wait">Espere! Antes de sair, uma oferta só para quem acabou de entrar</div>
-<section class="offer">
- <div class="wrap">
-  <h2>Quer construir com um engenheiro do seu lado até a casa ficar pronta?</h2>
-  <p class="lead">O curso te dá o caminho. Mas toda obra tem uma dúvida que só aparece no seu caso: a matrícula do seu terreno, a PCI que voltou, a medição que não saiu. No Acompanhamento, você leva essa dúvida direto para mim, toda semana, por 12 meses.</p>
-  <div class="box">
-   <h3 style="font-size:24px">Acompanhamento 12 meses</h3>
-   <ul>
-    <li><b>Grupo de WhatsApp por 12 meses</b> com o Eng. Elivelton Santos e a turma que está construindo junto com você</li>
-    <li><b>Encontro ao vivo toda semana</b>, às terças, 20h, a partir de 09/02/2027, para tirar as dúvidas do seu caso</li>
-    <li><b>Gravação de todos os encontros</b>, para assistir quando puder</li>
-    <li><b>Do terreno à averbação:</b> dúvida de documento, PCI, contrato, medição, habite-se ou averbação</li>
-   </ul>
-   <div class="price"><strong>R$397</strong><span>ou 12x de R$41,06<br>menos de R$34 por mês de acompanhamento</span></div>
-   <a class="btn" id="yes" href="https://pay.kiwify.com.br/yTImt0v?src=obrigado">Sim, quero o engenheiro comigo por 12 meses</a>
-   <a class="no" href="https://members.kiwify.com/">Não, obrigado. Quero só o curso por enquanto</a>
+<div class="wait">Espere! Antes de sair: você não precisa construir sozinho</div>
+
+
+<section class="hero">
+ <div class="wrap hgrid">
+  <div>
+   <span class="kick">Oferta para alunos do curso</span>
+   <h1>Não construa sua casa financiada <em>sozinho</em>.</h1>
+   <p class="lead">Durante 12 meses, tenha do seu lado um engenheiro que vive esse processo todos os dias: grupo de WhatsApp para mandar suas dúvidas e um encontro ao vivo toda semana para resolver o seu caso, do terreno às chaves.</p>
+   <div class="pills">
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="#7FE0AE" stroke-width="2"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.3-4.4A9 9 0 1 1 21 12z"/></svg>Grupo de WhatsApp</span>
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="#F4C36E" stroke-width="2"><rect x="3" y="5" width="18" height="13" rx="2"/><path d="M10 9l5 2.5-5 2.5z" fill="#F4C36E"/></svg>Ao vivo toda terça</span>
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="#C9D3E2" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>12 meses</span>
+   </div>
+   <a class="btn" href="https://pay.kiwify.com.br/yTImt0v?src=obrigado">Quero o acompanhamento</a>
+   <p class="under">R$397 ou 12x de R$41,06 · garantia de 7 dias</p>
   </div>
-  <div class="why">
-   <div><b>Por que agora?</b>Quem entra antes da primeira aula já chega com o grupo montado e tira dúvida desde o primeiro módulo.</div>
-   <div><b>Quanto custa errar?</b>Uma medição negada ou uma PCI devolvida custam semanas de obra parada e juros correndo. Uma resposta certa na hora evita isso.</div>
+  <div>
+   <div class="phone" aria-label="Exemplo de conversa no grupo">
+    <div class="screen">
+     <div class="wahead"><i><svg viewBox="0 0 24 24" fill="none" stroke="#E8A33D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M6 10v9h12v-9" stroke="#fff"/><path d="M9.5 14l2 2 3.5-4"/></svg></i><div><b>Acompanhamento · Construção Financiada</b><small>Eng. Elivelton, você e a turma</small></div></div>
+     <div class="chat">
+      <div class="m l" style="animation-delay:.6s"><span class="who" style="color:#F4C36E">Aluna · fase de aprovação</span>A Caixa devolveu minha PCI. Disseram que o cronograma não bate com o orçamento 😩<small>19:02</small></div>
+      <div class="m l" style="animation-delay:1.6s"><div class="doc"><i>XLS</i><span>PCI_minha_casa.xlsx</span></div><small>19:02</small></div>
+      <div class="typing" style="animation-delay:2.4s,4s"><span></span><span></span><span></span></div>
+      <div class="m r" style="animation-delay:4.1s"><span class="who" style="color:#7FE0AE">Eng. Elivelton</span>Acontece muito. Já vi o ponto: a cobertura ficou com 0% no mês 4. Terça, às 20h, eu abro sua PCI na tela e a gente ajusta junto.<small>19:41</small></div>
+      <div class="m l" style="animation-delay:5.6s"><span class="who" style="color:#9AD0FF">Aluno · obra na 2ª medição</span>Passei por isso mês passado. Depois de corrigir, liberou 👍<small>19:44</small></div>
+      <div class="live" style="animation-delay:6.8s">● Terça, 20h · encontro ao vivo</div>
+      <div class="m l" style="animation-delay:7.8s"><span class="who" style="color:#F4C36E">Aluna · fase de aprovação</span>Reenviei e aprovou! Agora é o contrato 🙏<small>21:15</small></div>
+     </div>
+    </div>
+   </div>
+   <p class="cap">Exemplo ilustrativo de como funciona o grupo</p>
   </div>
-  <p class="small" style="margin-top:24px">O Acompanhamento não substitui o responsável técnico da sua obra e não garante aprovação de crédito. Pagamento pela Kiwify, com 7 dias de garantia.</p>
  </div>
 </section>
-<script>(function(){var q=location.search.slice(1);var a=document.getElementById('yes');if(q)a.href+="&"+q;a.addEventListener('click',function(){try{fbq("track","InitiateCheckout",{content_name:"Acompanhamento 12 meses",value:397,currency:"BRL"})}catch(e){}})})();</script>
+
+<section>
+ <div class="wrap">
+  <span class="kick">Onde a obra trava</span>
+  <h2 class="rv">Construir financiado sozinho é caro.<br>Cada dúvida sem resposta vira semana parada.</h2>
+  <p class="lead rv" style="max-width:760px">Você não trava por falta de vontade. Você trava porque cada etapa tem uma regra, um documento e um prazo, e ninguém te avisa antes.</p>
+  <div class="pain">
+   <div class="rv"><span class="n">01</span><b>A Caixa devolve e não explica</b><p>PCI, projeto ou documento do terreno volta com uma pendência que você não entende. E o gerente demora dias para responder.</p></div>
+   <div class="rv"><span class="n">02</span><b>Aluguel e obra ao mesmo tempo</b><p>Todo mês parado é mais um aluguel pago, mais juros de obra e mais pressão no orçamento da família.</p></div>
+   <div class="rv"><span class="n">03</span><b>Medição que não libera</b><p>Pediu a vistoria cedo, a etapa não fechou e o repasse não veio. O pedreiro quer receber na sexta.</p></div>
+   <div class="rv"><span class="n">04</span><b>Cada um fala uma coisa</b><p>O corretor diz uma coisa, o vídeo diz outra, o vizinho diz uma terceira. E quem assina e paga é você.</p></div>
+   <div class="rv"><span class="n">05</span><b>Curso sem ninguém do outro lado</b><p>Você assistiu às aulas, mas o seu caso tem um detalhe que a aula não cobre. E não tem a quem perguntar.</p></div>
+   <div class="rv"><span class="n">06</span><b>Medo de errar e perder dinheiro</b><p>Terreno, contrato com o pedreiro, INSS da obra, habite-se. Um erro em qualquer um deles custa milhares de reais.</p></div>
+  </div>
+  <p class="quote rv">Você não precisa de mais um curso. Precisa de <em>alguém que olhe o seu caso</em> e diga qual é o próximo passo.</p>
+ </div>
+</section>
+
+<section class="dark">
+ <div class="wrap calc">
+  <div>
+   <span class="kick">Faça a conta</span>
+   <h2 class="rv">Quanto custa cada mês de obra travada?</h2>
+   <p class="lead">Enquanto a casa não fica pronta, o aluguel continua. Mexa nos valores e compare com o acompanhamento.</p>
+   <p class="lead" style="font-size:17px">Mais um ano de aluguel em 2027, com o aluguel subindo 9,13% em 12 meses (quase o dobro da inflação), é o preço de adiar. Errar sozinho no meio do caminho é o preço de não ter ajuda.</p>
+  </div>
+  <div class="panel">
+   <label for="al">Seu aluguel por mês <b id="alv">R$1.200</b></label>
+   <input id="al" type="range" min="500" max="4000" step="50" value="1200">
+   <label for="me">Meses de atraso na obra <b id="mev">3 meses</b></label>
+   <input id="me" type="range" min="1" max="12" step="1" value="3">
+   <div class="res">
+    <div class="bad"><small>Aluguel pago a mais</small><strong id="cost">R$3.600</strong></div>
+    <div class="good"><small>12 meses de acompanhamento</small><strong>R$397</strong></div>
+   </div>
+   <p class="note" id="ratio">O acompanhamento custa menos que 1 mês do seu aluguel.</p>
+   <p class="note">Conta de exemplo, só com o aluguel. Juros de obra e retrabalho não entram e deixam o atraso ainda mais caro.</p>
+  </div>
+ </div>
+</section>
+
+<section>
+ <div class="wrap">
+  <span class="kick">Como funciona</span>
+  <h2 class="rv">Três formas de ter ajuda durante 12 meses</h2>
+  <div class="how">
+   <div class="rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#7FE0AE" stroke-width="2"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.3-4.4A9 9 0 1 1 21 12z"/><path d="M8 11h8M8 14h5"/></svg></span><h3>Grupo de WhatsApp</h3><p>Mande sua dúvida com foto, print ou documento, no dia em que ela aparecer. Você entra com o Eng. Elivelton e com a turma que está construindo junto, cada um em uma etapa.</p></div>
+   <div class="rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#F4C36E" stroke-width="2"><rect x="3" y="5" width="18" height="13" rx="2"/><path d="M10 9l5 2.5-5 2.5z" fill="#F4C36E"/></svg></span><h3>Ao vivo toda terça, 20h</h3><p>Um encontro por semana para tirar as dúvidas do seu caso, com a tela aberta: PCI, orçamento, contrato, medição. A partir de 09/02/2027, durante os 12 meses.</p></div>
+   <div class="rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#C9D3E2" stroke-width="2"><path d="M4 5h16v14H4z"/><path d="M4 9h16M9 9v10"/></svg></span><h3>Todas as gravações</h3><p>Não pôde ir ao vivo? A gravação fica na área de membros. As respostas de um ajudam todo mundo que vai passar pela mesma etapa.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="dark">
+ <div class="wrap">
+  <span class="kick">O seu ano</span>
+  <h2 class="rv">Com você em todas as etapas, do terreno às chaves</h2>
+  <p class="lead" style="max-width:720px">Em 12 meses dá para atravessar quase toda a obra financiada. Em cada etapa, você tem a quem perguntar antes de assinar, pagar ou pedir vistoria.</p>
+  <div class="year">
+   <div data-i="1"><b>Perfil e simulação</b>Faixa, renda e valor possível</div>
+   <div data-i="2"><b>Terreno</b>Documentos e o que conferir</div>
+   <div data-i="3"><b>Projeto e PCI</b>Orçamento e cronograma</div>
+   <div data-i="4"><b>Aprovação</b>Pendências da Caixa</div>
+   <div data-i="5"><b>Contrato</b>Assinatura e juros de obra</div>
+   <div data-i="6"><b>Medições</b>Vistoria e repasse</div>
+   <div data-i="7"><b>Habite-se</b>Averbação e chaves</div>
+  </div>
+ </div>
+</section>
+
+<section>
+ <div class="wrap">
+  <span class="kick">Compare</span>
+  <h2 class="rv">As três formas de construir financiado</h2>
+  <div class="scroll">
+  <table class="cmp">
+   <tr><th></th><th>Sozinho</th><th>Assessoria particular</th><th class="us">Acompanhamento 12 meses</th></tr>
+   <tr><td>Quem responde suas dúvidas</td><td>Ninguém, só a internet</td><td>Um profissional dedicado</td><td class="us">Eng. Elivelton e a turma</td></tr>
+   <tr><td>Quando você pergunta</td><td><span class="x">✕</span> Espera o gerente</td><td><span class="y">✓</span> Quando precisar</td><td class="us"><span class="y">✓</span> No grupo, todo dia, e ao vivo toda terça</td></tr>
+   <tr><td>Seu caso olhado na tela</td><td><span class="x">✕</span></td><td><span class="y">✓</span></td><td class="us"><span class="y">✓</span> Nos encontros ao vivo</td></tr>
+   <tr><td>Aprende com a obra dos outros</td><td><span class="x">✕</span></td><td><span class="x">✕</span></td><td class="us"><span class="y">✓</span> Cada um em uma etapa</td></tr>
+   <tr><td>Quanto custa</td><td>O preço dos erros</td><td>Cerca de 3% da obra (R$7.500 numa obra de R$250 mil)</td><td class="us"><b>R$397 por 12 meses</b></td></tr>
+  </table>
+  </div>
+  <p class="note" style="color:var(--soft)">O valor da assessoria é a faixa que o próprio Eng. Elivelton cobra nos serviços presenciais da ESANTOS.</p>
+ </div>
+</section>
+
+<section style="background:var(--sand)">
+ <div class="wrap author">
+  <img src="../autor.jpg" alt="Eng. Civil Elivelton Santos">
+  <div>
+   <span class="kick">Quem vai estar do seu lado</span>
+   <h2>Eng. Civil Elivelton Santos</h2>
+   <p class="lead">Engenheiro da ESANTOS Engenharia e Arquitetura. Há mais de 10 anos o meu dia é este: aprovar projeto na Caixa, montar PCI, acompanhar medição, resolver pendência e entregar casa financiada.</p>
+   <p>No acompanhamento eu respondo com o que vejo acontecer na prática, obra após obra. Não é teoria de quem nunca pisou num canteiro.</p>
+   <div class="nums">
+    <div><strong>10+</strong><small>anos</small></div>
+    <div><strong>40+</strong><small>obras financiadas</small></div>
+    <div><strong>100+</strong><small>processos</small></div>
+    <div><strong>R$10 mi</strong><small>em operações</small></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="offer" id="oferta">
+ <div class="wrap">
+  <div style="text-align:center"><span class="kick">A oferta</span><h2>Acompanhamento 12 meses</h2><p class="lead" style="color:#C9D3E2">Método Construção Financiada</p></div>
+  <div class="box">
+   <ul>
+    <li><b>Grupo de WhatsApp por 12 meses</b> com o Eng. Elivelton e a turma, para mandar dúvidas com foto e documento</li>
+    <li><b>Encontro ao vivo toda terça, 20h</b>, a partir de 09/02/2027, para resolver o seu caso com a tela aberta</li>
+    <li><b>Todas as gravações</b> na área de membros, por 12 meses</li>
+    <li><b>Acesso imediato</b>: o link do grupo chega na área de membros logo após a compra</li>
+   </ul>
+   <div class="price"><strong>R$397</strong><span>ou 12x de R$41,06<br>cerca de R$1,09 por dia de acompanhamento</span></div>
+   <a class="btn" href="https://pay.kiwify.com.br/yTImt0v?src=obrigado">Quero o acompanhamento</a>
+   <div class="seal"><i>7 dias</i><span>Garantia de 7 dias. Entrou, participou e viu que não é para você? Peça o reembolso dentro de 7 dias e você recebe 100% de volta.</span></div>
+  </div>
+  <a class="skip" href="https://members.kiwify.com/">Não, obrigado. Quero só o curso por enquanto</a>
+  <p class="under" style="text-align:center;margin-top:22px;display:none">Ainda não tem o curso? As 22 aulas das 11 etapas estão no <a href="../?src=obrigado" style="color:var(--gold2)">Método Construção Financiada</a> (R$197).</p>
+ </div>
+</section>
+
+<section>
+ <div class="wrap narrow">
+  <h2>É para você?</h2>
+  <div class="fit">
+   <div class="ok"><h3>É para você se</h3><ul><li>Vai construir financiado nos próximos meses</li><li>Já começou e está travado em alguma etapa</li><li>Quer alguém experiente para perguntar antes de assinar ou pagar</li><li>Fez algum curso e ficou sem ter a quem perguntar</li></ul></div>
+   <div class="no"><h3>Não é para você se</h3><ul><li>Procura garantia de aprovação de crédito (ninguém pode prometer isso)</li><li>Quer um responsável técnico pela sua obra</li><li>Não pretende construir nos próximos 12 meses</li></ul></div>
+  </div>
+ </div>
+</section>
+
+<section style="padding-top:0">
+ <div class="wrap narrow">
+  <h2>Perguntas frequentes</h2>
+  <details><summary>Preciso ter o curso para entrar no acompanhamento?</summary><p>Não. O acompanhamento funciona sozinho. Quem tem o curso aproveita mais, porque já conhece as 11 etapas e chega com perguntas mais certeiras.</p></details>
+  <details><summary>Quando começa?</summary><p>O grupo de WhatsApp é liberado logo após a compra, na área de membros. Os encontros ao vivo acontecem toda terça-feira, às 20h (Brasília), a partir de 09/02/2027.</p></details>
+  <details><summary>Como mando minha dúvida?</summary><p>No grupo, com a etapa em que você está e, se puder, foto, print ou o documento. O que precisa de tela aberta é resolvido ao vivo na terça. Para aproveitar melhor, mande até segunda-feira.</p></details>
+  <details><summary>E se eu não puder assistir ao vivo?</summary><p>Todas as gravações ficam na área de membros. Você pode mandar a dúvida antes e assistir à resposta depois.</p></details>
+  <details><summary>O acompanhamento substitui o engenheiro da minha obra?</summary><p>Não. Ele não substitui o responsável técnico nem a assinatura de projeto. Ele te ajuda a entender cada etapa, decidir com segurança e conversar melhor com a Caixa, o construtor e o engenheiro da obra.</p></details>
+  <details><summary>Vocês garantem a aprovação do financiamento?</summary><p>Não. A aprovação depende da análise da Caixa sobre a sua renda e documentos. O acompanhamento te ajuda a chegar preparado e a evitar os erros que mais atrasam.</p></details>
+  <details><summary>Como funciona a garantia?</summary><p>Você tem 7 dias para pedir o reembolso pela Kiwify, sem precisar explicar o motivo.</p></details>
+ </div>
+</section>
+
+<footer>
+ <div class="wrap">
+  <p>Acompanhamento 12 meses · Método Construção Financiada · Eng. Civil Elivelton Santos · ESANTOS Engenharia e Arquitetura.</p>
+  <p>Fonte do aluguel: Índice FipeZAP de locação, 12 meses até setembro de 2026 (+9,13%, contra 4,58% do IPCA). A conversa no WhatsApp desta página é um exemplo ilustrativo. O acompanhamento não substitui o responsável técnico da obra e não garante aprovação de crédito.</p>
+ </div>
+</footer>
+
+<div class="bar" id="bar"><p><b>Acompanhamento 12 meses</b><span> · WhatsApp + ao vivo toda terça</span><br>R$397 ou 12x de R$41,06</p><a class="btn" href="https://pay.kiwify.com.br/yTImt0v?src=obrigado">Quero</a></div>
+
+<script>
+(function(){
+ var f=function(n){return "R$"+n.toLocaleString("pt-BR")};
+ var al=document.getElementById("al"),me=document.getElementById("me");
+ function up(){var a=+al.value,m=+me.value,c=a*m;document.getElementById("alv").textContent=f(a);document.getElementById("mev").textContent=m+(m>1?" meses":" mês");document.getElementById("cost").textContent=f(c);var r=Math.round(c/397*10)/10;document.getElementById("ratio").textContent=a>=397?"O acompanhamento custa menos que 1 mês do seu aluguel. Esse atraso sairia "+r.toLocaleString("pt-BR")+"x mais caro.":"Esse atraso sairia "+r.toLocaleString("pt-BR")+"x o valor do acompanhamento."}
+ al.oninput=me.oninput=up;up();
+ var bar=document.getElementById("bar"),off=document.getElementById("oferta");
+ addEventListener("scroll",function(){var r=off.getBoundingClientRect();bar.classList.toggle("on",scrollY>700&&!(r.top<innerHeight&&r.bottom>0))},{passive:true});
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.15});
+ document.querySelectorAll(".rv").forEach(function(el){io.observe(el)});
+ var q=location.search.slice(1);
+ document.querySelectorAll('a[href*="pay.kiwify.com.br"]').forEach(function(a){if(q)a.href+="&"+q;a.addEventListener("click",function(){try{fbq("track","InitiateCheckout",{content_name:"Acompanhamento 12 meses",value:397,currency:"BRL"})}catch(e){}})});
+})();
+</script>
 </body>
 </html>
