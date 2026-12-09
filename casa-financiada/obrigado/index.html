@@ -191,6 +191,11 @@ footer a{color:var(--gold2)}
 .gal .ig svg{width:20px;height:20px}
 @media(max-width:900px){.gal .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:520px){.gal .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+.gal .feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:26px}
+.gal .feat figure{aspect-ratio:3/4}
+.gal .feat figure.big figcaption{font-size:13.5px;padding:7px 12px;left:10px;bottom:10px;right:10px;border-radius:12px}
+.gal .new{display:inline-block;background:#E8A33D;color:#1E1405;font:700 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:3px 7px;margin-right:6px}
+@media(max-width:620px){.gal .feat{grid-template-columns:repeat(2,minmax(0,1fr))}.gal .feat figure.big{grid-column:1/-1;aspect-ratio:4/5}}
 .ok{background:var(--deep);color:#F3F0E8;padding:34px 0 30px}.ok h1{font-size:clamp(26px,3.4vw,38px)}.ok .wrap{max-width:860px}
 .badge{display:inline-flex;align-items:center;gap:10px;background:rgba(47,158,104,.16);color:#7FE0AE;border:1px solid rgba(127,224,174,.4);border-radius:99px;padding:6px 14px;font-weight:600;font-size:14px;margin-bottom:14px}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}.steps div{border:1px solid var(--edge);border-radius:14px;padding:14px 16px;font-size:15px;color:#D3DBE7}.steps b{display:block;color:var(--gold2);font:700 15px "Space Grotesk";margin-bottom:4px}
@@ -401,6 +406,11 @@ footer a{color:var(--gold2)}
   <span class="gk">Prova de obra entregue</span>
   <h2>Casas financiadas que a ESANTOS já entregou</h2>
   <p class="gl">Quem vai responder as suas dúvidas é quem constrói e entrega casa financiada de verdade. Algumas das obras recentes:</p>
+    <div class="feat">
+   <figure class="big"><img src="../entregas/familia.jpg" alt="Eng. Elivelton com a família na entrega da casa" loading="lazy"><figcaption><span class="new">Entrega recente</span>A família na porta da casa nova, no dia da entrega das chaves</figcaption></figure>
+   <figure><img src="../entregas/fachada-preta.jpg" alt="Fachada da casa entregue, com laço na porta" loading="lazy"><figcaption>Pronta para a entrega</figcaption></figure>
+   <figure><img src="../entregas/interior-entrega.jpg" alt="Eng. Elivelton apresentando a casa à cliente" loading="lazy" style="object-position:40% 50%"><figcaption>Apresentando a casa à cliente</figcaption></figure>
+  </div>
   <div class="grid">
    <figure><img src="../entregas/casa1.jpg" alt="Fachada de casa entregue pela ESANTOS" loading="lazy"><figcaption>Fachada</figcaption></figure>
    <figure><img src="../entregas/casa2.jpg" alt="Casa entregue pela ESANTOS ao entardecer" loading="lazy"><figcaption>Fachada</figcaption></figure>
