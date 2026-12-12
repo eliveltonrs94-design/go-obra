@@ -72,15 +72,33 @@ function faixa(renda) {
   if (renda <= 13000) return { f: 'Faixa 4 do Minha Casa Minha Vida', taxa: 10, teto: 600000, sub: false };
   return { f: 'SBPE (renda acima do Minha Casa Minha Vida)', taxa: 11.38, teto: null, sub: false };
 }
+const PRO = { f: 'Pró-cotista', taxa: 8.66, teto: null, sub: false };
+/* Programa que vale para a família: MCMV pela renda; sem MCMV, Pró-cotista (3+ anos de FGTS) ou SBPE */
+function programa() {
+  const r = num(V.renda), fx = faixa(r);
+  if (V.primeiro === 'nao' && r <= 13000) return V.fgts3 === 'sim' ? { ...PRO, motivo: 'Como vocês já têm imóvel ou financiamento, o Minha Casa Minha Vida não vale.' } : { ...faixa(99999), motivo: 'Como vocês já têm imóvel ou financiamento, o Minha Casa Minha Vida não vale.' };
+  if (r > 13000 && V.fgts3 === 'sim') return { ...PRO, motivo: 'A renda passa do teto do Minha Casa Minha Vida, mas com 3 anos ou mais de FGTS o Pró-cotista tem juros menores que o SBPE.' };
+  return fx;
+}
+function dicaPro(pg) {
+  const r = num(V.renda);
+  if (pg.f === 'Pró-cotista') return '<p class="sm" style="margin:8px 0 0"><b>Pró-cotista:</b> não pode ter imóvel nem financiamento ativo onde mora ou trabalha. Pode pedir entrada maior: na simulação do curso, o sistema financiou 60%.</p>';
+  if (V.fgts3 === 'nao') return '';
+  if (r > 9600) return `<p class="sm" style="margin:8px 0 0"><b>Vale simular também no Pró-cotista.</b> ${V.fgts3 === 'sim' ? 'Vocês têm' : 'Se alguém tiver'} 3 anos ou mais de FGTS: os juros são de 8,66% ao ano, menores que os ${N(pg.taxa, 2)}% da sua faixa. A entrada pode ser maior; compare as duas simulações.</p>`;
+  if (r > 5000) return '<p class="sm" style="margin:8px 0 0"><b>Pró-cotista:</b> na Faixa 3 os juros do Minha Casa Minha Vida (7,66%) são menores que os do Pró-cotista (8,66%). Vale simular o Pró-cotista só se o imóvel passar de R$ 400 mil, o teto da Faixa 3.</p>';
+  return '';
+}
 function enquadra() {
   const r = num(V.renda); if (!r) return '';
-  const fx = faixa(r);
-  return `<div class="card amb"><b>Você se enquadra na ${fx.f}</b><br>Juros de <b>${N(fx.taxa, 2)}% ao ano</b>${fx.teto ? ` · imóvel até ${R(fx.teto)}${fx.teto === 275000 ? ' (o teto das faixas 1 e 2 varia por município)' : ''}` : ''}${fx.sub ? ' · pode ter subsídio' : ' · sem subsídio'}.<br><span class="sm mut">Quem enquadra é a renda, não o valor da casa. A simulação na Caixa confirma os números (aula 3.1).</span></div>`;
+  const fx = programa();
+  const nome = fx.f.startsWith('Faixa') ? 'na ' + fx.f : 'no ' + fx.f;
+  return `<div class="card amb">${fx.motivo ? `<span class="sm">${fx.motivo}</span><br>` : ''}<b>Você se enquadra ${nome}</b><br>Juros de <b>${N(fx.taxa, 2)}% ao ano</b>${fx.teto ? ` · imóvel até ${R(fx.teto)}${fx.teto === 275000 ? ' (o teto das faixas 1 e 2 varia por município)' : ''}` : ''}${fx.sub ? ' · pode ter subsídio' : ' · sem subsídio'}.
+  ${dicaPro(fx)}<br><span class="sm mut">Quem enquadra é a renda, não o valor da casa. A simulação na Caixa confirma os números (aula 3.1).</span></div>`;
 }
 
 /* ---------- estado ---------- */
 const DEF = () => ({
-  v: { uf: 'SP', cidade: '', renda: '', idade: '', primeiro: 'sim', fgts: '', dinheiro: '', subsidio: '', temTerreno: 'sim', terreno: '', modo: 'renda', valorImovel: '', taxa: '', padrao: 'R1-N', area: '', peDireito: false, fachada: false, custos: {}, acab: {}, ciente: null },
+  v: { uf: 'SP', cidade: '', renda: '', idade: '', primeiro: 'sim', fgts3: 'nsei', fgts: '', dinheiro: '', subsidio: '', temTerreno: 'sim', terreno: '', modo: 'renda', valorImovel: '', taxa: '', padrao: 'R1-N', area: '', peDireito: false, fachada: false, custos: {}, acab: {}, ciente: null },
   step: 0, orc: {}
 });
 let S;
@@ -101,7 +119,7 @@ function calc() {
   const acabPct = ACAB.reduce((s, a) => s + a.p[V.acab[a.id] || 0], 0);
   const m2Acab = m2 * (1 + acabPct / 100);
   const renda = num(V.renda), idade = num(V.idade) || 30;
-  const fx = faixa(renda);
+  const fx = programa();
   const taxa = fx.taxa;
   const prazo = Math.max(60, Math.min(420, Math.floor((80.5 - idade) * 12)));
   const parcela = renda * 0.30;
@@ -165,8 +183,9 @@ const STEPS = [
   { t: 'Renda e família', r: () => `
     ${field('renda', 'Renda bruta mensal da família (R$)', 'Some a renda de quem vai entrar no financiamento.', 'Ex.: 6.000')}
     ${field('idade', 'Idade de quem é mais velho', 'O prazo do financiamento depende da idade.', 'Ex.: 32')}
-    <div id="enq">${enquadra()}</div>
-    <label class="f">É o primeiro imóvel de vocês?</label>${radios('primeiro', [['sim', 'Sim'], ['nao', 'Não']])}` },
+    <label class="f">É o primeiro imóvel de vocês?<small>Sem casa própria, sem financiamento habitacional ativo e sem benefício habitacional antes.</small></label>${radios('primeiro', [['sim', 'Sim'], ['nao', 'Não']])}
+    <label class="f">Alguém da família tem 3 anos ou mais de FGTS?<small>Somando os períodos de carteira assinada.</small></label>${radios('fgts3', [['sim', 'Sim'], ['nao', 'Não'], ['nsei', 'Não sei']])}
+    <div id="enq">${enquadra()}</div>` },
   { t: 'Dinheiro disponível', r: () => `
     ${field('fgts', 'FGTS disponível (R$)', 'Pode ajudar na entrada.', '0')}
     ${field('dinheiro', 'Dinheiro guardado (R$)', 'O que você tem para entrada e custos à parte.', '0')}
@@ -350,7 +369,7 @@ function rAjuda() {
     <div class="stack"><button class="btn sec" id="exp">Baixar cópia de segurança</button>
     <label class="btn sec" style="cursor:pointer">Restaurar cópia<input type="file" id="imp" accept="application/json" hidden></label>
     <button class="btn ghost" id="zerar">Apagar meus dados deste aparelho</button></div></div>
-  <div class="card"><h3>De onde vêm os números</h3><p class="sm">Custo do m²: CUB residencial (NBR 12.721) do Sinduscon de cada estado, sem desoneração, ${mesRef()}. Acre e Tocantins não publicam CUB: usamos Rondônia e Goiás. Custos à parte e acabamento: referência das obras do autor. Faixas e juros: Minha Casa Minha Vida vigente em dez/2026 e simulações reais do curso (Módulo 13); a simulação na Caixa confirma.</p>
+  <div class="card"><h3>De onde vêm os números</h3><p class="sm">Custo do m²: CUB residencial (NBR 12.721) do Sinduscon de cada estado, sem desoneração, ${mesRef()}. Acre e Tocantins não publicam CUB: usamos Rondônia e Goiás. Custos à parte e acabamento: referência das obras do autor. Faixas e juros: Minha Casa Minha Vida vigente em dez/2026 e simulações reais do curso (Módulo 13: Pró-cotista 8,66%, SBPE 11,38%); a simulação na Caixa confirma.</p>
   <p class="sm">PCI, PLS, CNO e CND são feitos pelo responsável técnico da obra. O app ajuda você a entender e acompanhar.</p></div>
   <div class="card amb sm"><b>Quem mais decide o custo da obra é você.</b> Os valores do app são referência; o orçamento final é o do seu construtor.</div>`;
   $('#exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' })); a.download = 'minha-obra-backup.json'; a.click(); };
