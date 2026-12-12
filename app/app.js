@@ -140,20 +140,23 @@ function calc() {
   const fin = Math.min(capFin, valor * 0.8);
   const entrada = valor - fin;
   const entradaBolso = Math.max(0, entrada - terreno - fgts - sub);
-  const paraObra = Math.max(0, valor - terreno);
-  const areaMax = paraObra / m2, areaMaxAcab = paraObra / m2Acab;
-  const alvo = areaMax;
-  const obraSinapi = alvo * m2, obraAcab = alvo * m2Acab, obraMax = alvo * m2 * (1 + ACAB_MAX / 100);
+  const paraObra = Math.max(0, valor - terreno);           /* tudo o que não é terreno */
   const custos = CUSTOS.map(c => { const s = V.custos[c.id] || {}; return { ...c, on: s.on ?? c.on, val: s.val ?? c.val }; });
   const somaM = { 1: 0, 2: 0, 3: 0, 4: 0 };
   custos.filter(c => c.on).forEach(c => somaM[c.m] += num(c.val));
   const totalCustos = somaM[1] + somaM[2] + somaM[3] + somaM[4];
-  const reserva = obraAcab * 0.10;
-  const extraObra = Math.max(0, obraAcab - paraObra);
-  const momentos = { 1: entradaBolso + somaM[1], 2: somaM[2] + reserva + extraObra, 3: somaM[3], 4: somaM[4] };
-  const bolso = momentos[1] + momentos[2] + momentos[3] + momentos[4];
-  const custoReal = obraAcab + totalCustos + reserva;
-  return { ufd, ufSel, vizinho, ref, casa, padrao, m2, m2Acab, acabPct, renda, fx, taxa, prazo, parcela, capFin, valor, fin, entrada, entradaBolso, terreno, paraObra, areaMax, areaMaxAcab, alvo, obraSinapi, obraAcab, obraMax, custos, somaM, totalCustos, reserva, extraObra, momentos, bolso, dinheiro, custoReal, sobra: dinheiro - bolso };
+  /* imóvel = terreno + obra + custos à parte + reserva (10% da obra) */
+  const obra = Math.max(0, (paraObra - totalCustos) / 1.1);
+  const reserva = obra * 0.10;
+  const areaMax = obra / m2, areaMaxAcab = obra / m2Acab;
+  const alvo = areaMax;
+  const obraAcab = obra, obraSinapi = obra;
+  const total = terreno + obra + totalCustos + reserva;
+  const extraObra = 0;
+  const bolso = entradaBolso;
+  const momentos = { 1: somaM[1], 2: somaM[2] + reserva, 3: somaM[3], 4: somaM[4] };
+  const custoReal = obra + totalCustos + reserva;
+  return { ufd, ufSel, vizinho, ref, casa, padrao, m2, m2Acab, acabPct, renda, fx, taxa, prazo, parcela, capFin, valor, fin, entrada, entradaBolso, terreno, paraObra, obra, areaMax, areaMaxAcab, alvo, obraSinapi, obraAcab, custos, somaM, totalCustos, reserva, extraObra, momentos, bolso, dinheiro, custoReal, total, sobra: dinheiro - bolso };
 }
 const mesRef = () => CUB.uf.SP.ref;
 
@@ -211,10 +214,10 @@ const STEPS = [
   { t: 'Que casa você quer?', r: () => {
     const u = CUB.uf[V.uf], viz = VIZINHO[V.uf], base = u.v['R1-N'] == null && viz ? CUB.uf[viz] : u;
     const c = calc();
-    const area = k => c.paraObra / base.v[k];
+    const area = k => c.obra / base.v[k];
     return `<p class="mut sm">Projetos-padrão do CUB (NBR 12.721), calculados todo mês pelo Sinduscon do estado. Referência ${base.ref}${base !== u ? `, usando ${base.nome} porque ${u.nome} não publica CUB` : ''}.</p>
     ${radios('padrao', Object.entries(PADROES).map(([k, p]) => [k, `${p.nome} · até ${N(area(k))} m²`, `${R(base.v[k])}/m². Referência do CUB: ${p.desc}`]))}
-    <div class="card navy"><small class="mut">Com ${R(c.paraObra)} só para a construção, no ${PADROES[V.padrao].nome}, você constrói até</small><div class="big">${N(area(V.padrao))} m²</div><p class="mut sm">É o ponto de partida da sua viabilidade. Os ajustes de planta e tamanho vêm depois, com o projetista.</p></div>
+    <div class="card navy"><small class="mut">Com ${R(c.obra)} para a obra (imóvel − terreno − custos à parte de referência − reserva), no ${PADROES[V.padrao].nome}, você constrói até</small><div class="big">${N(area(V.padrao))} m²</div><p class="mut sm">É o ponto de partida da sua viabilidade. Os ajustes de planta e tamanho vêm depois, com o projetista.</p></div>
     <label class="opt ${V.peDireito ? 'on' : ''}"><input type="checkbox" data-k="peDireito" ${V.peDireito ? 'checked' : ''}><span><b>Pé-direito alto</b></span></label>
     <div style="height:8px"></div>
     <label class="opt ${V.fachada ? 'on' : ''}"><input type="checkbox" data-k="fachada" ${V.fachada ? 'checked' : ''}><span><b>Fachada diferenciada</b></span></label>
@@ -262,53 +265,68 @@ function alertBox(msg) { let w = $('#msg'); if (!w) { w = document.createElement
 
 function rResultado() {
   const c = calc();
-  const cabe = c.obraAcab <= c.paraObra + 1;
+  const cod = c.casa.nome.match(/\((.*)\)/)[1];
   view.innerHTML = `
   <h1>Seu resultado</h1>
   <p class="sm mut">${esc(V.cidade || c.ufSel.nome)} · CUB ${c.ref}${c.vizinho ? ` (${c.ufd.nome})` : ''} · ${c.casa.nome}</p>
   <div class="card navy">
-    <small class="mut">Só a construção, sem o terreno: sua casa pode ter até</small>
-    <div class="big">${N(c.areaMax)} m²</div>
-    <table style="color:#fff;margin:8px 0"><tr><td>Valor do imóvel</td><td class="r">${R(c.valor)}</td></tr>
-    <tr><td>− Terreno</td><td class="r">${R(c.terreno)}</td></tr>
-    <tr><td><b>= Só para a construção</b></td><td class="r"><b>${R(c.paraObra)}</b></td></tr>
-    <tr><td>÷ CUB ${esc(c.casa.nome.match(/\((.*)\)/)[1])}</td><td class="r">${R(c.m2)}/m²</td></tr></table>
-    <p class="mut sm">Ponto de partida da viabilidade. Os ajustes de planta e tamanho vêm com o projetista.</p>
-    <div class="kpi">
-      <div><small>Financiamento estimado</small><b>${R(c.fin)}</b></div>
-      <div><small>Entrada</small><b>${R(c.entrada)}</b></div>
-    </div>
+    <small class="mut">Com um imóvel de ${R(c.valor)}, terreno incluído, sua casa pode ter até</small>
+    <div class="big">${N(c.areaMaxAcab)} m²</div>
+    <p class="mut sm">no ${c.casa.nome}${c.acabPct ? `, com +${c.acabPct}% de acabamento` : ''}. Ponto de partida da viabilidade: os ajustes de planta e tamanho vêm com o projetista.</p>
   </div>
-  ${(V.peDireito || V.fachada) ? '<div class="warn"><b>Pé-direito alto ou fachada diferenciada:</b> esse custo a mais não está no CUB e precisa ser avaliado no orçamento do construtor.</div>' : ''}
   ${c.vizinho ? `<div class="note">${c.ufSel.nome} não publica CUB: usamos o de ${c.ufd.nome} como referência.</div>` : ''}
+  ${(V.peDireito || V.fachada) ? '<div class="warn"><b>Pé-direito alto ou fachada diferenciada:</b> esse custo a mais não está no CUB e precisa ser avaliado no orçamento do construtor.</div>' : ''}
 
   <div class="card">
-    <h2>Custo da construção da casa de ${N(c.alvo)} m²</h2>
-    <p class="mut sm">Só a construção, sem o terreno: obra + custos à parte + reserva de 10% para as decisões no meio da obra.</p>
-    <div class="big" style="color:var(--navy)">${R(c.custoReal)}</div>
-    <table><tr><td>Obra (CUB + seu acabamento)</td><td class="r">${R(c.obraAcab)}</td></tr>
-    <tr><td>Custos à parte</td><td class="r">${R(c.totalCustos)}</td></tr>
-    <tr><td>Reserva de 10%</td><td class="r">${R(c.reserva)}</td></tr></table>
-    <p class="sm" style="margin-top:10px">Só a obra, conforme o acabamento: <b>de ${R(c.obraSinapi)} a ${R(c.obraMax)}</b></p>
-    ${cabe ? '' : `<div class="warn">Com o acabamento acima do CUB que você escolheu, a obra passa ${R(c.obraAcab - c.paraObra)} do valor para a construção. Essa diferença sai do seu bolso.</div>`}
+    <h2>A conta do seu imóvel</h2>
+    <p class="mut sm">Tudo cabe dentro do valor do imóvel.</p>
+    <table>
+      <tr><td><b>Valor do imóvel</b></td><td class="r"><b>${R(c.valor)}</b></td></tr>
+      <tr><td>− Terreno</td><td class="r">${R(c.terreno)}</td></tr>
+      <tr><td>− Custos à parte (o que o CUB não inclui)</td><td class="r">${R(c.totalCustos)}</td></tr>
+      <tr><td>− Reserva de 10% da obra</td><td class="r">${R(c.reserva)}</td></tr>
+      <tr><td><b>= Obra da casa (CUB)</b></td><td class="r"><b>${R(c.obra)}</b></td></tr>
+      <tr><td>÷ CUB ${esc(cod)}${c.acabPct ? ` + ${c.acabPct}%` : ''}</td><td class="r">${R(c.m2Acab)}/m²</td></tr>
+      <tr><td><b>= Área da casa</b></td><td class="r"><b>${N(c.areaMaxAcab)} m²</b></td></tr>
+    </table>
+  </div>
+
+  <div class="card amb">
+    <h2>Resumo</h2>
+    <table>
+      <tr><td>Terreno</td><td class="r">${R(c.terreno)}</td></tr>
+      <tr><td>Obra da casa de ${N(c.areaMaxAcab)} m²</td><td class="r">${R(c.obra)}</td></tr>
+      <tr><td>Custos à parte</td><td class="r">${R(c.totalCustos)}</td></tr>
+      <tr><td>Reserva para imprevistos</td><td class="r">${R(c.reserva)}</td></tr>
+      <tr><td><b>Total do imóvel</b></td><td class="r"><b>${R(c.total)}</b></td></tr>
+    </table>
+    <p class="sm" style="margin-top:8px">Só a construção, sem o terreno: <b>${R(c.custoReal)}</b>. O imóvel fecha em ${R(c.total)}, dentro dos ${R(c.valor)}.</p>
   </div>
 
   <div class="card">
     <h2>E se eu subir o acabamento?</h2>
-    <p class="mut sm">Troque e veja o m² mudar. Percentuais de referência.</p>
+    <p class="mut sm">Com o mesmo dinheiro, acabamento melhor = casa menor. Percentuais de referência.</p>
+    <p class="sm">No CUB: <b>${N(c.areaMax)} m²</b>${c.acabPct ? ` · com o seu acabamento: <b>${N(c.areaMaxAcab)} m²</b>` : ''} · tudo caprichado: <b>${N(c.obra / (c.m2 * (1 + ACAB_MAX / 100)))} m²</b></p>
     ${ACAB.map(a => `<div style="margin:10px 0"><b class="sm">${a.nome}</b><div class="seg">${['Como no CUB', 'Melhor', 'Caprichado'].map((t, i) => `<button data-a="${a.id}" data-i="${i}" class="${(V.acab[a.id] || 0) === i ? 'on' : ''}">${t}${i ? ` +${a.p[i]}%` : ''}</button>`).join('')}</div></div>`).join('')}
   </div>
 
   <div class="card">
-    <h2>Quanto sai do seu bolso e quando</h2>
-    <div class="tl">${[1, 2, 3, 4].map(m => `<div><b>${MOMENTOS[m]}</b> · ${R(c.momentos[m])}<br><span class="sm mut">${m === 1 ? `Entrada em dinheiro ${R(c.entradaBolso)} + custos ${R(c.somaM[1])}` : m === 2 ? `Custos ${R(c.somaM[2])} + reserva ${R(c.reserva)}${c.extraObra ? ` + obra acima do imóvel ${R(c.extraObra)}` : ''}` : `Custos ${R(c.somaM[m])}`}</span></div>`).join('')}</div>
-    <table><tr><td><b>Total do seu bolso</b></td><td class="r"><b>${R(c.bolso)}</b></td></tr>
+    <h2>Quando cada custo à parte acontece</h2>
+    <div class="tl">${[1, 2, 3, 4].map(m => `<div><b>${MOMENTOS[m]}</b> · ${R(c.momentos[m])}${m === 2 ? `<br><span class="sm mut">Inclui a reserva de ${R(c.reserva)}</span>` : ''}</div>`).join('')}</div>
+  </div>
+
+  <div class="card">
+    <h2>De onde sai o dinheiro</h2>
+    <table><tr><td>Financiamento estimado</td><td class="r">${R(c.fin)}</td></tr>
+    <tr><td>Terreno (se o banco aceitar como entrada)</td><td class="r">${R(Math.min(c.terreno, c.entrada))}</td></tr>
+    <tr><td>FGTS e subsídio</td><td class="r">${R(Math.min(num(V.fgts) + num(V.subsidio), Math.max(0, c.entrada - c.terreno)))}</td></tr>
+    <tr><td><b>Do seu bolso</b></td><td class="r"><b>${R(c.bolso)}</b></td></tr>
     <tr><td>Dinheiro guardado</td><td class="r">${R(c.dinheiro)}</td></tr>
     <tr><td><b>${c.sobra >= 0 ? 'Sobra' : 'Falta juntar'}</b></td><td class="r" style="color:${c.sobra >= 0 ? 'var(--ok)' : 'var(--bad)'}"><b>${R(Math.abs(c.sobra))}</b></td></tr></table>
   </div>
 
   ${CUB_INFO}
-  <div class="card amb sm"><b>Quem mais decide o custo da obra é você.</b> Estes números são referência: o CUB calcula a casa-padrão, e os custos à parte vêm das obras do autor. Confirme tudo com o seu construtor e no simulador da Caixa. Ciente em ${new Date(V.ciente).toLocaleDateString('pt-BR')}.</div>
+  <div class="card amb sm"><b>Quem mais decide o custo da obra é você.</b> Estes números são referência: o CUB calcula a casa-padrão, e os custos à parte vêm das obras do autor. Confirme tudo com o seu construtor e na simulação da Caixa. Ciente em ${new Date(V.ciente).toLocaleDateString('pt-BR')}.</div>
 
   <div class="stack noprint">
     <a class="btn" href="#/obra">Levar para o orçamento da obra</a>
