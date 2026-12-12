@@ -23,7 +23,7 @@ const CUSTOS = [
   { id: 'itbi', m: 1, nome: 'ITBI', pct: 2, on: true, obs: 'Imposto da prefeitura: uma alíquota sobre o valor do terreno, em geral de 2% a 4%.' },
   { id: 'fund', m: 2, nome: 'Fundação especial', val: 12000, on: false, obs: 'Na maioria dos casos a fundação cabe dentro do CUB do padrão escolhido, e você não paga à parte. Marque só se o projeto e a estrutura da casa pedirem uma fundação especial.' },
   { id: 'juros', m: 2, nome: 'Juros e encargos durante a obra', val: 6000, on: true, obs: 'Não é pago de uma vez: é pago por mês, durante a obra. A soma pode chegar perto desse valor ou passar, porque cresce com o valor financiado. Veja a aula 4.3.' },
-  { id: 'inss', m: 2, nome: 'INSS da obra', val: 4000, on: true, obs: 'Quem faz é o responsável técnico; o custo é seu. Com planejamento tributário dá para reduzir muito esse valor.' },
+  { id: 'inss', m: 2, nome: 'INSS da obra', val: 4000, on: true, obs: 'Quem faz é o responsável técnico; o custo é seu. Com planejamento tributário dá para reduzir muito esse valor. Atenção: acima de 100 m² o INSS dobra (fator social da Receita).' },
   { id: 'agua', m: 2, nome: 'Água e luz da obra (provisório)', val: 1200, on: true },
   { id: 'aver', m: 3, nome: 'Averbação da construção', val: 1500, on: true, obs: 'Em média de R$ 1.000 a R$ 2.000; em algumas cidades do interior, menos.' },
   { id: 'muro', m: 3, nome: 'Muro', val: 12000, on: false, opc: true },
@@ -164,6 +164,27 @@ function calc() {
 }
 const mesRef = () => CUB.uf.SP.ref;
 
+/* ---------- alerta INSS: degraus do fator social (IN RFB 2.021/2021, art. 26 §1º) ---------- */
+const DEGRAUS = [
+  { m2: 100, de: 20, para: 40, txt: 'dobra' },
+  { m2: 200, de: 40, para: 55, txt: 'sobe cerca de 37%' }
+];
+function alertaINSS(c, areas) {
+  const ins = c.custos.find(x => x.id === 'inss') || {};
+  const base = ins.on ? num(ins.val) : num(ins.cheio || 4000);
+  const lo = Math.min(...areas), hi = Math.max(...areas);
+  const d = DEGRAUS.find(g => (hi >= g.m2 - 10 && lo <= g.m2 + 10) || (lo < g.m2 && hi > g.m2));
+  if (!d) return '';
+  const eco = d.m2 === 100 ? base : base * 0.375;
+  return `<div class="warn" style="border-left-color:var(--amb);background:var(--amb2)">
+    <b>Atenção ao degrau dos ${d.m2} m²: às vezes vale ficar abaixo de ${d.m2} m².</b>
+    <p class="sm" style="margin:6px 0">Na obra de pessoa física, o INSS da mão de obra é calculado pela área total da casa. A Receita aplica um fator social que muda por faixa de área: até 100 m² entra 20% da base; de 100 a 200 m², 40%; de 200 a 300 m², 55%. Passou do degrau, o percentual vale para a casa inteira, não só para os metros a mais.</p>
+    <p class="sm" style="margin:6px 0">Por isso, ao passar dos ${d.m2} m² o INSS da obra <b>${d.txt}</b>. Ir de 98 para 102 m² pode custar ${d.m2 === 100 ? 'o dobro do imposto' : 'bem mais imposto'} por 4 m². Pela sua referência de INSS (${R(base)}), ficar abaixo de ${d.m2} m² economiza cerca de <b>${R(eco)}</b>. Só compensa passar se a casa for crescer bastante (por exemplo, ${d.m2 + 20} m² ou mais).</p>
+    <p class="sm mut" style="margin:6px 0">Conta a área total: principal e complementar (varanda e garagem cobertas entram). Estimativa de referência; o valor exato sai no Sero, feito pelo responsável técnico. Ficou em dúvida? Fale com a nossa equipe antes de fechar o projeto.</p>
+  </div>`;
+}
+
+
 /* ---------- telas ---------- */
 const view = $('#view');
 function field(id, label, hint = '', ph = '', type = 'money') {
@@ -222,6 +243,7 @@ const STEPS = [
     return `<p class="mut sm">Projetos-padrão do CUB (NBR 12.721), calculados todo mês pelo Sinduscon do estado. Referência ${base.ref}${base !== u ? `, usando ${base.nome} porque ${u.nome} não publica CUB` : ''}.</p>
     ${radios('padrao', Object.entries(PADROES).map(([k, p]) => [k, `${p.nome} · até ${N(area(k))} m²`, `${R(base.v[k])}/m². Referência do CUB: ${p.desc}`]))}
     <div class="card navy"><small class="mut">Com ${R(c.obra)} para a obra (imóvel − terreno − custos à parte de referência − reserva), no ${PADROES[V.padrao].nome}, você constrói até</small><div class="big">${N(area(V.padrao))} m²</div><p class="mut sm">É o ponto de partida da sua viabilidade. Os ajustes de planta e tamanho vêm depois, com o projetista.</p></div>
+    ${alertaINSS(c, [area(V.padrao)])}
     <label class="opt ${V.peDireito ? 'on' : ''}"><input type="checkbox" data-k="peDireito" ${V.peDireito ? 'checked' : ''}><span><b>Pé-direito alto</b></span></label>
     <div style="height:8px"></div>
     <label class="opt ${V.fachada ? 'on' : ''}"><input type="checkbox" data-k="fachada" ${V.fachada ? 'checked' : ''}><span><b>Fachada diferenciada</b></span></label>
@@ -311,7 +333,8 @@ function rResultado() {
       ];
       return cen.map(([t, d, obra, eco], i) => `<div class="cost" style="align-items:flex-start"><div class="n"><b>${t}</b><small>${d}</small>${i ? `<small style="color:var(--ok)">+${N(obra / m - base)} m² ou você economiza ${R(eco)}</small>` : ''}</div><div class="big" style="font-size:1.4rem;color:var(--navy)">${N(obra / m)} m²</div></div>`).join('');
     })()}
-    <p class="sm" style="margin-top:10px"><b>O que são os custos à parte?</b> São gastos que o CUB não cobre, como fundação, projetos, taxas da prefeitura e do cartório, juros durante a obra e ligações de água e luz. Muitos são obrigatórios; outros dá para reduzir negociando e acompanhando bem a obra.</p>
+    <p class="sm" style="margin-top:10px"><b>O que são os custos à parte?</b> São gastos que o CUB não cobre, como fundação, projetos, taxas da prefeitura e do cartório, juros durante a obra e água e luz provisórias. Muitos são obrigatórios; outros dá para reduzir negociando e acompanhando bem a obra.</p>
+    ${alertaINSS(c, [c.obra, c.obra + c.reserva, c.paraObra / 1.1, c.paraObra].map(o => o / c.m2Acab))}
   </div>
 
   <div class="card amb">
