@@ -33,18 +33,11 @@ const CUSTOS = [
   { id: 'plan', m: 4, nome: 'Móveis planejados', val: 15000, on: false, opc: true },
   { id: 'mud', m: 4, nome: 'Mudança', val: 1500, on: false, opc: true }
 ];
-const CUB_INFO = `<div class="card"><h3>O que o CUB considera</h3>
-  <p class="sm">Material e mão de obra para construir a casa-padrão do projeto escolhido, com o acabamento daquele padrão.</p>
-  <h3>O que o CUB não considera</h3>
-  <ul class="sm" style="padding-left:18px;margin:0">
-  <li>Fundação especial e contenções (na maioria dos casos, a fundação comum cabe no CUB)</li>
-  <li>Projetos: arquitetônico, estrutural, elétrico, hidráulico e aprovações</li>
-  <li>Impostos e taxas: alvará, ITBI, cartório, taxas do banco, INSS da obra</li>
-  <li>Ligações de água, luz e esgoto</li>
-  <li>Muro, calçada, portão, paisagismo e área de lazer</li>
-  <li>Equipamentos: aquecedor, bomba, ar-condicionado, móveis planejados</li>
-  </ul>
-  <p class="sm mut" style="margin-top:8px">Esses itens estão nos custos à parte, para você marcar o que vai ter na sua obra.</p></div>`;
+const CUB_INFO = `<div class="card"><h2>O que o CUB considera</h2>
+  <div class="inc"><span class="ic ok">✓</span><div><b>Material e mão de obra da casa-padrão</b><small>Do projeto escolhido, com o acabamento daquele padrão.</small></div></div>
+  <details class="fold"><summary><span>O que o CUB <b>não</b> considera</span><span class="pill">6 itens</span></summary>
+  <div class="list"><div class="inc"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M6 20v-4h12v4M9 16v-3h6v3"/></svg></span><div><b>Fundação especial e contenções</b><small>Na maioria dos casos, a fundação comum cabe no CUB</small></div></div><div class="inc"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><div><b>Projetos</b><small>Arquitetônico, estrutural, elétrico, hidráulico e aprovações</small></div></div><div class="inc"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span><div><b>Impostos e taxas</b><small>Alvará, ITBI, cartório, taxas do banco e INSS da obra</small></div></div><div class="inc"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg></span><div><b>Ligações de água, luz e esgoto</b><small>Feitas pelas concessionárias</small></div></div><div class="inc"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9h18v12M3 13h18M8 9v12M16 9v12"/></svg></span><div><b>Muro, calçada e portão</b><small>Paisagismo e área de lazer também</small></div></div><div class="inc"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h10M7 14h6"/></svg></span><div><b>Equipamentos</b><small>Aquecedor, bomba, ar-condicionado e móveis planejados</small></div></div></div>
+  <p class="sm mut" style="margin:10px 0 0">Esses itens estão nos custos à parte, para você marcar o que vai ter na sua obra.</p></details></div>`;
 const MOMENTOS = { 1: 'Antes do primeiro tijolo', 2: 'Durante a obra', 3: 'Fim da obra', 4: 'Mudança' };
 /* % sobre o m² do CUB por item de acabamento: como no padrão / melhor / caprichado (REFERÊNCIA) */
 const ACAB = [
@@ -229,14 +222,14 @@ function alertaINSS(c, areas) {
   const a = inssObra(d.m2, uf), b = inssObra(d.m2 + 2, uf);
   return `<div class="warn" style="border-left-color:var(--amb);background:var(--amb2)">
     <b>Atenção ao degrau dos ${d.m2} m²: às vezes vale ficar abaixo de ${d.m2} m².</b>
-    <p class="sm" style="margin:6px 0">Na obra de pessoa física, o INSS da mão de obra é calculado pela área total da casa. A Receita aplica um fator social por faixa de área: até 100 m² entra 20% da base; de 100 a 200 m², 40%; de 200 a 300 m², 55%. Passou do degrau, o novo percentual vale para a casa inteira.</p>
     <table class="sm" style="margin:6px 0">
       <tr><td><b>INSS</b></td><td class="r"><b>Normal</b></td><td class="r"><b>Planejado</b></td></tr>
       <tr><td>Casa de ${d.m2} m²</td><td class="r">${R(a.cheio)}</td><td class="r">${R(a.plan)}</td></tr>
       <tr><td>Casa de ${d.m2 + 2} m²</td><td class="r">${R(b.cheio)}</td><td class="r">${R(b.plan)}</td></tr>
     </table>
     <p class="sm" style="margin:6px 0">São 2 m² a mais e <b>${R(b.cheio - a.cheio)} a mais de INSS</b> (${R(b.plan - a.plan)} com planejamento). Só compensa passar se a casa for crescer bastante.</p>
-    <p class="sm mut" style="margin:6px 0">Conta a área total: principal e complementar (varanda e garagem cobertas entram). Cálculo pela regra do Sero com o VAU de ${esc(uf)} de ${VAU.ref}; o valor final sai na aferição feita pelo responsável técnico. Ficou em dúvida? Fale com a nossa equipe antes de fechar o projeto.</p>
+    <details class="fold mini"><summary>Entenda a regra</summary><p class="sm" style="margin:6px 0">Na obra de pessoa física, o INSS da mão de obra é calculado pela área total da casa. A Receita aplica um fator social por faixa de área: até 100 m² entra 20% da base; de 100 a 200 m², 40%; de 200 a 300 m², 55%. Passou do degrau, o novo percentual vale para a casa inteira.</p>
+    <p class="sm mut" style="margin:6px 0">Conta a área total: principal e complementar (varanda e garagem cobertas entram). Cálculo pela regra do Sero com o VAU de ${esc(uf)} de ${VAU.ref}; o valor final sai na aferição feita pelo responsável técnico. Ficou em dúvida? Fale com a nossa equipe antes de fechar o projeto.</p></details>
   </div>`;
 }
 
@@ -363,6 +356,14 @@ function rResultado() {
   </div>
   ${c.vizinho ? `<div class="note">${c.ufSel.nome} não publica CUB: usamos o de ${c.ufd.nome} como referência.</div>` : ''}
   ${(V.peDireito || V.fachada) ? '<div class="warn"><b>Pé-direito alto ou fachada diferenciada:</b> esse custo a mais não está no CUB e precisa ser avaliado no orçamento do construtor.</div>' : ''}
+
+  ${(() => {
+    const parts = [['Terreno', c.terreno, '#6E7F99'], ['Obra da casa', c.obra, '#E8A33D'], ['Custos à parte', c.totalCustos, '#14243A'], ['Reserva', c.reserva, '#9FD5BC']];
+    const tot = parts.reduce((t, p) => t + p[1], 0) || 1;
+    return `<div class="card"><h2>Para onde vai o dinheiro</h2><p class="sm mut">Os ${R(c.valor)} do imóvel, divididos.</p>
+      <div class="stk">${parts.map(([n, v, col]) => `<i style="width:${v / tot * 100}%;background:${col}" title="${n}"></i>`).join('')}</div>
+      <div class="leg">${parts.map(([n, v, col]) => `<div><span style="background:${col}"></span><div><small>${n}</small><b>${R(v)}</b><em>${N(v / tot * 100)}%</em></div></div>`).join('')}</div></div>`;
+  })()}
 
   <div class="card">
     <h2>A conta do seu imóvel</h2>
@@ -537,11 +538,25 @@ function rAjuda() {
   $('#zerar').onclick = () => { if (confirm('Apagar todos os dados deste aparelho?')) { localStorage.removeItem(KEY); location.reload(); } };
 }
 
+/* ---------- números que sobem ---------- */
+function countUp() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  view.querySelectorAll('.card.navy .big, .scn .m, .kpi b').forEach(el => {
+    const txt = el.textContent, m = txt.match(/[\d.]+/); if (!m) return;
+    const alvo = +m[0].replace(/\./g, ''); if (!alvo || alvo < 10) return;
+    const t0 = performance.now(), dur = 700;
+    const fmt = v => txt.replace(m[0], Math.round(v).toLocaleString('pt-BR'));
+    const step = t => { const k = Math.min(1, (t - t0) / dur); el.textContent = fmt(alvo * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); else el.textContent = txt; };
+    requestAnimationFrame(step);
+  });
+}
+
 /* ---------- rotas ---------- */
 const ROUTES = { inicio: rInicio, viabilidade: rViab, obra: rObra, ajuda: rAjuda };
 function route() {
   const t = (location.hash.replace('#/', '') || 'inicio');
   (ROUTES[t] || rInicio)();
+  if (!window.__cu || window.__cu !== t + S.step) { window.__cu = t + S.step; countUp(); }
   document.querySelectorAll('.tabs a').forEach(a => a.classList.toggle('on', a.dataset.t === t));
 }
 addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
