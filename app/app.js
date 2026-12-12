@@ -7,17 +7,14 @@ const num = v => { if (v === '' || v == null) return 0; const n = parseFloat(Str
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ---------- referências ---------- */
-const CASAS = {
-  p2pop: { proj: '7087', nome: 'Casa popular · 2 quartos', area: 46, desc: 'Térrea: varanda, sala, 2 quartos, circulação, banheiro e cozinha.' },
-  p2: { proj: '7089', nome: 'Casa · 2 quartos', area: 62, desc: 'Térrea: varanda, sala, 2 quartos, circulação, banheiro, cozinha, área de serviço e um cômodo extra com WC.' },
-  p3: { proj: '7090', nome: 'Casa · 3 quartos', area: 104, desc: 'Térrea: varanda, sala, 3 quartos, circulação, banheiro, lavabo, cozinha, área de serviço e um cômodo extra com WC.' },
-  p4: { proj: '7091', nome: 'Casa · 4 quartos', area: 122, desc: 'Térrea: varanda, sala, 4 quartos, circulação, 2 banheiros, cozinha, área de serviço e um cômodo extra com WC.' }
-};
+/* Projetos-padrão residenciais do CUB (NBR 12.721) */
 const PADROES = {
-  Baixo: 'Acabamento simples: piso cerâmico comum, azulejo só nas áreas molhadas, pintura simples, louças e metais básicos, esquadrias simples.',
-  Normal: 'Acabamento médio: cerâmica de melhor linha em todos os ambientes, azulejo até o teto em banheiro e cozinha, forro, louças e metais intermediários, esquadrias de alumínio.',
-  Alto: 'Acabamento superior: porcelanato, revestimentos de linha superior, louças e metais de melhor linha, esquadrias melhores e mais pontos de elétrica.'
+  'RP1Q': { nome: 'Residência popular (RP1Q)', area: 40, desc: 'Térrea, 1 quarto, sala, banheiro e cozinha. Acabamento popular.' },
+  'R1-B': { nome: 'Padrão baixo (R1-B)', area: 59, desc: 'Térrea, 2 quartos, sala, banheiro, cozinha e área para tanque. Acabamento simples.' },
+  'R1-N': { nome: 'Padrão normal (R1-N)', area: 106, desc: 'Térrea, 3 quartos (1 suíte), banheiro social, sala, circulação, cozinha, área de serviço com banheiro e varanda/garagem. Acabamento médio.' },
+  'R1-A': { nome: 'Padrão alto (R1-A)', area: 225, desc: 'Térrea, 4 quartos (1 suíte com closet e outro com banheiro), banheiro social, salas de estar, jantar e íntima, cozinha, área de serviço completa e varanda/garagem. Acabamento superior.' }
 };
+const VIZINHO = { AC: 'RO', TO: 'GO' }; /* estados sem CUB publicado */
 /* EXEMPLO: aguardando os valores de referência das obras do autor */
 const CUSTOS = [
   { id: 'proj', m: 1, nome: 'Projetos e ART', val: 4500, on: true },
@@ -25,6 +22,8 @@ const CUSTOS = [
   { id: 'banco', m: 1, nome: 'Taxas do banco (avaliação e contrato)', val: 3000, on: true },
   { id: 'cart', m: 1, nome: 'Cartório: registro do contrato', val: 3500, on: true },
   { id: 'itbi', m: 1, nome: 'ITBI', val: 2500, on: true },
+  { id: 'fund', m: 2, nome: 'Fundação', val: 12000, on: true, obs: 'O CUB não inclui fundação. O valor depende do solo e do projeto.' },
+  { id: 'constr', m: 2, nome: 'Administração e lucro do construtor', val: 0, on: false, opc: true, obs: 'O CUB não inclui. Pergunte como o seu construtor cobra.' },
   { id: 'juros', m: 2, nome: 'Juros e encargos durante a obra', val: 6000, on: true },
   { id: 'inss', m: 2, nome: 'INSS da obra', val: 4000, on: true, obs: 'Quem faz é o responsável técnico; o custo é seu.' },
   { id: 'agua', m: 2, nome: 'Água e luz da obra (provisório)', val: 1200, on: true },
@@ -38,7 +37,7 @@ const CUSTOS = [
   { id: 'mud', m: 4, nome: 'Mudança', val: 1500, on: false, opc: true }
 ];
 const MOMENTOS = { 1: 'Antes do primeiro tijolo', 2: 'Durante a obra', 3: 'Fim da obra', 4: 'Mudança' };
-/* % sobre o m² do SINAPI por item de acabamento: como no padrão / melhor / caprichado (REFERÊNCIA) */
+/* % sobre o m² do CUB por item de acabamento: como no padrão / melhor / caprichado (REFERÊNCIA) */
 const ACAB = [
   { id: 'piso', nome: 'Pisos', p: [0, 3, 6] },
   { id: 'rev', nome: 'Revestimentos', p: [0, 2, 5] },
@@ -49,7 +48,7 @@ const ACAB = [
 const ACAB_MAX = ACAB.reduce((s, a) => s + a.p[2], 0);
 /* Divisão do custo por etapa (REFERÊNCIA) */
 const ETAPAS = [
-  ['prel', 'Serviços preliminares e canteiro', 3], ['fund', 'Fundação', 9], ['estr', 'Estrutura (pilares, vigas, lajes)', 12],
+  ['prel', 'Serviços preliminares e canteiro', 3], ['estr', 'Estrutura (pilares, vigas, lajes)', 12],
   ['alv', 'Alvenaria', 10], ['cob', 'Cobertura', 10], ['ele', 'Instalações elétricas', 6], ['hid', 'Instalações hidrossanitárias', 7],
   ['esq', 'Portas e janelas', 8], ['rev', 'Reboco e revestimentos', 13], ['piso', 'Pisos', 8], ['pint', 'Pintura', 6],
   ['lou', 'Louças, metais e acabamento final', 5], ['limp', 'Limpeza e entrega', 3]
@@ -65,22 +64,24 @@ function faixa(renda) {
 
 /* ---------- estado ---------- */
 const DEF = () => ({
-  v: { uf: 'SP', cidade: '', renda: '', idade: '', primeiro: 'sim', fgts: '', dinheiro: '', subsidio: '', temTerreno: 'sim', terreno: '', modo: 'renda', valorImovel: '', taxa: '', casa: 'p2', padrao: 'Normal', area: '', peDireito: false, fachada: false, custos: {}, acab: {}, ciente: null },
+  v: { uf: 'SP', cidade: '', renda: '', idade: '', primeiro: 'sim', fgts: '', dinheiro: '', subsidio: '', temTerreno: 'sim', terreno: '', modo: 'renda', valorImovel: '', taxa: '', padrao: 'R1-N', area: '', peDireito: false, fachada: false, custos: {}, acab: {}, ciente: null },
   step: 0, orc: {}
 });
 let S;
 try { S = Object.assign(DEF(), JSON.parse(localStorage.getItem(KEY) || '{}')); S.v = Object.assign(DEF().v, S.v); } catch (e) { S = DEF(); }
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 const V = S.v;
+if (!PADROES[V.padrao]) V.padrao = 'R1-N';
 
 /* ---------- cálculo ---------- */
 function calc() {
-  const ufd = SINAPI.uf[V.uf];
-  const casa = CASAS[V.casa];
-  let padrao = V.padrao;
-  let m2 = ufd.v[casa.proj + '|' + padrao];
-  let semPadrao = false;
-  if (m2 == null) { semPadrao = true; m2 = ufd.v['7090|' + padrao]; }
+  const ufSel = CUB.uf[V.uf];
+  const vizinho = ufSel.v[V.padrao] == null ? VIZINHO[V.uf] : null;
+  const ufd = vizinho ? CUB.uf[vizinho] : ufSel;
+  const casa = PADROES[V.padrao];
+  const padrao = casa.nome;
+  const m2 = ufd.v[V.padrao];
+  const ref = ufd.ref;
   const acabPct = ACAB.reduce((s, a) => s + a.p[V.acab[a.id] || 0], 0);
   const m2Acab = m2 * (1 + acabPct / 100);
   const renda = num(V.renda), idade = num(V.idade) || 30;
@@ -113,9 +114,9 @@ function calc() {
   const momentos = { 1: entradaBolso + somaM[1], 2: somaM[2] + reserva + extraObra, 3: somaM[3], 4: somaM[4] };
   const bolso = momentos[1] + momentos[2] + momentos[3] + momentos[4];
   const custoReal = obraAcab + totalCustos + reserva;
-  return { ufd, casa, padrao, m2, m2Acab, acabPct, semPadrao, renda, fx, taxa, prazo, parcela, capFin, valor, fin, entrada, entradaBolso, terreno, paraObra, areaMax, areaMaxAcab, alvo, obraSinapi, obraAcab, obraMax, custos, somaM, totalCustos, reserva, extraObra, momentos, bolso, dinheiro, custoReal, sobra: dinheiro - bolso };
+  return { ufd, ufSel, vizinho, ref, casa, padrao, m2, m2Acab, acabPct, renda, fx, taxa, prazo, parcela, capFin, valor, fin, entrada, entradaBolso, terreno, paraObra, areaMax, areaMaxAcab, alvo, obraSinapi, obraAcab, obraMax, custos, somaM, totalCustos, reserva, extraObra, momentos, bolso, dinheiro, custoReal, sobra: dinheiro - bolso };
 }
-const mesRef = () => { const p = SINAPI.periodo; const m = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][+p.slice(4) - 1]; return m + '/' + p.slice(0, 4); };
+const mesRef = () => CUB.uf.SP.ref;
 
 /* ---------- telas ---------- */
 const view = $('#view');
@@ -141,8 +142,8 @@ function bind(rerender) {
 
 const STEPS = [
   { t: 'Onde você vai construir?', r: () => `
-    <label class="f">Estado<small>O custo do m² do SINAPI muda de estado para estado.</small></label>
-    <select data-k="uf">${Object.entries(SINAPI.uf).sort((a, b) => a[1].nome.localeCompare(b[1].nome)).map(([k, u]) => `<option value="${k}" ${V.uf === k ? 'selected' : ''}>${u.nome}</option>`).join('')}</select>
+    <label class="f">Estado<small>O custo do m² (CUB do Sinduscon) muda de estado para estado.</small></label>
+    <select data-k="uf">${Object.entries(CUB.uf).sort((a, b) => a[1].nome.localeCompare(b[1].nome)).map(([k, u]) => `<option value="${k}" ${V.uf === k ? 'selected' : ''}>${u.nome}</option>`).join('')}</select>
     ${field('cidade', 'Cidade', '', 'Ex.: Angatuba', 'text')}` },
   { t: 'Renda e família', r: () => `
     ${field('renda', 'Renda bruta mensal da família (R$)', 'Some a renda de quem vai entrar no financiamento.', 'Ex.: 6.000')}
@@ -165,17 +166,16 @@ const STEPS = [
       <span class="sm">Taxa usada: ${N(c.taxa, 2)}% ao ano <span class="pill">REFERÊNCIA</span>. Confirme no simulador da Caixa (aula 3.1).</span></div>
       ${field('taxa', 'Quer trocar a taxa? (% ao ano)', 'Deixe vazio para usar a referência da sua faixa.', N(c.fx.taxa, 2))}`}` }
   },
-  { t: 'Que casa você quer?', r: () => `
-    <label class="f">Modelo de casa do SINAPI<small>Descrição da casa-modelo usada no cálculo do custo.</small></label>
-    ${radios('casa', Object.entries(CASAS).map(([k, c]) => [k, `${c.nome} · ~${c.area} m²`, c.desc]))}
-    <label class="f">Padrão de acabamento</label>
-    ${radios('padrao', Object.entries(PADROES).map(([k, d]) => [k, k, d]))}
-    ${(V.padrao === 'Alto' && (V.casa === 'p2' || V.casa === 'p2pop')) ? '<div class="note">O SINAPI não tem esse modelo no padrão alto. Usamos o m² da casa de 3 quartos padrão alto.</div>' : ''}
+  { t: 'Que casa você quer?', r: () => {
+    const u = CUB.uf[V.uf], viz = VIZINHO[V.uf], base = u.v['R1-N'] == null && viz ? CUB.uf[viz] : u;
+    return `<p class="mut sm">Projetos-padrão do CUB (NBR 12.721), calculados todo mês pelo Sinduscon do estado. Referência ${base.ref}${base !== u ? `, usando ${base.nome} porque ${u.nome} não publica CUB` : ''}.</p>
+    ${radios('padrao', Object.entries(PADROES).map(([k, p]) => [k, `${p.nome} · ${R(base.v[k])}/m²`, `Casa-modelo de ~${p.area} m²: ${p.desc}`]))}
     ${field('area', 'Área que você quer (m²)', 'Deixe vazio para usar a área da casa-modelo.', '')}
     <label class="opt ${V.peDireito ? 'on' : ''}"><input type="checkbox" data-k="peDireito" ${V.peDireito ? 'checked' : ''}><span><b>Pé-direito alto</b></span></label>
     <div style="height:8px"></div>
     <label class="opt ${V.fachada ? 'on' : ''}"><input type="checkbox" data-k="fachada" ${V.fachada ? 'checked' : ''}><span><b>Fachada diferenciada</b></span></label>
-    ${(V.peDireito || V.fachada) ? '<div class="warn"><b>Isso tem custo a mais.</b> O SINAPI calcula a casa-padrão. Pé-direito alto e fachada diferenciada precisam ser avaliados à parte no orçamento do seu construtor.</div>' : ''}` },
+    ${(V.peDireito || V.fachada) ? '<div class="warn"><b>Isso tem custo a mais.</b> O CUB calcula a casa-padrão. Pé-direito alto e fachada diferenciada precisam ser avaliados à parte no orçamento do seu construtor.</div>' : ''}`; }
+  },
   { t: 'Custos à parte', r: () => {
     const c = calc();
     return `<div class="note"><b>Valores de referência das obras do autor</b>, só para você ter a base. Confirme cada um no seu orçamento. <span class="pill">EXEMPLO</span> enquanto a referência oficial não chega.</div>
@@ -187,7 +187,7 @@ const STEPS = [
   },
   { t: 'Antes do resultado', r: () => `
     <div class="card amb"><h3>Quem mais decide o custo da obra é você.</h3>
-    <p>Dá para construir dentro do custo do SINAPI, mas cada decisão de acabamento muda a conta.</p>
+    <p>Dá para construir dentro do custo do CUB, mas cada decisão de acabamento muda a conta.</p>
     <p>Duas casas de 100 m² podem custar R$ 3.000/m² e R$ 3.500/m². São R$ 50 mil de diferença só por escolhas de piso, louças, portas e janelas, telhado e fachada.</p>
     <p>Os valores deste app são referência. O orçamento final é o do seu construtor.</p></div>
     <label class="opt ${V.ciente ? 'on' : ''}"><input type="checkbox" id="ciente" ${V.ciente ? 'checked' : ''}><span><b>Li e entendi</b><span class="mut sm">Os números são estimativas e dependem das minhas decisões.</span></span></label>` }
@@ -221,11 +221,11 @@ function rResultado() {
   const cabe = c.obraAcab <= c.paraObra;
   view.innerHTML = `
   <h1>Seu resultado</h1>
-  <p class="sm mut">${esc(V.cidade || c.ufd.nome)} · SINAPI ${mesRef()} · ${c.casa.nome} · padrão ${c.padrao.toLowerCase()}</p>
+  <p class="sm mut">${esc(V.cidade || c.ufSel.nome)} · CUB ${c.ref}${c.vizinho ? ` (${c.ufd.nome})` : ''} · ${c.casa.nome}</p>
   <div class="card navy">
     <small class="mut">Com o que sobra para construir, sua casa pode ter até</small>
     <div class="big">${N(c.areaMaxAcab)} m²</div>
-    <p class="mut sm">${R(c.paraObra)} para a obra ÷ ${R(c.m2Acab)}/m²${c.acabPct ? ` (SINAPI ${R(c.m2)} + ${c.acabPct}% de acabamento)` : ' (SINAPI)'}</p>
+    <p class="mut sm">${R(c.paraObra)} para a obra ÷ ${R(c.m2Acab)}/m²${c.acabPct ? ` (CUB ${R(c.m2)} + ${c.acabPct}% de acabamento)` : ' (CUB)'}</p>
     <div class="kpi">
       <div><small>Valor do imóvel</small><b>${R(c.valor)}</b></div>
       <div><small>Terreno</small><b>${R(c.terreno)}</b></div>
@@ -233,14 +233,15 @@ function rResultado() {
       <div><small>Entrada</small><b>${R(c.entrada)}</b></div>
     </div>
   </div>
-  ${(V.peDireito || V.fachada) ? '<div class="warn"><b>Pé-direito alto ou fachada diferenciada:</b> esse custo a mais não está no SINAPI e precisa ser avaliado no orçamento do construtor.</div>' : ''}
-  ${c.semPadrao ? '<div class="note">Esse modelo não tem padrão alto no SINAPI: usamos o m² da casa de 3 quartos padrão alto.</div>' : ''}
+  ${(V.peDireito || V.fachada) ? '<div class="warn"><b>Pé-direito alto ou fachada diferenciada:</b> esse custo a mais não está no CUB e precisa ser avaliado no orçamento do construtor.</div>' : ''}
+  ${c.vizinho ? `<div class="note">${c.ufSel.nome} não publica CUB: usamos o de ${c.ufd.nome} como referência.</div>` : ''}
+  <div class="note sm">O CUB não inclui fundação, projetos, taxas, ligações e o lucro do construtor. Por isso eles estão nos custos à parte.</div>
 
   <div class="card">
     <h2>Custo real da casa de ${N(c.alvo)} m²</h2>
     <p class="mut sm">Obra + custos à parte + reserva de 10% para as decisões no meio da obra.</p>
     <div class="big" style="color:var(--navy)">${R(c.custoReal)}</div>
-    <table><tr><td>Obra (SINAPI + seu acabamento)</td><td class="r">${R(c.obraAcab)}</td></tr>
+    <table><tr><td>Obra (CUB + seu acabamento)</td><td class="r">${R(c.obraAcab)}</td></tr>
     <tr><td>Custos à parte</td><td class="r">${R(c.totalCustos)}</td></tr>
     <tr><td>Reserva de 10%</td><td class="r">${R(c.reserva)}</td></tr></table>
     <p class="sm" style="margin-top:10px">Só a obra, conforme o acabamento: <b>de ${R(c.obraSinapi)} a ${R(c.obraMax)}</b></p>
@@ -250,7 +251,7 @@ function rResultado() {
   <div class="card">
     <h2>E se eu subir o acabamento?</h2>
     <p class="mut sm">Troque e veja o m² mudar. Percentuais de referência.</p>
-    ${ACAB.map(a => `<div style="margin:10px 0"><b class="sm">${a.nome}</b><div class="seg">${['Como no SINAPI', 'Melhor', 'Caprichado'].map((t, i) => `<button data-a="${a.id}" data-i="${i}" class="${(V.acab[a.id] || 0) === i ? 'on' : ''}">${t}${i ? ` +${a.p[i]}%` : ''}</button>`).join('')}</div></div>`).join('')}
+    ${ACAB.map(a => `<div style="margin:10px 0"><b class="sm">${a.nome}</b><div class="seg">${['Como no CUB', 'Melhor', 'Caprichado'].map((t, i) => `<button data-a="${a.id}" data-i="${i}" class="${(V.acab[a.id] || 0) === i ? 'on' : ''}">${t}${i ? ` +${a.p[i]}%` : ''}</button>`).join('')}</div></div>`).join('')}
   </div>
 
   <div class="card">
@@ -261,7 +262,7 @@ function rResultado() {
     <tr><td><b>${c.sobra >= 0 ? 'Sobra' : 'Falta juntar'}</b></td><td class="r" style="color:${c.sobra >= 0 ? 'var(--ok)' : 'var(--bad)'}"><b>${R(Math.abs(c.sobra))}</b></td></tr></table>
   </div>
 
-  <div class="card amb sm"><b>Quem mais decide o custo da obra é você.</b> Estes números são referência: o SINAPI calcula a casa-padrão, e os custos à parte vêm das obras do autor. Confirme tudo com o seu construtor e no simulador da Caixa. Ciente em ${new Date(V.ciente).toLocaleDateString('pt-BR')}.</div>
+  <div class="card amb sm"><b>Quem mais decide o custo da obra é você.</b> Estes números são referência: o CUB calcula a casa-padrão, e os custos à parte vêm das obras do autor. Confirme tudo com o seu construtor e no simulador da Caixa. Ciente em ${new Date(V.ciente).toLocaleDateString('pt-BR')}.</div>
 
   <div class="stack noprint">
     <a class="btn" href="#/obra">Levar para o orçamento da obra</a>
@@ -279,16 +280,19 @@ function rObra() {
   }
   const c = calc();
   const base = c.obraAcab;
-  const rows = ETAPAS.map(([id, nome, pct]) => { const o = S.orc[id] || {}; const prev = base * pct / 100; const real = num(o.real); return { id, nome, pct, prev, real }; });
+  const soma = ETAPAS.reduce((t, e) => t + e[2], 0);
+  const rows = ETAPAS.map(([id, nome, p]) => { const o = S.orc[id] || {}; const pct = Math.round(p / soma * 1000) / 10; const prev = base * p / soma; const real = num(o.real); return { id, nome, pct, prev, real }; });
+  const fund = c.custos.find(x => x.id === 'fund');
+  if (fund && fund.on) { const o = S.orc.fund || {}; rows.splice(1, 0, { id: 'fund', nome: 'Fundação (custo à parte do CUB)', pct: '—', prev: num(fund.val), real: num(o.real) }); }
   const tPrev = rows.reduce((s, r) => s + r.prev, 0), tReal = rows.reduce((s, r) => s + (r.real || r.prev), 0);
   view.innerHTML = `
   <h1>Orçamento por etapa</h1>
   <p class="sm mut">${N(c.alvo)} m² · ${R(c.m2Acab)}/m² · divisão por etapa <span class="pill">REFERÊNCIA</span></p>
   <div class="card navy"><div class="kpi">
-    <div><small>Previsto (SINAPI + acabamento)</small><b>${R(tPrev)}</b></div>
+    <div><small>Previsto (CUB + acabamento)</small><b>${R(tPrev)}</b></div>
     <div><small>Com o seu orçamento</small><b>${R(tReal)}</b></div></div>
     <p class="mut sm">Quando receber o orçamento do construtor, digite o valor de cada etapa. Vazio = usa o previsto.</p></div>
-  <div class="card">${rows.map(r => `<div class="cost"><div class="n">${r.nome}<small>${r.pct}% · previsto ${R(r.prev)}${r.real ? ` · <b style="color:${r.real > r.prev ? 'var(--bad)' : 'var(--ok)'}">${r.real > r.prev ? '+' : ''}${R(r.real - r.prev)}</b>` : ''}</small></div>
+  <div class="card">${rows.map(r => `<div class="cost"><div class="n">${r.nome}<small>${r.pct}${r.pct === '—' ? '' : '%'} · previsto ${R(r.prev)}${r.real ? ` · <b style="color:${r.real > r.prev ? 'var(--bad)' : 'var(--ok)'}">${r.real > r.prev ? '+' : ''}${R(r.real - r.prev)}</b>` : ''}</small></div>
     <input type="number" inputmode="decimal" placeholder="${Math.round(r.prev)}" data-o="${r.id}" value="${r.real || ''}"></div>`).join('')}</div>
   <div class="stack noprint"><button class="btn sec" onclick="print()">Salvar em PDF</button></div>
   ${roadmap(1)}`;
@@ -305,7 +309,7 @@ function rInicio() {
     view.innerHTML = `<div class="card navy"><h1>Quanto custa, de verdade, a sua casa?</h1>
       <p class="mut">Em 8 passos você descobre o tamanho da casa que consegue construir na sua cidade, o custo real com os custos à parte e quanto sai do seu bolso em cada momento.</p>
       <a class="btn" href="#/viabilidade">${S.step ? 'Continuar a viabilidade' : 'Começar a viabilidade'}</a></div>
-      <div class="note sm">Base de custo: SINAPI (IBGE e Caixa), atualizado todo mês. Referência atual: ${mesRef()}.</div>${roadmap(0)}`;
+      <div class="note sm">Base de custo: CUB do Sinduscon de cada estado, atualizado todo mês. Referência atual: ${mesRef()}.</div>${roadmap(0)}`;
     return;
   }
   const c = calc();
@@ -326,7 +330,7 @@ function rAjuda() {
     <div class="stack"><button class="btn sec" id="exp">Baixar cópia de segurança</button>
     <label class="btn sec" style="cursor:pointer">Restaurar cópia<input type="file" id="imp" accept="application/json" hidden></label>
     <button class="btn ghost" id="zerar">Apagar meus dados deste aparelho</button></div></div>
-  <div class="card"><h3>De onde vêm os números</h3><p class="sm">Custo do m²: SINAPI, tabela 647 do IBGE (custo de projeto por tipo e padrão de acabamento), ${mesRef()}. Custos à parte e acabamento: referência das obras do autor. Taxas de juros: referência por faixa, confirme no simulador da Caixa.</p>
+  <div class="card"><h3>De onde vêm os números</h3><p class="sm">Custo do m²: CUB residencial (NBR 12.721) do Sinduscon de cada estado, sem desoneração, ${mesRef()}. Acre e Tocantins não publicam CUB: usamos Rondônia e Goiás. O CUB não inclui fundação, projetos, taxas, ligações e o lucro do construtor. Custos à parte e acabamento: referência das obras do autor. Taxas de juros: referência por faixa, confirme no simulador da Caixa.</p>
   <p class="sm">PCI, PLS, CNO e CND são feitos pelo responsável técnico da obra. O app ajuda você a entender e acompanhar.</p></div>
   <div class="card amb sm"><b>Quem mais decide o custo da obra é você.</b> Os valores do app são referência; o orçamento final é o do seu construtor.</div>`;
   $('#exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' })); a.download = 'minha-obra-backup.json'; a.click(); };
