@@ -291,6 +291,22 @@ function rResultado() {
     </table>
   </div>
 
+  <div class="card">
+    <h2>Sua casa em 4 realidades</h2>
+    <p class="mut sm">A conta acima é a mais segura. Com uma boa gestão, o dinheiro que estava guardado vira casa maior ou economia. Em todas, o total fica dentro dos ${R(c.valor)}.</p>
+    ${(() => {
+      const m = c.m2Acab, base = c.areaMaxAcab;
+      const cen = [
+        ['Segura', 'Com custos à parte e reserva', c.obra, 0],
+        ['Sem usar a reserva', 'Não houve imprevisto e a reserva vai para a obra', c.obra + c.reserva, c.reserva],
+        ['Com boa gestão', 'Os custos à parte couberam no orçamento da obra', (c.paraObra) / 1.1, c.totalCustos],
+        ['Melhor cenário', 'Boa gestão e sem usar a reserva', c.paraObra, c.totalCustos + c.reserva]
+      ];
+      return cen.map(([t, d, obra, eco], i) => `<div class="cost" style="align-items:flex-start"><div class="n"><b>${t}</b><small>${d}</small>${i ? `<small style="color:var(--ok)">+${N(obra / m - base)} m² ou você economiza ${R(eco)}</small>` : ''}</div><div class="big" style="font-size:1.4rem;color:var(--navy)">${N(obra / m)} m²</div></div>`).join('');
+    })()}
+    <p class="sm" style="margin-top:10px"><b>O que são os custos à parte?</b> São gastos que o CUB não cobre, como fundação, projetos, taxas da prefeitura e do cartório, juros durante a obra e ligações de água e luz. Muitos são obrigatórios; outros dá para reduzir negociando e acompanhando bem a obra.</p>
+  </div>
+
   <div class="card amb">
     <h2>Resumo</h2>
     <table>
