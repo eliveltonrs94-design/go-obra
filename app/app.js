@@ -64,13 +64,18 @@ const ETAPAS = [
   ['esq', 'Portas e janelas', 8], ['rev', 'Reboco e revestimentos', 13], ['piso', 'Pisos', 8], ['pint', 'Pintura', 6],
   ['lou', 'Louças, metais e acabamento final', 5], ['limp', 'Limpeza e entrega', 3]
 ];
-/* Faixas urbanas do MCMV e taxas de REFERÊNCIA: conferir no simulador da Caixa */
+/* Faixas urbanas do MCMV (Módulo 14) e juros nominais das simulações reais do curso (Módulo 13, 03/12/2026) */
 function faixa(renda) {
-  if (renda <= 3200) return { f: 'Faixa 1', taxa: 4.5, teto: null };
-  if (renda <= 5000) return { f: 'Faixa 2', taxa: 6.5, teto: null };
-  if (renda <= 9600) return { f: 'Faixa 3', taxa: 8.16, teto: 400000 };
-  if (renda <= 13000) return { f: 'Faixa 4', taxa: 10.5, teto: 600000 };
-  return { f: 'Fora do MCMV (SBPE)', taxa: 11.5, teto: null };
+  if (renda <= 3200) return { f: 'Faixa 1 do Minha Casa Minha Vida', taxa: 4.75, teto: 275000, sub: true };
+  if (renda <= 5000) return { f: 'Faixa 2 do Minha Casa Minha Vida', taxa: 6.5, teto: 275000, sub: true };
+  if (renda <= 9600) return { f: 'Faixa 3 do Minha Casa Minha Vida', taxa: 7.66, teto: 400000, sub: false };
+  if (renda <= 13000) return { f: 'Faixa 4 do Minha Casa Minha Vida', taxa: 10, teto: 600000, sub: false };
+  return { f: 'SBPE (renda acima do Minha Casa Minha Vida)', taxa: 11.38, teto: null, sub: false };
+}
+function enquadra() {
+  const r = num(V.renda); if (!r) return '';
+  const fx = faixa(r);
+  return `<div class="card amb"><b>Você se enquadra na ${fx.f}</b><br>Juros de <b>${N(fx.taxa, 2)}% ao ano</b>${fx.teto ? ` · imóvel até ${R(fx.teto)}${fx.teto === 275000 ? ' (o teto das faixas 1 e 2 varia por município)' : ''}` : ''}${fx.sub ? ' · pode ter subsídio' : ' · sem subsídio'}.<br><span class="sm mut">Quem enquadra é a renda, não o valor da casa. A simulação na Caixa confirma os números (aula 3.1).</span></div>`;
 }
 
 /* ---------- estado ---------- */
@@ -97,7 +102,7 @@ function calc() {
   const m2Acab = m2 * (1 + acabPct / 100);
   const renda = num(V.renda), idade = num(V.idade) || 30;
   const fx = faixa(renda);
-  const taxa = num(V.taxa) || fx.taxa;
+  const taxa = fx.taxa;
   const prazo = Math.max(60, Math.min(420, Math.floor((80.5 - idade) * 12)));
   const parcela = renda * 0.30;
   const i = Math.pow(1 + taxa / 100, 1 / 12) - 1;
@@ -146,6 +151,7 @@ function bind(rerender) {
       const k = el.dataset.k;
       V[k] = el.type === 'checkbox' ? el.checked : el.value;
       save();
+      if (k === 'renda' && $('#enq')) $('#enq').innerHTML = enquadra();
       if (rerender && ev === 'change') rerender();
     });
   });
@@ -159,6 +165,7 @@ const STEPS = [
   { t: 'Renda e família', r: () => `
     ${field('renda', 'Renda bruta mensal da família (R$)', 'Some a renda de quem vai entrar no financiamento.', 'Ex.: 6.000')}
     ${field('idade', 'Idade de quem é mais velho', 'O prazo do financiamento depende da idade.', 'Ex.: 32')}
+    <div id="enq">${enquadra()}</div>
     <label class="f">É o primeiro imóvel de vocês?</label>${radios('primeiro', [['sim', 'Sim'], ['nao', 'Não']])}` },
   { t: 'Dinheiro disponível', r: () => `
     ${field('fgts', 'FGTS disponível (R$)', 'Pode ajudar na entrada.', '0')}
@@ -173,9 +180,9 @@ const STEPS = [
     return `<p class="mut">O valor do imóvel é terreno + casa pronta. Daqui sai quanto sobra para construir.</p>
     ${radios('modo', [['renda', 'Calcular pela minha renda', 'Estimativa: parcela de até 30% da renda.'], ['valor', 'Já tenho um valor', 'Avaliação, proposta ou simulação que você já fez.']])}
     ${V.modo === 'valor' ? field('valorImovel', 'Valor do imóvel (R$)', '', 'Ex.: 350.000') : `
-      <div class="card amb"><b>${c.fx.f}</b> · parcela até ${R(c.parcela)} · ${c.prazo} meses<br>
-      <span class="sm">Taxa usada: ${N(c.taxa, 2)}% ao ano <span class="pill">REFERÊNCIA</span>. Confirme no simulador da Caixa (aula 3.1).</span></div>
-      ${field('taxa', 'Quer trocar a taxa? (% ao ano)', 'Deixe vazio para usar a referência da sua faixa.', N(c.fx.taxa, 2))}`}` }
+      ${enquadra()}
+      <div class="card"><b>Parcela de até ${R(c.parcela)}</b> (30% da renda) · ${c.prazo} meses<br><span class="sm mut">Financiamento estimado: ${R(c.capFin)}</span></div>`}
+    ${V.modo === 'valor' && c.fx.teto && num(V.valorImovel) > c.fx.teto ? `<div class="warn">Esse valor passa do teto da sua faixa (${R(c.fx.teto)}).</div>` : ''}` }
   },
   { t: 'Que casa você quer?', r: () => {
     const u = CUB.uf[V.uf], viz = VIZINHO[V.uf], base = u.v['R1-N'] == null && viz ? CUB.uf[viz] : u;
@@ -343,7 +350,7 @@ function rAjuda() {
     <div class="stack"><button class="btn sec" id="exp">Baixar cópia de segurança</button>
     <label class="btn sec" style="cursor:pointer">Restaurar cópia<input type="file" id="imp" accept="application/json" hidden></label>
     <button class="btn ghost" id="zerar">Apagar meus dados deste aparelho</button></div></div>
-  <div class="card"><h3>De onde vêm os números</h3><p class="sm">Custo do m²: CUB residencial (NBR 12.721) do Sinduscon de cada estado, sem desoneração, ${mesRef()}. Acre e Tocantins não publicam CUB: usamos Rondônia e Goiás. Custos à parte e acabamento: referência das obras do autor. Taxas de juros: referência por faixa, confirme no simulador da Caixa.</p>
+  <div class="card"><h3>De onde vêm os números</h3><p class="sm">Custo do m²: CUB residencial (NBR 12.721) do Sinduscon de cada estado, sem desoneração, ${mesRef()}. Acre e Tocantins não publicam CUB: usamos Rondônia e Goiás. Custos à parte e acabamento: referência das obras do autor. Faixas e juros: Minha Casa Minha Vida vigente em dez/2026 e simulações reais do curso (Módulo 13); a simulação na Caixa confirma.</p>
   <p class="sm">PCI, PLS, CNO e CND são feitos pelo responsável técnico da obra. O app ajuda você a entender e acompanhar.</p></div>
   <div class="card amb sm"><b>Quem mais decide o custo da obra é você.</b> Os valores do app são referência; o orçamento final é o do seu construtor.</div>`;
   $('#exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' })); a.download = 'minha-obra-backup.json'; a.click(); };
