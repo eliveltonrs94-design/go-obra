@@ -143,7 +143,7 @@ function calc() {
   const entradaBolso = Math.max(0, entrada - terreno - fgts - sub);
   const paraObra = Math.max(0, valor - terreno);
   const areaMax = paraObra / m2, areaMaxAcab = paraObra / m2Acab;
-  const alvo = num(V.area) || casa.area;
+  const alvo = areaMax;
   const obraSinapi = alvo * m2, obraAcab = alvo * m2Acab, obraMax = alvo * m2 * (1 + ACAB_MAX / 100);
   const custos = CUSTOS.map(c => { const s = V.custos[c.id] || {}; return { ...c, on: s.on ?? c.on, val: s.val ?? c.val }; });
   const somaM = { 1: 0, 2: 0, 3: 0, 4: 0 };
@@ -211,9 +211,11 @@ const STEPS = [
   },
   { t: 'Que casa você quer?', r: () => {
     const u = CUB.uf[V.uf], viz = VIZINHO[V.uf], base = u.v['R1-N'] == null && viz ? CUB.uf[viz] : u;
+    const c = calc();
+    const area = k => c.paraObra / base.v[k];
     return `<p class="mut sm">Projetos-padrão do CUB (NBR 12.721), calculados todo mês pelo Sinduscon do estado. Referência ${base.ref}${base !== u ? `, usando ${base.nome} porque ${u.nome} não publica CUB` : ''}.</p>
-    ${radios('padrao', Object.entries(PADROES).map(([k, p]) => [k, `${p.nome} · ${R(base.v[k])}/m²`, `Casa-modelo de ~${p.area} m²: ${p.desc}`]))}
-    ${field('area', 'Área que você quer (m²)', 'Deixe vazio para usar a área da casa-modelo.', '')}
+    ${radios('padrao', Object.entries(PADROES).map(([k, p]) => [k, `${p.nome} · até ${N(area(k))} m²`, `${R(base.v[k])}/m². Referência do CUB: ${p.desc}`]))}
+    <div class="card navy"><small class="mut">Com ${R(c.paraObra)} só para a construção, no ${PADROES[V.padrao].nome}, você constrói até</small><div class="big">${N(area(V.padrao))} m²</div><p class="mut sm">É o ponto de partida da sua viabilidade. Os ajustes de planta e tamanho vêm depois, com o projetista.</p></div>
     <label class="opt ${V.peDireito ? 'on' : ''}"><input type="checkbox" data-k="peDireito" ${V.peDireito ? 'checked' : ''}><span><b>Pé-direito alto</b></span></label>
     <div style="height:8px"></div>
     <label class="opt ${V.fachada ? 'on' : ''}"><input type="checkbox" data-k="fachada" ${V.fachada ? 'checked' : ''}><span><b>Fachada diferenciada</b></span></label>
@@ -261,17 +263,18 @@ function alertBox(msg) { let w = $('#msg'); if (!w) { w = document.createElement
 
 function rResultado() {
   const c = calc();
-  const cabe = c.obraAcab <= c.paraObra;
+  const cabe = c.obraAcab <= c.paraObra + 1;
   view.innerHTML = `
   <h1>Seu resultado</h1>
   <p class="sm mut">${esc(V.cidade || c.ufSel.nome)} · CUB ${c.ref}${c.vizinho ? ` (${c.ufd.nome})` : ''} · ${c.casa.nome}</p>
   <div class="card navy">
     <small class="mut">Só a construção, sem o terreno: sua casa pode ter até</small>
-    <div class="big">${N(c.areaMaxAcab)} m²</div>
+    <div class="big">${N(c.areaMax)} m²</div>
     <table style="color:#fff;margin:8px 0"><tr><td>Valor do imóvel</td><td class="r">${R(c.valor)}</td></tr>
     <tr><td>− Terreno</td><td class="r">${R(c.terreno)}</td></tr>
     <tr><td><b>= Só para a construção</b></td><td class="r"><b>${R(c.paraObra)}</b></td></tr>
-    <tr><td>÷ CUB ${esc(c.casa.nome.match(/\((.*)\)/)[1])}${c.acabPct ? ` + ${c.acabPct}% acabamento` : ''}</td><td class="r">${R(c.m2Acab)}/m²</td></tr></table>
+    <tr><td>÷ CUB ${esc(c.casa.nome.match(/\((.*)\)/)[1])}</td><td class="r">${R(c.m2)}/m²</td></tr></table>
+    <p class="mut sm">Ponto de partida da viabilidade. Os ajustes de planta e tamanho vêm com o projetista.</p>
     <div class="kpi">
       <div><small>Financiamento estimado</small><b>${R(c.fin)}</b></div>
       <div><small>Entrada</small><b>${R(c.entrada)}</b></div>
@@ -288,7 +291,7 @@ function rResultado() {
     <tr><td>Custos à parte</td><td class="r">${R(c.totalCustos)}</td></tr>
     <tr><td>Reserva de 10%</td><td class="r">${R(c.reserva)}</td></tr></table>
     <p class="sm" style="margin-top:10px">Só a obra, conforme o acabamento: <b>de ${R(c.obraSinapi)} a ${R(c.obraMax)}</b></p>
-    ${cabe ? `<div class="note">A obra cabe no valor do imóvel. Sobram ${R(c.paraObra - c.obraAcab)}.</div>` : `<div class="warn">A obra passa ${R(c.obraAcab - c.paraObra)} do que o imóvel comporta. Diminua a área, o acabamento, ou esse valor sai do seu bolso.</div>`}
+    ${cabe ? '' : `<div class="warn">Com o acabamento acima do CUB que você escolheu, a obra passa ${R(c.obraAcab - c.paraObra)} do valor para a construção. Essa diferença sai do seu bolso.</div>`}
   </div>
 
   <div class="card">
@@ -360,7 +363,7 @@ function rInicio() {
   const c = calc();
   view.innerHTML = `<h1>Olá! Sua obra em um olhar</h1>
     <div class="card navy"><div class="kpi">
-      <div><small>Casa possível</small><b>até ${N(c.areaMaxAcab)} m²</b></div>
+      <div><small>Casa possível</small><b>até ${N(c.areaMax)} m²</b></div>
       <div><small>Construção, sem terreno (${N(c.alvo)} m²)</small><b>${R(c.custoReal)}</b></div>
       <div><small>Sai do seu bolso</small><b>${R(c.bolso)}</b></div>
       <div><small>${c.sobra >= 0 ? 'Sobra' : 'Falta juntar'}</small><b>${R(Math.abs(c.sobra))}</b></div></div>
