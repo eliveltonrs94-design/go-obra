@@ -16,17 +16,16 @@ const PADROES = {
 const VIZINHO = { AC: 'RO', TO: 'GO' }; /* estados sem CUB publicado */
 /* EXEMPLO: aguardando os valores de referência das obras do autor */
 const CUSTOS = [
-  { id: 'proj', m: 1, nome: 'Projetos e ART', val: 4500, on: true },
-  { id: 'alv', m: 1, nome: 'Alvará e taxas da prefeitura', val: 1500, on: true },
-  { id: 'banco', m: 1, nome: 'Taxas do banco (avaliação e contrato)', val: 3000, on: true },
-  { id: 'cart', m: 1, nome: 'Cartório: registro do contrato', val: 3500, on: true },
-  { id: 'itbi', m: 1, nome: 'ITBI', val: 2500, on: true },
-  { id: 'fund', m: 2, nome: 'Fundação', val: 12000, on: true, obs: 'O CUB não inclui fundação. O valor depende do solo e do projeto.' },
-  { id: 'juros', m: 2, nome: 'Juros e encargos durante a obra', val: 6000, on: true },
-  { id: 'inss', m: 2, nome: 'INSS da obra', val: 4000, on: true, obs: 'Quem faz é o responsável técnico; o custo é seu.' },
+  { id: 'proj', m: 1, nome: 'Projetos e ART', val: 4500, on: true, obs: 'Necessário. Dependendo da situação, pode sair mais barato ou já estar resolvido.' },
+  { id: 'alv', m: 1, nome: 'Alvará e taxas da prefeitura', val: 1500, on: true, obs: 'Varia por prefeitura. Em muitas cidades do interior, alvará e numeração predial ficam perto de R$ 500.' },
+  { id: 'banco', m: 1, nome: 'Taxas do banco (avaliação e contrato)', val: 3000, on: true, obs: 'Valor de referência para obra financiada.' },
+  { id: 'cart', m: 1, nome: 'Cartório: registro do contrato', val: 2500, on: true, obs: 'Em média de R$ 2.000 a R$ 2.500.' },
+  { id: 'itbi', m: 1, nome: 'ITBI', pct: 2, on: true, obs: 'Imposto da prefeitura: uma alíquota sobre o valor do terreno, em geral de 2% a 4%.' },
+  { id: 'fund', m: 2, nome: 'Fundação especial', val: 12000, on: false, obs: 'Na maioria dos casos a fundação cabe dentro do CUB do padrão escolhido, e você não paga à parte. Marque só se o projeto e a estrutura da casa pedirem uma fundação especial.' },
+  { id: 'juros', m: 2, nome: 'Juros e encargos durante a obra', val: 6000, on: true, obs: 'Não é pago de uma vez: é pago por mês, durante a obra. A soma pode chegar perto desse valor ou passar, porque cresce com o valor financiado. Veja a aula 4.3.' },
+  { id: 'inss', m: 2, nome: 'INSS da obra', val: 4000, on: true, obs: 'Quem faz é o responsável técnico; o custo é seu. Com planejamento tributário dá para reduzir muito esse valor.' },
   { id: 'agua', m: 2, nome: 'Água e luz da obra (provisório)', val: 1200, on: true },
-  { id: 'aver', m: 3, nome: 'Averbação da construção', val: 2500, on: true },
-  { id: 'lig', m: 3, nome: 'Ligações definitivas de água e luz', val: 2000, on: true },
+  { id: 'aver', m: 3, nome: 'Averbação da construção', val: 1500, on: true, obs: 'Em média de R$ 1.000 a R$ 2.000; em algumas cidades do interior, menos.' },
   { id: 'muro', m: 3, nome: 'Muro', val: 12000, on: false, opc: true },
   { id: 'calc', m: 3, nome: 'Calçada', val: 3000, on: false, opc: true },
   { id: 'port', m: 3, nome: 'Portão', val: 3500, on: false, opc: true },
@@ -38,7 +37,7 @@ const CUB_INFO = `<div class="card"><h3>O que o CUB considera</h3>
   <p class="sm">Material e mão de obra para construir a casa-padrão do projeto escolhido, com o acabamento daquele padrão.</p>
   <h3>O que o CUB não considera</h3>
   <ul class="sm" style="padding-left:18px;margin:0">
-  <li>Fundação e contenções (muro de arrimo, rebaixamento de lençol)</li>
+  <li>Fundação especial e contenções (na maioria dos casos, a fundação comum cabe no CUB)</li>
   <li>Projetos: arquitetônico, estrutural, elétrico, hidráulico e aprovações</li>
   <li>Impostos e taxas: alvará, ITBI, cartório, taxas do banco, INSS da obra</li>
   <li>Ligações de água, luz e esgoto</li>
@@ -141,7 +140,12 @@ function calc() {
   const entrada = valor - fin;
   const entradaBolso = Math.max(0, entrada - terreno - fgts - sub);
   const paraObra = Math.max(0, valor - terreno);           /* tudo o que não é terreno */
-  const custos = CUSTOS.map(c => { const s = V.custos[c.id] || {}; return { ...c, on: s.on ?? c.on, val: s.val ?? c.val }; });
+  const custos = CUSTOS.map(c => {
+    const s = V.custos[c.id] || {}; const o = { ...c, on: s.on ?? c.on, val: s.val ?? c.val };
+    if (c.id === 'itbi') { o.pct = s.pct ?? c.pct; o.val = terreno * o.pct / 100; }
+    if (c.id === 'inss') { o.cheio = num(o.val); o.plan = !!s.plan; if (o.plan) o.val = o.cheio * 0.3; }
+    return o;
+  });
   const somaM = { 1: 0, 2: 0, 3: 0, 4: 0 };
   custos.filter(c => c.on).forEach(c => somaM[c.m] += num(c.val));
   const totalCustos = somaM[1] + somaM[2] + somaM[3] + somaM[4];
@@ -229,7 +233,9 @@ const STEPS = [
     ${[1, 2, 3, 4].map(m => `<div class="card"><h3>${MOMENTOS[m]}</h3>${c.custos.filter(x => x.m === m).map(x => `
       <div class="cost"><input type="checkbox" data-c="${x.id}" data-f="on" ${x.on ? 'checked' : ''}>
       <div class="n">${x.nome}${x.opc ? ' <span class="pill blue">opcional</span>' : ''}${x.obs ? `<small>${x.obs}</small>` : ''}</div>
-      <input type="number" inputmode="decimal" data-c="${x.id}" data-f="val" value="${x.val}"></div>`).join('')}</div>`).join('')}
+      ${x.id === 'itbi' ? `<div style="text-align:right"><select data-c="itbi" data-f="pct" style="width:118px;padding:9px;font-size:.95rem">${[2, 3, 4].map(v => `<option value="${v}" ${x.pct == v ? 'selected' : ''}>${v}% do terreno</option>`).join('')}</select><small class="mut">${R(x.val)}</small></div>`
+        : `<input type="number" inputmode="decimal" data-c="${x.id}" data-f="val" value="${x.id === 'inss' ? x.cheio : x.val}">`}</div>
+      ${x.id === 'inss' ? `<label class="opt ${x.plan ? 'on' : ''}" style="margin:0 0 8px"><input type="checkbox" data-c="inss" data-f="plan" ${x.plan ? 'checked' : ''}><span><b>Com planejamento tributário</b><span class="mut sm">Pagando cerca de 30%: ${R(x.cheio * 0.3)} em vez de ${R(x.cheio)}. Converse com o seu responsável técnico.</span></span></label>` : ''}`).join('')}</div>`).join('')}
     <p class="sm mut">Itens opcionais começam desmarcados: marque só o que vai fazer.</p>${CUB_INFO}` }
   },
   { t: 'Antes do resultado', r: () => `
@@ -248,10 +254,11 @@ function rViab() {
     <div class="stack noprint" style="margin-top:18px"><button class="btn" id="next">${S.step === STEPS.length - 1 ? 'Ver meu resultado' : 'Continuar'}</button>
     ${S.step > 0 ? '<button class="btn ghost" id="back">Voltar</button>' : ''}</div>`;
   bind(rViab);
-  view.querySelectorAll('[data-c]').forEach(el => el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', () => {
+  view.querySelectorAll('[data-c]').forEach(el => el.addEventListener(el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input', () => {
     const o = V.custos[el.dataset.c] ||= {};
     o[el.dataset.f] = el.type === 'checkbox' ? el.checked : num(el.value);
     save();
+    if (el.dataset.f === 'pct' || el.dataset.f === 'plan') { const y = scrollY; rViab(); scrollTo(0, y); }
   }));
   const ci = $('#ciente'); if (ci) ci.onchange = () => { V.ciente = ci.checked ? new Date().toISOString() : null; save(); rViab(); };
   $('#next').onclick = () => {
