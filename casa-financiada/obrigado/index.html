@@ -484,7 +484,7 @@ footer a{color:var(--gold2)}
 <script>
 (function(){var tok=new URLSearchParams(location.search).get("token");if(!tok)return;
 var a=document.querySelector('[data-up="aceitar"]'),n=document.querySelector('[data-up="recusar"]');
-var w=document.createElement("div");w.id="kiwify-upsell-Cne1RUj";w.setAttribute("data-upsell-url","");w.setAttribute("data-downsell-url","");
+var w=document.createElement("div");w.id="kiwify-upsell-Cne1RUj";w.setAttribute("data-upsell-url","");w.setAttribute("data-downsell-url","");w.setAttribute("style","--kiwify-upsell-accept-bg:#E8A33D;--kiwify-upsell-accept-color:#1E1405");
 w.innerHTML='<button class="btn" style="width:100%;border:0;cursor:pointer" id="kiwify-upsell-trigger-Cne1RUj">'+a.textContent+'</button><div class="skip" style="color:var(--soft);cursor:pointer;text-decoration:underline" id="kiwify-upsell-cancel-trigger-Cne1RUj">'+n.textContent+'</div>';
 a.parentNode.replaceChild(w,a);n.remove();
 var sc=document.createElement("script");sc.src="https://snippets.kiwify.com/upsell-v2/upsell.min.js";document.body.appendChild(sc);})();
