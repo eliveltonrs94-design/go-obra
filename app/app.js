@@ -446,13 +446,16 @@ function rResultado() {
 
   <div class="card">
     <h2>De onde sai o dinheiro</h2>
-    <table><tr><td>Financiamento estimado</td><td class="r">${R(c.fin)}</td></tr>
-    <tr><td>Entrada do imóvel (valor − financiamento)</td><td class="r">${R(c.entrada)}</td></tr>
-    <tr><td>Terreno como entrada<br><small class="mut">${c.terrenoQuitado ? 'Seu terreno é quitado e está no seu nome' : V.temTerreno === 'parc' ? `Você já pagou ${R(c.terrenoPago)}; a Caixa quita o saldo de ${R(c.terrenoSaldo)} no financiamento` : 'Não conta: o terreno ainda vai ser comprado'}</small></td><td class="r">− ${R(c.terrenoUsado)}</td></tr>
-    <tr><td>FGTS e subsídio</td><td class="r">− ${R(c.fgtsSubUsado)}</td></tr>
-    <tr><td><b>Do seu bolso</b></td><td class="r"><b>${R(c.bolso)}</b></td></tr>
+    <table>
+    <tr><td>Valor do imóvel</td><td class="r">${R(c.valor)}</td></tr>
+    <tr><td>Financiamento estimado (a Caixa paga)</td><td class="r">${R(c.fin)}</td></tr>
+    <tr class="tot"><td>Entrada necessária</td><td class="r">${R(c.entrada)}</td></tr>
+    <tr><td colspan="2" class="sm mut" style="padding-top:14px;border-bottom:0"><b>A entrada é paga com:</b></td></tr>
+    <tr><td>Terreno<br><small class="mut">${c.terrenoQuitado ? 'Seu terreno é quitado e está no seu nome' : V.temTerreno === 'parc' ? `Você já pagou ${R(c.terrenoPago)}; a Caixa quita o saldo de ${R(c.terrenoSaldo)} no financiamento` : 'Não conta: o terreno ainda vai ser comprado'}</small></td><td class="r" style="color:var(--ok)">${R(c.terrenoUsado)}</td></tr>
+    <tr><td>FGTS e subsídio</td><td class="r" style="color:var(--ok)">${R(c.fgtsSubUsado)}</td></tr>
+    <tr class="tot"><td>Falta pagar do seu bolso</td><td class="r">${R(c.bolso)}</td></tr>
     <tr><td>Dinheiro guardado (você informou)</td><td class="r">${R(c.dinheiro)}</td></tr>
-    <tr><td><b>${c.sobra >= 0 ? 'Sobra' : 'Falta juntar'}</b></td><td class="r" style="color:${c.sobra >= 0 ? 'var(--ok)' : 'var(--bad)'}"><b>${R(Math.abs(c.sobra))}</b></td></tr></table>
+    <tr><td><b>${c.sobra >= 0 ? 'Ainda sobra' : 'Falta juntar'}</b></td><td class="r" style="color:${c.sobra >= 0 ? 'var(--ok)' : 'var(--bad)'}"><b>${R(Math.abs(c.sobra))}</b></td></tr></table>
     <p class="sm mut" style="margin-top:8px">Viabilidade não substitui a simulação: o valor do financiamento, a entrada e o uso do terreno são confirmados na simulação e na avaliação da Caixa.${c.terrenoQuitado ? '' : V.temTerreno === 'parc' ? ' Lote ainda sendo pago: só vale se ele não estiver alienado. O terreno entra pelo valor cheio do lote, e o saldo é quitado dentro do financiamento.' : ' Comprando o terreno junto com a construção, ele entra no valor do imóvel e a entrada sai do bolso, do FGTS ou do subsídio.'}</p>
   </div>
 
