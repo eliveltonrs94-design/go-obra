@@ -109,6 +109,18 @@ let S;
 try { S = Object.assign(DEF(), JSON.parse(localStorage.getItem(KEY) || '{}')); S.v = Object.assign(DEF().v, S.v); } catch (e) { S = DEF(); }
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 const V = S.v;
+/* boas-vindas: o link da área de membros pode trazer ?nome=Fulano */
+try { const qn = new URLSearchParams(location.search).get('nome'); if (qn) { S.aluno = qn.trim().slice(0, 40); save(); } } catch (e) {}
+const primeiroNome = () => (S.aluno || '').split(/\s+/)[0];
+const HOUSE = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22 24 7l19 15"/><path d="M10 18v23h28V18"/><path d="M20 41V30h8v11"/></svg>';
+const ICO = {
+  viab: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 7h7M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 15h.01M12 15h.01M15.5 15h.01"/></svg>',
+  orc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+  cron: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  med: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-4 7 4v13"/><path d="M9 21v-5h6v5"/></svg>',
+  gas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/></svg>',
+  dia: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>'
+};
 if (!PADROES[V.padrao]) V.padrao = 'R1-N';
 
 /* ---------- cálculo ---------- */
@@ -214,7 +226,7 @@ function alertaINSS(c, areas) {
     <b>Atenção ao degrau dos ${d.m2} m²: às vezes vale ficar abaixo de ${d.m2} m².</b>
     <p class="sm" style="margin:6px 0">Na obra de pessoa física, o INSS da mão de obra é calculado pela área total da casa. A Receita aplica um fator social por faixa de área: até 100 m² entra 20% da base; de 100 a 200 m², 40%; de 200 a 300 m², 55%. Passou do degrau, o novo percentual vale para a casa inteira.</p>
     <table class="sm" style="margin:6px 0">
-      <tr><td></td><td class="r"><b>INSS normal</b></td><td class="r"><b>Com planejamento</b></td></tr>
+      <tr><td><b>INSS</b></td><td class="r"><b>Normal</b></td><td class="r"><b>Planejado</b></td></tr>
       <tr><td>Casa de ${d.m2} m²</td><td class="r">${R(a.cheio)}</td><td class="r">${R(a.plan)}</td></tr>
       <tr><td>Casa de ${d.m2 + 2} m²</td><td class="r">${R(b.cheio)}</td><td class="r">${R(b.plan)}</td></tr>
     </table>
@@ -294,8 +306,8 @@ const STEPS = [
     ${[1, 2, 3, 4].map(m => `<div class="card"><h3>${MOMENTOS[m]}</h3>${c.custos.filter(x => x.m === m).map(x => `
       <div class="cost"><input type="checkbox" data-c="${x.id}" data-f="on" ${x.on ? 'checked' : ''}>
       <div class="n">${x.nome}${x.opc ? ' <span class="pill blue">opcional</span>' : ''}${x.obs ? `<small>${x.obs}</small>` : ''}</div>
-      ${x.id === 'itbi' ? `<div style="text-align:right"><select data-c="itbi" data-f="pct" style="width:118px;padding:9px;font-size:.95rem">${[2, 3, 4].map(v => `<option value="${v}" ${x.pct == v ? 'selected' : ''}>${v}% do terreno</option>`).join('')}</select><small class="mut">${R(x.val)}</small></div>`
-        : x.id === 'inss' ? `<div style="text-align:right"><b>${R(x.val)}</b><small class="mut">casa de ${N(x.area)} m²</small></div>`
+      ${x.id === 'itbi' ? `<div class="rv"><select data-c="itbi" data-f="pct">${[2, 3, 4].map(v => `<option value="${v}" ${x.pct == v ? "selected" : ""}>${v}%</option>`).join('')}</select><small class="mut">do terreno: ${R(x.val)}</small></div>`
+        : x.id === 'inss' ? `<div class="rv"><b>${R(x.val)}</b><small class="mut">casa de ${N(x.area)} m²</small></div>`
         : `<input type="number" inputmode="decimal" data-c="${x.id}" data-f="val" value="${x.val}">`}</div>
       ${x.id === 'inss' ? `<div class="note sm" style="margin:0 0 8px">Sua casa de ${N(x.area)} m² em ${esc(V.uf || 'SP')}: <b>INSS normal ${R(x.calc.cheio)}</b>${x.calc.pop ? ' (regra de casa popular, até 70 m²)' : ''}. Com planejamento tributário, cerca de <b>${R(x.calc.plan)}</b>.</div>
       <label class="opt ${x.plan ? 'on' : ''}" style="margin:0 0 8px"><input type="checkbox" data-c="inss" data-f="plan" ${x.plan ? 'checked' : ''}><span><b>Vou fazer planejamento tributário</b><span class="mut sm">Referência de mercado: paga cerca de 30% do INSS normal (${R(x.calc.plan)} em vez de ${R(x.calc.cheio)}). Quem conduz é o responsável técnico.</span></span></label>` : ''}`).join('')}</div>`).join('')}
@@ -312,10 +324,10 @@ const STEPS = [
 function rViab() {
   if (S.step >= STEPS.length) return rResultado();
   const st = STEPS[S.step];
-  view.innerHTML = `<div class="prog">${STEPS.map((_, i) => `<span class="${i <= S.step ? 'on' : ''}"></span>`).join('')}</div>
-    <p class="sm mut">Passo ${S.step + 1} de ${STEPS.length}</p><h1>${st.t}</h1>${st.r()}
+  view.innerHTML = `<div class="prog">${STEPS.map((_, i) => `<span class="${i < S.step ? 'on' : i === S.step ? 'cur' : ''}"></span>`).join('')}</div>
+    <div class="stephead"><div class="eyebrow">Passo ${S.step + 1} de ${STEPS.length} · Viabilidade</div><h1>${st.t}</h1></div>${st.r()}
     <div class="stack noprint" style="margin-top:18px"><button class="btn" id="next">${S.step === STEPS.length - 1 ? 'Ver meu resultado' : 'Continuar'}</button>
-    ${S.step > 0 ? '<button class="btn ghost" id="back">Voltar</button>' : ''}</div>`;
+    ${S.step > 0 ? '<button class="btn ghost" id="back">← Voltar</button>' : ''}</div>`;
   bind(rViab);
   view.querySelectorAll('[data-c]').forEach(el => el.addEventListener(el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input', () => {
     const o = V.custos[el.dataset.c] ||= {};
@@ -337,8 +349,8 @@ function rResultado() {
   const c = calc();
   const cod = c.casa.nome.match(/\((.*)\)/)[1];
   view.innerHTML = `
-  <h1>Seu resultado</h1>
-  <p class="sm mut">${esc(V.cidade || c.ufSel.nome)} · CUB ${c.ref}${c.vizinho ? ` (${c.ufd.nome})` : ''} · ${c.casa.nome}</p>
+  <div class="stephead"><div class="eyebrow">Sua viabilidade${primeiroNome() ? ` · ${esc(primeiroNome())}` : ''}</div><h1>Seu resultado</h1>
+  <p class="sm mut" style="margin:.4em 0 0">${esc(V.cidade || c.ufSel.nome)} · CUB ${c.ref}${c.vizinho ? ` (${c.ufd.nome})` : ''} · ${c.casa.nome}</p></div>
   <div class="card navy">
     <small class="mut">Com um imóvel de ${R(c.valor)}, terreno incluído, sua casa pode ter até</small>
     <div class="big">${N(c.areaMaxAcab)} m²</div>
@@ -391,7 +403,8 @@ function rResultado() {
           teto = `Parou nos 100 m² para não dobrar o INSS${sobra > 1 ? ` e ainda sobram ${R(sobra)}` : ''}. `;
         }
         const q = inssObra(a, uf);
-        return `<div class="cost" style="align-items:flex-start"><div class="n"><b>${t}</b><small>${d}</small>${i ? `<small style="color:var(--ok)">+${N(a - base)} m² ou você economiza ${R(eco)}</small>` : ''}<small class="mut">${teto}INSS da obra: ${R(q.cheio)} · com planejamento ${R(q.plan)}${extra > 1 ? ` (a casa maior paga ${R(extra)} a mais, já descontado)` : ''}</small></div><div class="big" style="font-size:1.4rem;color:var(--navy)">${N(a)} m²</div></div>`; }).join('');
+        const topo = Math.max(...cen.map(x => x[2])) / m;
+        return `<div class="scn ${i ? '' : 'first'}"><div class="h"><span class="pill ${i ? 'ok' : 'blue'}">${i ? `Cenário ${i + 1}` : 'Base segura'}</span><div class="m">${N(a)} m²</div></div><div class="n"><b>${t}</b><small>${d}</small>${i ? `<small class="g">+${N(a - base)} m² ou você economiza ${R(eco)}</small>` : ''}<small>${teto}INSS da obra: ${R(q.cheio)} · com planejamento ${R(q.plan)}${extra > 1 ? ` (a casa maior paga ${R(extra)} a mais, já descontado)` : ''}</small><div class="bar"><i style="width:${Math.min(100, a / topo * 100)}%"></i></div></div></div>`; }).join('');
     })()}
     <p class="sm" style="margin-top:10px"><b>O que são os custos à parte?</b> São gastos que o CUB não cobre, como fundação, projetos, taxas da prefeitura e do cartório, juros durante a obra e água e luz provisórias. Muitos são obrigatórios; outros dá para reduzir negociando e acompanhando bem a obra.</p>
     ${alertaINSS(c, [c.obra, c.obra + c.reserva, c.paraObra / 1.1, c.paraObra].map(o => o / c.m2Acab))}
@@ -404,7 +417,7 @@ function rResultado() {
       <tr><td>Obra da casa de ${N(c.areaMaxAcab)} m²</td><td class="r">${R(c.obra)}</td></tr>
       <tr><td>Custos à parte</td><td class="r">${R(c.totalCustos)}</td></tr>
       <tr><td>Reserva para imprevistos</td><td class="r">${R(c.reserva)}</td></tr>
-      <tr><td><b>Total do imóvel</b></td><td class="r"><b>${R(c.total)}</b></td></tr>
+      <tr class="tot"><td>Total do imóvel</td><td class="r">${R(c.total)}</td></tr>
     </table>
     <p class="sm" style="margin-top:8px">Só a construção, sem o terreno: <b>${R(c.custoReal)}</b>. O imóvel fecha em ${R(c.total)}, dentro dos ${R(c.valor)}.</p>
   </div>
@@ -445,7 +458,7 @@ function rResultado() {
 
 function rObra() {
   if (S.step < STEPS.length) {
-    view.innerHTML = `<h1>Minha obra</h1><div class="card"><p>O orçamento da obra nasce da sua viabilidade.</p><a class="btn" href="#/viabilidade">Fazer a viabilidade primeiro</a></div>${roadmap(1)}`;
+    view.innerHTML = `<div class="stephead"><div class="eyebrow">Gestão da obra</div><h1>Minha obra</h1></div><div class="card"><p>O orçamento da obra nasce da sua viabilidade.</p><a class="btn" href="#/viabilidade">Fazer a viabilidade primeiro</a></div>${roadmap(1)}`;
     return;
   }
   const c = calc();
@@ -456,7 +469,7 @@ function rObra() {
   if (fund && fund.on) { const o = S.orc.fund || {}; rows.splice(1, 0, { id: 'fund', nome: 'Fundação (custo à parte do CUB)', pct: '—', prev: num(fund.val), real: num(o.real) }); }
   const tPrev = rows.reduce((s, r) => s + r.prev, 0), tReal = rows.reduce((s, r) => s + (r.real || r.prev), 0);
   view.innerHTML = `
-  <h1>Orçamento por etapa</h1>
+  <div class="stephead"><div class="eyebrow">Minha obra · etapa 2</div><h1>Orçamento por etapa</h1></div>
   <p class="sm"><b>Só a construção, sem o terreno.</b></p>
   <p class="sm mut">${N(c.alvo)} m² · ${R(c.m2Acab)}/m² · divisão por etapa <span class="pill">REFERÊNCIA</span></p>
   <div class="card navy"><div class="kpi">
@@ -470,32 +483,40 @@ function rObra() {
   view.querySelectorAll('[data-o]').forEach(el => el.addEventListener('change', () => { (S.orc[el.dataset.o] ||= {}).real = num(el.value); save(); const y = scrollY; rObra(); scrollTo(0, y); }));
 }
 function roadmap(done) {
-  const f = ['Viabilidade', 'Orçamento por etapa', 'Cronograma', 'Medições do banco', 'Gastos real × previsto', 'Diário de obra e fotos'];
-  return `<div class="card"><h3>A ordem da sua obra no app</h3>${f.map((t, i) => `<div class="cost ${i > done ? 'soon' : ''}"><div class="n">${i + 1}. ${t}</div><span class="pill ${i > done ? 'blue' : ''}">${i > done ? 'em breve' : 'disponível'}</span></div>`).join('')}</div>`;
+  const f = [['viab', 'Viabilidade', 'Quanto de casa cabe no seu dinheiro'], ['orc', 'Orçamento por etapa', 'O custo de cada fase da obra'], ['cron', 'Cronograma', 'O tempo de cada etapa'], ['med', 'Medições do banco', 'Quando o dinheiro da Caixa entra'], ['gas', 'Gastos real × previsto', 'Controle do que já saiu'], ['dia', 'Diário de obra e fotos', 'A história da sua casa, dia a dia']];
+  return `<div class="card"><h2>A ordem da sua obra no app</h2><p class="sm mut">Uma etapa leva à outra, na ordem em que a obra acontece.</p><div class="road">${f.map(([ic, t, d], i) => `<div class="st ${i > done ? 'soon' : ''}"><span class="ic">${ICO[ic]}</span><div class="n">${t}<small>${d}</small></div><span class="pill ${i > done ? 'blue' : 'ok'}">${i > done ? 'em breve' : 'pronto'}</span></div>`).join('')}</div></div>`;
+}
+function hello() {
+  const n = primeiroNome();
+  return `<div class="hello"><span class="av">${n ? esc(n[0].toUpperCase()) : HOUSE.replace('<svg', '<svg width="24" height="24"')}</span><div><small>Que bom ter você aqui</small><b>${n ? `Bem-vindo, ${esc(n)}!` : 'Bem-vindo ao seu app!'}</b></div></div>`;
 }
 
 function rInicio() {
   const feito = S.step >= STEPS.length;
   if (!feito) {
-    view.innerHTML = `<div class="card navy"><h1>Quanto custa, de verdade, a sua casa?</h1>
-      <p class="mut">Em 8 passos você descobre o tamanho da casa que consegue construir na sua cidade, o custo real com os custos à parte e quanto sai do seu bolso em cada momento.</p>
-      <a class="btn" href="#/viabilidade">${S.step ? 'Continuar a viabilidade' : 'Começar a viabilidade'}</a></div>
-      <div class="note sm">Base de custo: CUB do Sinduscon de cada estado, atualizado todo mês. Referência atual: ${mesRef()}.</div>${roadmap(0)}`;
+    view.innerHTML = `${hello()}<section class="hero"><span class="house" style="color:var(--amb)">${HOUSE}</span>
+      <div class="eyebrow">Viabilidade da sua casa</div>
+      <h1>Quanto custa, <em>de verdade</em>, a sua casa?</h1><span class="uline"></span>
+      <p class="mut">Em 8 passos você descobre o tamanho da casa que cabe no seu dinheiro, na sua cidade, com todos os custos à parte e quanto sai do seu bolso em cada momento.</p>
+      <div class="chips"><span class="chip"><i></i>CUB do seu estado</span><span class="chip"><i></i>Faixa e juros pela renda</span><span class="chip"><i></i>INSS calculado</span></div>
+      <a class="btn" href="#/viabilidade">${S.step ? 'Continuar a viabilidade' : 'Começar a viabilidade'}</a></section>
+      <div class="note sm"><b>Base de custo:</b> CUB do Sinduscon de cada estado. Referência atual: ${mesRef()}.</div>${roadmap(0)}
+      <p class="foot">Método Construção Financiada · Eng. Elivelton Santos</p>`;
     return;
   }
   const c = calc();
-  view.innerHTML = `<h1>Olá! Sua obra em um olhar</h1>
-    <div class="card navy"><div class="kpi">
+  view.innerHTML = `${hello()}<div class="card navy"><div class="eyebrow">Sua obra em um olhar</div><div class="kpi">
       <div><small>Casa possível</small><b>até ${N(c.areaMax)} m²</b></div>
       <div><small>Construção, sem terreno (${N(c.alvo)} m²)</small><b>${R(c.custoReal)}</b></div>
       <div><small>Sai do seu bolso</small><b>${R(c.bolso)}</b></div>
       <div><small>${c.sobra >= 0 ? 'Sobra' : 'Falta juntar'}</small><b>${R(Math.abs(c.sobra))}</b></div></div>
       <a class="btn" href="#/viabilidade">Ver resultado completo</a></div>
-    <a class="btn sec" href="#/obra">Abrir o orçamento da obra</a><div style="height:14px"></div>${roadmap(1)}`;
+    <a class="btn sec" href="#/obra">Abrir o orçamento da obra</a><div style="height:16px"></div>${roadmap(1)}
+    <p class="foot">Método Construção Financiada · Eng. Elivelton Santos</p>`;
 }
 
 function rAjuda() {
-  view.innerHTML = `<h1>Ajuda</h1>
+  view.innerHTML = `<div class="stephead"><div class="eyebrow">Suporte</div><h1>Ajuda</h1></div>
   <div class="card"><h3>Instalar no celular</h3><p class="sm"><b>iPhone:</b> abra no Safari, toque em Compartilhar e em "Adicionar à Tela de Início".<br><b>Android:</b> no Chrome, toque nos três pontinhos e em "Instalar app" ou "Adicionar à tela inicial".</p></div>
   <div class="card"><h3>Onde ficam os seus dados</h3><p class="sm">Nesta versão, tudo fica salvo só neste aparelho e neste navegador. Para não perder, faça uma cópia de segurança.</p>
     <div class="stack"><button class="btn sec" id="exp">Baixar cópia de segurança</button>
