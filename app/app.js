@@ -142,15 +142,20 @@ function calc() {
   const i = Math.pow(1 + taxa / 100, 1 / 12) - 1;
   const capFin = parcela * (1 - Math.pow(1 + i, -prazo)) / i;
   const terreno = num(V.terreno), fgts = num(V.fgts), sub = num(V.subsidio), dinheiro = num(V.dinheiro);
+  /* regra da aula: o terreno só entra como entrada se já é do cliente, quitado e no nome dele */
+  const terrenoQuitado = V.temTerreno === 'sim';
+  const terrenoEnt = terrenoQuitado ? terreno : 0;
   let valor;
   if (V.modo === 'valor' && num(V.valorImovel) > 0) valor = num(V.valorImovel);
   else {
-    valor = Math.min(capFin / 0.8, capFin + terreno + fgts + sub + dinheiro);
+    valor = Math.min(capFin / 0.8, capFin + terrenoEnt + fgts + sub + dinheiro);
     if (fx.teto) valor = Math.min(valor, fx.teto);
   }
   const fin = Math.min(capFin, valor * 0.8);
   const entrada = valor - fin;
-  const entradaBolso = Math.max(0, entrada - terreno - fgts - sub);
+  const terrenoUsado = Math.min(terrenoEnt, entrada);
+  const fgtsSubUsado = Math.min(fgts + sub, Math.max(0, entrada - terrenoUsado));
+  const entradaBolso = Math.max(0, entrada - terrenoUsado - fgtsSubUsado);
   const paraObra = Math.max(0, valor - terreno);           /* tudo o que não é terreno */
   const custos = CUSTOS.map(c => {
     const s = V.custos[c.id] || {}; const o = { ...c, on: s.on ?? c.on, val: s.val ?? c.val };
@@ -188,7 +193,7 @@ function calc() {
   const bolso = entradaBolso;
   const momentos = { 1: somaM[1], 2: somaM[2] + reserva, 3: somaM[3], 4: somaM[4] };
   const custoReal = obra + totalCustos + reserva;
-  return { ufd, ufSel, vizinho, ref, casa, padrao, m2, m2Acab, acabPct, renda, fx, taxa, prazo, parcela, capFin, valor, fin, entrada, entradaBolso, terreno, paraObra, obra, areaMax, areaMaxAcab, alvo, obraSinapi, obraAcab, custos, somaM, totalCustos, reserva, extraObra, momentos, bolso, dinheiro, custoReal, total, sobra: dinheiro - bolso };
+  return { terrenoQuitado, terrenoUsado, fgtsSubUsado, ufd, ufSel, vizinho, ref, casa, padrao, m2, m2Acab, acabPct, renda, fx, taxa, prazo, parcela, capFin, valor, fin, entrada, entradaBolso, terreno, paraObra, obra, areaMax, areaMaxAcab, alvo, obraSinapi, obraAcab, custos, somaM, totalCustos, reserva, extraObra, momentos, bolso, dinheiro, custoReal, total, sobra: dinheiro - bolso };
 }
 const mesRef = () => CUB.uf.SP.ref;
 
@@ -275,9 +280,9 @@ const STEPS = [
     ${field('dinheiro', 'Dinheiro guardado (R$)', 'O que você tem para entrada e custos à parte.', '0')}
     ${field('subsidio', 'Subsídio (R$)', 'Se não sabe, deixe 0. O banco confirma na análise.', '0')}` },
   { t: 'Terreno', r: () => `
-    <label class="f">Você já tem o terreno?</label>${radios('temTerreno', [['sim', 'Sim, já tenho'], ['nao', 'Ainda vou comprar']])}
+    <label class="f">Você já tem o terreno?</label>${radios('temTerreno', [['sim', 'Sim, já é meu, quitado e no meu nome', 'Pode entrar como parte da entrada do financiamento.'], ['parc', 'Tenho, mas ainda não está quitado ou no meu nome', 'Ainda não conta como entrada: primeiro quite e passe para o seu nome.'], ['nao', 'Ainda vou comprar', 'A entrada sai do seu bolso, do FGTS ou do subsídio.']])}
     ${field('terreno', 'Valor do terreno (R$)', 'O que ele vale hoje, ou o preço do que pretende comprar. Ele é descontado do valor do imóvel: o que sobra é só para a construção.', 'Ex.: 100.000')}
-    <div class="note">O terreno só abate a entrada se o banco confirmar na avaliação.</div>` },
+    <div class="note"><b>Terreno como entrada:</b> só vale quando o terreno já é seu, quitado e registrado no seu nome (aula sobre entrada). O banco confirma o valor na avaliação, e a simulação na Caixa continua necessária.</div>` },
   { t: 'Valor do imóvel', r: () => {
     const c = calc();
     return `<p class="mut">O valor do imóvel é terreno + casa pronta. Daqui sai quanto sobra para construir.</p>
@@ -437,11 +442,13 @@ function rResultado() {
   <div class="card">
     <h2>De onde sai o dinheiro</h2>
     <table><tr><td>Financiamento estimado</td><td class="r">${R(c.fin)}</td></tr>
-    <tr><td>Terreno (se o banco aceitar como entrada)</td><td class="r">${R(Math.min(c.terreno, c.entrada))}</td></tr>
-    <tr><td>FGTS e subsídio</td><td class="r">${R(Math.min(num(V.fgts) + num(V.subsidio), Math.max(0, c.entrada - c.terreno)))}</td></tr>
+    <tr><td>Entrada do imóvel (valor − financiamento)</td><td class="r">${R(c.entrada)}</td></tr>
+    <tr><td>Terreno como entrada<br><small class="mut">${c.terrenoQuitado ? 'Seu terreno é quitado e está no seu nome' : V.temTerreno === 'parc' ? 'Não conta ainda: quite e registre no seu nome' : 'Não conta: o terreno ainda vai ser comprado'}</small></td><td class="r">− ${R(c.terrenoUsado)}</td></tr>
+    <tr><td>FGTS e subsídio</td><td class="r">− ${R(c.fgtsSubUsado)}</td></tr>
     <tr><td><b>Do seu bolso</b></td><td class="r"><b>${R(c.bolso)}</b></td></tr>
-    <tr><td>Dinheiro guardado</td><td class="r">${R(c.dinheiro)}</td></tr>
+    <tr><td>Dinheiro guardado (você informou)</td><td class="r">${R(c.dinheiro)}</td></tr>
     <tr><td><b>${c.sobra >= 0 ? 'Sobra' : 'Falta juntar'}</b></td><td class="r" style="color:${c.sobra >= 0 ? 'var(--ok)' : 'var(--bad)'}"><b>${R(Math.abs(c.sobra))}</b></td></tr></table>
+    <p class="sm mut" style="margin-top:8px">Viabilidade não substitui a simulação: o valor do financiamento, a entrada e o uso do terreno são confirmados na simulação e na avaliação da Caixa.${c.terrenoQuitado ? '' : V.temTerreno === 'parc' ? ' Quitando o terreno e registrando no seu nome antes do processo, ele passa a contar como entrada.' : ' Comprando o terreno junto com a construção, ele entra no valor do imóvel e a entrada sai do bolso, do FGTS ou do subsídio.'}</p>
   </div>
 
   ${CUB_INFO}
