@@ -166,7 +166,7 @@ const STEPS = [
     ${field('subsidio', 'Subsídio (R$)', 'Se não sabe, deixe 0. O banco confirma na análise.', '0')}` },
   { t: 'Terreno', r: () => `
     <label class="f">Você já tem o terreno?</label>${radios('temTerreno', [['sim', 'Sim, já tenho'], ['nao', 'Ainda vou comprar']])}
-    ${field('terreno', 'Valor do terreno (R$)', 'O que ele vale hoje, ou o preço do que pretende comprar.', 'Ex.: 100.000')}
+    ${field('terreno', 'Valor do terreno (R$)', 'O que ele vale hoje, ou o preço do que pretende comprar. Ele é descontado do valor do imóvel: o que sobra é só para a construção.', 'Ex.: 100.000')}
     <div class="note">O terreno só abate a entrada se o banco confirmar na avaliação.</div>` },
   { t: 'Valor do imóvel', r: () => {
     const c = calc();
@@ -234,12 +234,13 @@ function rResultado() {
   <h1>Seu resultado</h1>
   <p class="sm mut">${esc(V.cidade || c.ufSel.nome)} · CUB ${c.ref}${c.vizinho ? ` (${c.ufd.nome})` : ''} · ${c.casa.nome}</p>
   <div class="card navy">
-    <small class="mut">Com o que sobra para construir, sua casa pode ter até</small>
+    <small class="mut">Só a construção, sem o terreno: sua casa pode ter até</small>
     <div class="big">${N(c.areaMaxAcab)} m²</div>
-    <p class="mut sm">${R(c.paraObra)} para a obra ÷ ${R(c.m2Acab)}/m²${c.acabPct ? ` (CUB ${R(c.m2)} + ${c.acabPct}% de acabamento)` : ' (CUB)'}</p>
+    <table style="color:#fff;margin:8px 0"><tr><td>Valor do imóvel</td><td class="r">${R(c.valor)}</td></tr>
+    <tr><td>− Terreno</td><td class="r">${R(c.terreno)}</td></tr>
+    <tr><td><b>= Só para a construção</b></td><td class="r"><b>${R(c.paraObra)}</b></td></tr>
+    <tr><td>÷ CUB ${esc(c.casa.nome.match(/\((.*)\)/)[1])}${c.acabPct ? ` + ${c.acabPct}% acabamento` : ''}</td><td class="r">${R(c.m2Acab)}/m²</td></tr></table>
     <div class="kpi">
-      <div><small>Valor do imóvel</small><b>${R(c.valor)}</b></div>
-      <div><small>Terreno</small><b>${R(c.terreno)}</b></div>
       <div><small>Financiamento estimado</small><b>${R(c.fin)}</b></div>
       <div><small>Entrada</small><b>${R(c.entrada)}</b></div>
     </div>
@@ -248,8 +249,8 @@ function rResultado() {
   ${c.vizinho ? `<div class="note">${c.ufSel.nome} não publica CUB: usamos o de ${c.ufd.nome} como referência.</div>` : ''}
 
   <div class="card">
-    <h2>Custo real da casa de ${N(c.alvo)} m²</h2>
-    <p class="mut sm">Obra + custos à parte + reserva de 10% para as decisões no meio da obra.</p>
+    <h2>Custo da construção da casa de ${N(c.alvo)} m²</h2>
+    <p class="mut sm">Só a construção, sem o terreno: obra + custos à parte + reserva de 10% para as decisões no meio da obra.</p>
     <div class="big" style="color:var(--navy)">${R(c.custoReal)}</div>
     <table><tr><td>Obra (CUB + seu acabamento)</td><td class="r">${R(c.obraAcab)}</td></tr>
     <tr><td>Custos à parte</td><td class="r">${R(c.totalCustos)}</td></tr>
@@ -298,6 +299,7 @@ function rObra() {
   const tPrev = rows.reduce((s, r) => s + r.prev, 0), tReal = rows.reduce((s, r) => s + (r.real || r.prev), 0);
   view.innerHTML = `
   <h1>Orçamento por etapa</h1>
+  <p class="sm"><b>Só a construção, sem o terreno.</b></p>
   <p class="sm mut">${N(c.alvo)} m² · ${R(c.m2Acab)}/m² · divisão por etapa <span class="pill">REFERÊNCIA</span></p>
   <div class="card navy"><div class="kpi">
     <div><small>Previsto (CUB + acabamento)</small><b>${R(tPrev)}</b></div>
@@ -327,7 +329,7 @@ function rInicio() {
   view.innerHTML = `<h1>Olá! Sua obra em um olhar</h1>
     <div class="card navy"><div class="kpi">
       <div><small>Casa possível</small><b>até ${N(c.areaMaxAcab)} m²</b></div>
-      <div><small>Custo real (${N(c.alvo)} m²)</small><b>${R(c.custoReal)}</b></div>
+      <div><small>Construção, sem terreno (${N(c.alvo)} m²)</small><b>${R(c.custoReal)}</b></div>
       <div><small>Sai do seu bolso</small><b>${R(c.bolso)}</b></div>
       <div><small>${c.sobra >= 0 ? 'Sobra' : 'Falta juntar'}</small><b>${R(Math.abs(c.sobra))}</b></div></div>
       <a class="btn" href="#/viabilidade">Ver resultado completo</a></div>
