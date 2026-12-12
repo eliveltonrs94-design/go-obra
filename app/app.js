@@ -23,7 +23,6 @@ const CUSTOS = [
   { id: 'cart', m: 1, nome: 'Cartório: registro do contrato', val: 3500, on: true },
   { id: 'itbi', m: 1, nome: 'ITBI', val: 2500, on: true },
   { id: 'fund', m: 2, nome: 'Fundação', val: 12000, on: true, obs: 'O CUB não inclui fundação. O valor depende do solo e do projeto.' },
-  { id: 'constr', m: 2, nome: 'Administração e lucro do construtor', val: 0, on: false, opc: true, obs: 'O CUB não inclui. Pergunte como o seu construtor cobra.' },
   { id: 'juros', m: 2, nome: 'Juros e encargos durante a obra', val: 6000, on: true },
   { id: 'inss', m: 2, nome: 'INSS da obra', val: 4000, on: true, obs: 'Quem faz é o responsável técnico; o custo é seu.' },
   { id: 'agua', m: 2, nome: 'Água e luz da obra (provisório)', val: 1200, on: true },
@@ -36,6 +35,18 @@ const CUSTOS = [
   { id: 'plan', m: 4, nome: 'Móveis planejados', val: 15000, on: false, opc: true },
   { id: 'mud', m: 4, nome: 'Mudança', val: 1500, on: false, opc: true }
 ];
+const CUB_INFO = `<div class="card"><h3>O que o CUB considera</h3>
+  <p class="sm">Material e mão de obra para construir a casa-padrão do projeto escolhido, com o acabamento daquele padrão.</p>
+  <h3>O que o CUB não considera</h3>
+  <ul class="sm" style="padding-left:18px;margin:0">
+  <li>Fundação e contenções (muro de arrimo, rebaixamento de lençol)</li>
+  <li>Projetos: arquitetônico, estrutural, elétrico, hidráulico e aprovações</li>
+  <li>Impostos e taxas: alvará, ITBI, cartório, taxas do banco, INSS da obra</li>
+  <li>Ligações de água, luz e esgoto</li>
+  <li>Muro, calçada, portão, paisagismo e área de lazer</li>
+  <li>Equipamentos: aquecedor, bomba, ar-condicionado, móveis planejados</li>
+  </ul>
+  <p class="sm mut" style="margin-top:8px">Esses itens estão nos custos à parte, para você marcar o que vai ter na sua obra.</p></div>`;
 const MOMENTOS = { 1: 'Antes do primeiro tijolo', 2: 'Durante a obra', 3: 'Fim da obra', 4: 'Mudança' };
 /* % sobre o m² do CUB por item de acabamento: como no padrão / melhor / caprichado (REFERÊNCIA) */
 const ACAB = [
@@ -183,7 +194,7 @@ const STEPS = [
       <div class="cost"><input type="checkbox" data-c="${x.id}" data-f="on" ${x.on ? 'checked' : ''}>
       <div class="n">${x.nome}${x.opc ? ' <span class="pill blue">opcional</span>' : ''}${x.obs ? `<small>${x.obs}</small>` : ''}</div>
       <input type="number" inputmode="decimal" data-c="${x.id}" data-f="val" value="${x.val}"></div>`).join('')}</div>`).join('')}
-    <p class="sm mut">Itens opcionais começam desmarcados: marque só o que vai fazer.</p>` }
+    <p class="sm mut">Itens opcionais começam desmarcados: marque só o que vai fazer.</p>${CUB_INFO}` }
   },
   { t: 'Antes do resultado', r: () => `
     <div class="card amb"><h3>Quem mais decide o custo da obra é você.</h3>
@@ -235,7 +246,6 @@ function rResultado() {
   </div>
   ${(V.peDireito || V.fachada) ? '<div class="warn"><b>Pé-direito alto ou fachada diferenciada:</b> esse custo a mais não está no CUB e precisa ser avaliado no orçamento do construtor.</div>' : ''}
   ${c.vizinho ? `<div class="note">${c.ufSel.nome} não publica CUB: usamos o de ${c.ufd.nome} como referência.</div>` : ''}
-  <div class="note sm">O CUB não inclui fundação, projetos, taxas, ligações e o lucro do construtor. Por isso eles estão nos custos à parte.</div>
 
   <div class="card">
     <h2>Custo real da casa de ${N(c.alvo)} m²</h2>
@@ -262,6 +272,7 @@ function rResultado() {
     <tr><td><b>${c.sobra >= 0 ? 'Sobra' : 'Falta juntar'}</b></td><td class="r" style="color:${c.sobra >= 0 ? 'var(--ok)' : 'var(--bad)'}"><b>${R(Math.abs(c.sobra))}</b></td></tr></table>
   </div>
 
+  ${CUB_INFO}
   <div class="card amb sm"><b>Quem mais decide o custo da obra é você.</b> Estes números são referência: o CUB calcula a casa-padrão, e os custos à parte vêm das obras do autor. Confirme tudo com o seu construtor e no simulador da Caixa. Ciente em ${new Date(V.ciente).toLocaleDateString('pt-BR')}.</div>
 
   <div class="stack noprint">
@@ -330,7 +341,7 @@ function rAjuda() {
     <div class="stack"><button class="btn sec" id="exp">Baixar cópia de segurança</button>
     <label class="btn sec" style="cursor:pointer">Restaurar cópia<input type="file" id="imp" accept="application/json" hidden></label>
     <button class="btn ghost" id="zerar">Apagar meus dados deste aparelho</button></div></div>
-  <div class="card"><h3>De onde vêm os números</h3><p class="sm">Custo do m²: CUB residencial (NBR 12.721) do Sinduscon de cada estado, sem desoneração, ${mesRef()}. Acre e Tocantins não publicam CUB: usamos Rondônia e Goiás. O CUB não inclui fundação, projetos, taxas, ligações e o lucro do construtor. Custos à parte e acabamento: referência das obras do autor. Taxas de juros: referência por faixa, confirme no simulador da Caixa.</p>
+  <div class="card"><h3>De onde vêm os números</h3><p class="sm">Custo do m²: CUB residencial (NBR 12.721) do Sinduscon de cada estado, sem desoneração, ${mesRef()}. Acre e Tocantins não publicam CUB: usamos Rondônia e Goiás. Custos à parte e acabamento: referência das obras do autor. Taxas de juros: referência por faixa, confirme no simulador da Caixa.</p>
   <p class="sm">PCI, PLS, CNO e CND são feitos pelo responsável técnico da obra. O app ajuda você a entender e acompanhar.</p></div>
   <div class="card amb sm"><b>Quem mais decide o custo da obra é você.</b> Os valores do app são referência; o orçamento final é o do seu construtor.</div>`;
   $('#exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' })); a.download = 'minha-obra-backup.json'; a.click(); };
