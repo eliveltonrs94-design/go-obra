@@ -23,7 +23,7 @@ const CUSTOS = [
   { id: 'itbi', m: 1, nome: 'ITBI', pct: 2, on: true, obs: 'Imposto da prefeitura: uma alíquota sobre o valor do terreno, em geral de 2% a 4%.' },
   { id: 'fund', m: 2, nome: 'Fundação especial', val: 12000, on: false, obs: 'Na maioria dos casos a fundação cabe dentro do CUB do padrão escolhido, e você não paga à parte. Marque só se o projeto e a estrutura da casa pedirem uma fundação especial.' },
   { id: 'juros', m: 2, nome: 'Juros e encargos durante a obra', val: 6000, on: true, obs: 'Não é pago de uma vez: é pago por mês, durante a obra. A soma pode chegar perto desse valor ou passar, porque cresce com o valor financiado. Veja a aula 4.3.' },
-  { id: 'inss', m: 2, nome: 'INSS da obra', val: 4000, on: true, obs: 'Quem faz é o responsável técnico; o custo é seu. Com planejamento tributário dá para reduzir muito esse valor. Atenção: acima de 100 m² o INSS dobra (fator social da Receita).' },
+  { id: 'inss', m: 2, nome: 'INSS da obra', val: 0, on: true, obs: 'Calculado pela regra da Receita (Sero) para a área da sua casa. Quem faz a aferição é o responsável técnico; o custo é seu. Acima de 100 m² o INSS dobra.' },
   { id: 'agua', m: 2, nome: 'Água e luz da obra (provisório)', val: 1200, on: true },
   { id: 'aver', m: 3, nome: 'Averbação da construção', val: 1500, on: true, obs: 'Em média de R$ 1.000 a R$ 2.000; em algumas cidades do interior, menos.' },
   { id: 'muro', m: 3, nome: 'Muro', val: 12000, on: false, opc: true },
@@ -142,15 +142,31 @@ function calc() {
   const paraObra = Math.max(0, valor - terreno);           /* tudo o que não é terreno */
   const custos = CUSTOS.map(c => {
     const s = V.custos[c.id] || {}; const o = { ...c, on: s.on ?? c.on, val: s.val ?? c.val };
-    if (c.id === 'itbi') { o.pct = s.pct ?? c.pct; o.val = terreno * o.pct / 100; }
-    if (c.id === 'inss') { o.cheio = num(o.val); o.plan = !!s.plan; if (o.plan) o.val = o.cheio * 0.3; }
+    if (c.id === 'itbi') { o.pct = s.pct ?? c.pct; o.val = Math.round(terreno * o.pct / 100); }
+    if (c.id === 'inss') { o.plan = !!s.plan; }
     return o;
   });
-  const somaM = { 1: 0, 2: 0, 3: 0, 4: 0 };
+  /* o INSS depende da área, e a área depende dos custos: algumas voltas até estabilizar */
+  const ins = custos.find(c => c.id === 'inss');
+  const ufI = V.uf || 'SP';
+  let obra = 0, totalCustos = 0, somaM;
+  for (let k = 0; k < 12; k++) {
+    somaM = { 1: 0, 2: 0, 3: 0, 4: 0 };
+    custos.filter(c => c.on).forEach(c => somaM[c.m] += num(c.val));
+    totalCustos = somaM[1] + somaM[2] + somaM[3] + somaM[4];
+    /* imóvel = terreno + obra + custos à parte + reserva (10% da obra) */
+    obra = Math.max(0, (paraObra - totalCustos) / 1.1);
+    const r = inssObra(obra / m2Acab, ufI);
+    Object.assign(ins, { calc: r, cheio: r.cheio, area: obra / m2Acab });
+    let nv = Math.round(ins.plan ? r.plan : r.cheio);
+    if (k >= 6) nv = Math.max(nv, num(ins.val));   /* no degrau dos 100 m², fica com o valor maior (conservador) */
+    if (Math.abs(nv - num(ins.val)) < 1) { ins.val = nv; break; }
+    ins.val = nv;
+  }
+  somaM = { 1: 0, 2: 0, 3: 0, 4: 0 };
   custos.filter(c => c.on).forEach(c => somaM[c.m] += num(c.val));
-  const totalCustos = somaM[1] + somaM[2] + somaM[3] + somaM[4];
-  /* imóvel = terreno + obra + custos à parte + reserva (10% da obra) */
-  const obra = Math.max(0, (paraObra - totalCustos) / 1.1);
+  totalCustos = somaM[1] + somaM[2] + somaM[3] + somaM[4];
+  obra = Math.max(0, (paraObra - totalCustos) / 1.1);
   const reserva = obra * 0.10;
   const areaMax = obra / m2, areaMaxAcab = obra / m2Acab;
   const alvo = areaMax;
@@ -164,23 +180,46 @@ function calc() {
 }
 const mesRef = () => CUB.uf.SP.ref;
 
+
+/* ---------- INSS da obra de pessoa física (IN RFB 2.021/2021, Sero) ----------
+   área equivalente = área × 89% (casa popular até 70 m²: 98%)
+   COD = área equivalente × VAU do estado
+   RMT = COD × 20% (alvenaria; casa popular 12%)
+   base = RMT × fator social (até 100 m² 20%; até 200 40%; até 300 55%; até 400 70%; acima 90%)
+   INSS = base × 36,8% (20% patronal + 3% RAT + 5,8% terceiros + 8% segurados) */
+const FATOR_SOCIAL = [[100, .20], [200, .40], [300, .55], [400, .70], [Infinity, .90]];
+const INSS_ALIQ = 0.368, INSS_PLAN = 0.30;
+function inssObra(area, uf) {
+  area = Math.max(0, area || 0);
+  const vau = (window.VAU && VAU.uf[uf]) || VAU.uf.SP;
+  const pop = area <= 70;
+  const eq = pop ? 0.98 : 0.89, mo = pop ? 0.12 : 0.20;
+  const fs = FATOR_SOCIAL.find(([lim]) => area <= lim)[1];
+  const cheio = area * eq * vau * mo * fs * INSS_ALIQ;
+  return { cheio, plan: cheio * INSS_PLAN, fs, vau, pop };
+}
+
 /* ---------- alerta INSS: degraus do fator social (IN RFB 2.021/2021, art. 26 §1º) ---------- */
 const DEGRAUS = [
   { m2: 100, de: 20, para: 40, txt: 'dobra' },
   { m2: 200, de: 40, para: 55, txt: 'sobe cerca de 37%' }
 ];
 function alertaINSS(c, areas) {
-  const ins = c.custos.find(x => x.id === 'inss') || {};
-  const base = ins.on ? num(ins.val) : num(ins.cheio || 4000);
+  const uf = V.uf || 'SP';
   const lo = Math.min(...areas), hi = Math.max(...areas);
   const d = DEGRAUS.find(g => (hi >= g.m2 - 10 && lo <= g.m2 + 10) || (lo < g.m2 && hi > g.m2));
   if (!d) return '';
-  const eco = d.m2 === 100 ? base : base * 0.375;
+  const a = inssObra(d.m2, uf), b = inssObra(d.m2 + 2, uf);
   return `<div class="warn" style="border-left-color:var(--amb);background:var(--amb2)">
     <b>Atenção ao degrau dos ${d.m2} m²: às vezes vale ficar abaixo de ${d.m2} m².</b>
-    <p class="sm" style="margin:6px 0">Na obra de pessoa física, o INSS da mão de obra é calculado pela área total da casa. A Receita aplica um fator social que muda por faixa de área: até 100 m² entra 20% da base; de 100 a 200 m², 40%; de 200 a 300 m², 55%. Passou do degrau, o percentual vale para a casa inteira, não só para os metros a mais.</p>
-    <p class="sm" style="margin:6px 0">Por isso, ao passar dos ${d.m2} m² o INSS da obra <b>${d.txt}</b>. Ir de 98 para 102 m² pode custar ${d.m2 === 100 ? 'o dobro do imposto' : 'bem mais imposto'} por 4 m². Pela sua referência de INSS (${R(base)}), ficar abaixo de ${d.m2} m² economiza cerca de <b>${R(eco)}</b>. Só compensa passar se a casa for crescer bastante (por exemplo, ${d.m2 + 20} m² ou mais).</p>
-    <p class="sm mut" style="margin:6px 0">Conta a área total: principal e complementar (varanda e garagem cobertas entram). Estimativa de referência; o valor exato sai no Sero, feito pelo responsável técnico. Ficou em dúvida? Fale com a nossa equipe antes de fechar o projeto.</p>
+    <p class="sm" style="margin:6px 0">Na obra de pessoa física, o INSS da mão de obra é calculado pela área total da casa. A Receita aplica um fator social por faixa de área: até 100 m² entra 20% da base; de 100 a 200 m², 40%; de 200 a 300 m², 55%. Passou do degrau, o novo percentual vale para a casa inteira.</p>
+    <table class="sm" style="margin:6px 0">
+      <tr><td></td><td class="r"><b>INSS normal</b></td><td class="r"><b>Com planejamento</b></td></tr>
+      <tr><td>Casa de ${d.m2} m²</td><td class="r">${R(a.cheio)}</td><td class="r">${R(a.plan)}</td></tr>
+      <tr><td>Casa de ${d.m2 + 2} m²</td><td class="r">${R(b.cheio)}</td><td class="r">${R(b.plan)}</td></tr>
+    </table>
+    <p class="sm" style="margin:6px 0">São 2 m² a mais e <b>${R(b.cheio - a.cheio)} a mais de INSS</b> (${R(b.plan - a.plan)} com planejamento). Só compensa passar se a casa for crescer bastante.</p>
+    <p class="sm mut" style="margin:6px 0">Conta a área total: principal e complementar (varanda e garagem cobertas entram). Cálculo pela regra do Sero com o VAU de ${esc(uf)} de ${VAU.ref}; o valor final sai na aferição feita pelo responsável técnico. Ficou em dúvida? Fale com a nossa equipe antes de fechar o projeto.</p>
   </div>`;
 }
 
@@ -256,8 +295,10 @@ const STEPS = [
       <div class="cost"><input type="checkbox" data-c="${x.id}" data-f="on" ${x.on ? 'checked' : ''}>
       <div class="n">${x.nome}${x.opc ? ' <span class="pill blue">opcional</span>' : ''}${x.obs ? `<small>${x.obs}</small>` : ''}</div>
       ${x.id === 'itbi' ? `<div style="text-align:right"><select data-c="itbi" data-f="pct" style="width:118px;padding:9px;font-size:.95rem">${[2, 3, 4].map(v => `<option value="${v}" ${x.pct == v ? 'selected' : ''}>${v}% do terreno</option>`).join('')}</select><small class="mut">${R(x.val)}</small></div>`
-        : `<input type="number" inputmode="decimal" data-c="${x.id}" data-f="val" value="${x.id === 'inss' ? x.cheio : x.val}">`}</div>
-      ${x.id === 'inss' ? `<label class="opt ${x.plan ? 'on' : ''}" style="margin:0 0 8px"><input type="checkbox" data-c="inss" data-f="plan" ${x.plan ? 'checked' : ''}><span><b>Com planejamento tributário</b><span class="mut sm">Pagando cerca de 30%: ${R(x.cheio * 0.3)} em vez de ${R(x.cheio)}. Converse com o seu responsável técnico.</span></span></label>` : ''}`).join('')}</div>`).join('')}
+        : x.id === 'inss' ? `<div style="text-align:right"><b>${R(x.val)}</b><small class="mut">casa de ${N(x.area)} m²</small></div>`
+        : `<input type="number" inputmode="decimal" data-c="${x.id}" data-f="val" value="${x.val}">`}</div>
+      ${x.id === 'inss' ? `<div class="note sm" style="margin:0 0 8px">Sua casa de ${N(x.area)} m² em ${esc(V.uf || 'SP')}: <b>INSS normal ${R(x.calc.cheio)}</b>${x.calc.pop ? ' (regra de casa popular, até 70 m²)' : ''}. Com planejamento tributário, cerca de <b>${R(x.calc.plan)}</b>.</div>
+      <label class="opt ${x.plan ? 'on' : ''}" style="margin:0 0 8px"><input type="checkbox" data-c="inss" data-f="plan" ${x.plan ? 'checked' : ''}><span><b>Vou fazer planejamento tributário</b><span class="mut sm">Referência de mercado: paga cerca de 30% do INSS normal (${R(x.calc.plan)} em vez de ${R(x.calc.cheio)}). Quem conduz é o responsável técnico.</span></span></label>` : ''}`).join('')}</div>`).join('')}
     <p class="sm mut">Itens opcionais começam desmarcados: marque só o que vai fazer.</p>${CUB_INFO}` }
   },
   { t: 'Antes do resultado', r: () => `
@@ -331,7 +372,26 @@ function rResultado() {
         ['Com boa gestão', 'Os custos à parte couberam no orçamento da obra', (c.paraObra) / 1.1, c.totalCustos],
         ['Melhor cenário', 'Boa gestão e sem usar a reserva', c.paraObra, c.totalCustos + c.reserva]
       ];
-      return cen.map(([t, d, obra, eco], i) => `<div class="cost" style="align-items:flex-start"><div class="n"><b>${t}</b><small>${d}</small>${i ? `<small style="color:var(--ok)">+${N(obra / m - base)} m² ou você economiza ${R(eco)}</small>` : ''}</div><div class="big" style="font-size:1.4rem;color:var(--navy)">${N(obra / m)} m²</div></div>`).join('');
+      const ins = c.custos.find(x => x.id === 'inss'), uf = V.uf || 'SP';
+      const pago = a => { const q = inssObra(a, uf); return ins.on ? (ins.plan ? q.plan : q.cheio) : 0; };
+      const pago0 = pago(base);
+      return cen.map(([t, d, obra, eco], i) => {
+        /* casa maior pode pagar mais INSS: a diferença sai da obra */
+        const bruto = obra / m;
+        let a = bruto, extra = 0, teto = '';
+        /* resolve dentro da mesma faixa do fator social (sem pular de faixa a cada volta) */
+        const faixa = x => FATOR_SOCIAL.findIndex(([lim]) => x <= lim);
+        const fx0 = faixa(bruto);
+        for (let k = 0; k < 8; k++) { extra = Math.max(0, pago(Math.max(a, fx0 ? FATOR_SOCIAL[fx0 - 1][0] + 0.01 : 0)) - pago0); a = (obra - extra) / m; }
+        if (base <= 100 && bruto > 100 && a < 105) {
+          /* passar dos 100 m² daria poucos metros e dobraria o INSS: melhor parar nos 100 m² */
+          const ext100 = Math.max(0, pago(Math.min(100, bruto)) - pago0);
+          const sobra = obra - Math.min(100, bruto) * m - ext100;
+          a = Math.min(100, bruto); extra = ext100;
+          teto = `Parou nos 100 m² para não dobrar o INSS${sobra > 1 ? ` e ainda sobram ${R(sobra)}` : ''}. `;
+        }
+        const q = inssObra(a, uf);
+        return `<div class="cost" style="align-items:flex-start"><div class="n"><b>${t}</b><small>${d}</small>${i ? `<small style="color:var(--ok)">+${N(a - base)} m² ou você economiza ${R(eco)}</small>` : ''}<small class="mut">${teto}INSS da obra: ${R(q.cheio)} · com planejamento ${R(q.plan)}${extra > 1 ? ` (a casa maior paga ${R(extra)} a mais, já descontado)` : ''}</small></div><div class="big" style="font-size:1.4rem;color:var(--navy)">${N(a)} m²</div></div>`; }).join('');
     })()}
     <p class="sm" style="margin-top:10px"><b>O que são os custos à parte?</b> São gastos que o CUB não cobre, como fundação, projetos, taxas da prefeitura e do cartório, juros durante a obra e água e luz provisórias. Muitos são obrigatórios; outros dá para reduzir negociando e acompanhando bem a obra.</p>
     ${alertaINSS(c, [c.obra, c.obra + c.reserva, c.paraObra / 1.1, c.paraObra].map(o => o / c.m2Acab))}
@@ -441,7 +501,7 @@ function rAjuda() {
     <div class="stack"><button class="btn sec" id="exp">Baixar cópia de segurança</button>
     <label class="btn sec" style="cursor:pointer">Restaurar cópia<input type="file" id="imp" accept="application/json" hidden></label>
     <button class="btn ghost" id="zerar">Apagar meus dados deste aparelho</button></div></div>
-  <div class="card"><h3>De onde vêm os números</h3><p class="sm">Custo do m²: CUB residencial (NBR 12.721) do Sinduscon de cada estado, sem desoneração, ${mesRef()}. Acre e Tocantins não publicam CUB: usamos Rondônia e Goiás. Custos à parte e acabamento: referência das obras do autor. Faixas e juros: Minha Casa Minha Vida vigente em dez/2026 e simulações reais do curso (Módulo 13: Pró-cotista 8,66%, SBPE 11,38%); a simulação na Caixa confirma.</p>
+  <div class="card"><h3>De onde vêm os números</h3><p class="sm">Custo do m²: CUB residencial (NBR 12.721) do Sinduscon de cada estado, sem desoneração, ${mesRef()}. Acre e Tocantins não publicam CUB: usamos Rondônia e Goiás. INSS da obra: regra do Sero (IN RFB 2.021/2021, arts. 25 e 26) com o VAU residencial unifamiliar do estado de ${VAU.ref}, alíquota de 36,8%; planejamento tributário = referência de mercado (cerca de 30% do normal). Custos à parte e acabamento: referência das obras do autor. Faixas e juros: Minha Casa Minha Vida vigente em dez/2026 e simulações reais do curso (Módulo 13: Pró-cotista 8,66%, SBPE 11,38%); a simulação na Caixa confirma.</p>
   <p class="sm">PCI, PLS, CNO e CND são feitos pelo responsável técnico da obra. O app ajuda você a entender e acompanhar.</p></div>
   <div class="card amb sm"><b>Quem mais decide o custo da obra é você.</b> Os valores do app são referência; o orçamento final é o do seu construtor.</div>`;
   $('#exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' })); a.download = 'minha-obra-backup.json'; a.click(); };
