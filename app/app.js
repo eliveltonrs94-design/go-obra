@@ -9,7 +9,6 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 /* ---------- referências ---------- */
 /* Projetos-padrão residenciais do CUB (NBR 12.721) */
 const PADROES = {
-  'RP1Q': { nome: 'Residência popular (RP1Q)', area: 40, desc: 'Térrea, 1 quarto, sala, banheiro e cozinha. Acabamento popular.' },
   'R1-B': { nome: 'Padrão baixo (R1-B)', area: 59, desc: 'Térrea, 2 quartos, sala, banheiro, cozinha e área para tanque. Acabamento simples.' },
   'R1-N': { nome: 'Padrão normal (R1-N)', area: 106, desc: 'Térrea, 3 quartos (1 suíte), banheiro social, sala, circulação, cozinha, área de serviço com banheiro e varanda/garagem. Acabamento médio.' },
   'R1-A': { nome: 'Padrão alto (R1-A)', area: 225, desc: 'Térrea, 4 quartos (1 suíte com closet e outro com banheiro), banheiro social, salas de estar, jantar e íntima, cozinha, área de serviço completa e varanda/garagem. Acabamento superior.' }
