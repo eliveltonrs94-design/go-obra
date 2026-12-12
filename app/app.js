@@ -1,0 +1,346 @@
+/* App do Método · protótipo (dados salvos só neste aparelho) */
+const KEY = 'appMetodo.v1';
+const $ = (s, el = document) => el.querySelector(s);
+const R = v => (isFinite(v) ? v : 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+const N = (v, d = 0) => (isFinite(v) ? v : 0).toLocaleString('pt-BR', { maximumFractionDigits: d, minimumFractionDigits: d });
+const num = v => { if (v === '' || v == null) return 0; const n = parseFloat(String(v).replace(/\./g, '').replace(',', '.')); return isFinite(n) ? n : 0; };
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ---------- referências ---------- */
+const CASAS = {
+  p2pop: { proj: '7087', nome: 'Casa popular · 2 quartos', area: 46, desc: 'Térrea: varanda, sala, 2 quartos, circulação, banheiro e cozinha.' },
+  p2: { proj: '7089', nome: 'Casa · 2 quartos', area: 62, desc: 'Térrea: varanda, sala, 2 quartos, circulação, banheiro, cozinha, área de serviço e um cômodo extra com WC.' },
+  p3: { proj: '7090', nome: 'Casa · 3 quartos', area: 104, desc: 'Térrea: varanda, sala, 3 quartos, circulação, banheiro, lavabo, cozinha, área de serviço e um cômodo extra com WC.' },
+  p4: { proj: '7091', nome: 'Casa · 4 quartos', area: 122, desc: 'Térrea: varanda, sala, 4 quartos, circulação, 2 banheiros, cozinha, área de serviço e um cômodo extra com WC.' }
+};
+const PADROES = {
+  Baixo: 'Acabamento simples: piso cerâmico comum, azulejo só nas áreas molhadas, pintura simples, louças e metais básicos, esquadrias simples.',
+  Normal: 'Acabamento médio: cerâmica de melhor linha em todos os ambientes, azulejo até o teto em banheiro e cozinha, forro, louças e metais intermediários, esquadrias de alumínio.',
+  Alto: 'Acabamento superior: porcelanato, revestimentos de linha superior, louças e metais de melhor linha, esquadrias melhores e mais pontos de elétrica.'
+};
+/* EXEMPLO: aguardando os valores de referência das obras do autor */
+const CUSTOS = [
+  { id: 'proj', m: 1, nome: 'Projetos e ART', val: 4500, on: true },
+  { id: 'alv', m: 1, nome: 'Alvará e taxas da prefeitura', val: 1500, on: true },
+  { id: 'banco', m: 1, nome: 'Taxas do banco (avaliação e contrato)', val: 3000, on: true },
+  { id: 'cart', m: 1, nome: 'Cartório: registro do contrato', val: 3500, on: true },
+  { id: 'itbi', m: 1, nome: 'ITBI', val: 2500, on: true },
+  { id: 'juros', m: 2, nome: 'Juros e encargos durante a obra', val: 6000, on: true },
+  { id: 'inss', m: 2, nome: 'INSS da obra', val: 4000, on: true, obs: 'Quem faz é o responsável técnico; o custo é seu.' },
+  { id: 'agua', m: 2, nome: 'Água e luz da obra (provisório)', val: 1200, on: true },
+  { id: 'aver', m: 3, nome: 'Averbação da construção', val: 2500, on: true },
+  { id: 'lig', m: 3, nome: 'Ligações definitivas de água e luz', val: 2000, on: true },
+  { id: 'muro', m: 3, nome: 'Muro', val: 12000, on: false, opc: true },
+  { id: 'calc', m: 3, nome: 'Calçada', val: 3000, on: false, opc: true },
+  { id: 'port', m: 3, nome: 'Portão', val: 3500, on: false, opc: true },
+  { id: 'fach', m: 3, nome: 'Fachada (detalhes além do padrão)', val: 5000, on: false, opc: true },
+  { id: 'plan', m: 4, nome: 'Móveis planejados', val: 15000, on: false, opc: true },
+  { id: 'mud', m: 4, nome: 'Mudança', val: 1500, on: false, opc: true }
+];
+const MOMENTOS = { 1: 'Antes do primeiro tijolo', 2: 'Durante a obra', 3: 'Fim da obra', 4: 'Mudança' };
+/* % sobre o m² do SINAPI por item de acabamento: como no padrão / melhor / caprichado (REFERÊNCIA) */
+const ACAB = [
+  { id: 'piso', nome: 'Pisos', p: [0, 3, 6] },
+  { id: 'rev', nome: 'Revestimentos', p: [0, 2, 5] },
+  { id: 'lou', nome: 'Louças e metais', p: [0, 2, 4] },
+  { id: 'esq', nome: 'Portas e janelas', p: [0, 3, 7] },
+  { id: 'cob', nome: 'Telhado e forro', p: [0, 2, 4] }
+];
+const ACAB_MAX = ACAB.reduce((s, a) => s + a.p[2], 0);
+/* Divisão do custo por etapa (REFERÊNCIA) */
+const ETAPAS = [
+  ['prel', 'Serviços preliminares e canteiro', 3], ['fund', 'Fundação', 9], ['estr', 'Estrutura (pilares, vigas, lajes)', 12],
+  ['alv', 'Alvenaria', 10], ['cob', 'Cobertura', 10], ['ele', 'Instalações elétricas', 6], ['hid', 'Instalações hidrossanitárias', 7],
+  ['esq', 'Portas e janelas', 8], ['rev', 'Reboco e revestimentos', 13], ['piso', 'Pisos', 8], ['pint', 'Pintura', 6],
+  ['lou', 'Louças, metais e acabamento final', 5], ['limp', 'Limpeza e entrega', 3]
+];
+/* Faixas urbanas do MCMV e taxas de REFERÊNCIA: conferir no simulador da Caixa */
+function faixa(renda) {
+  if (renda <= 3200) return { f: 'Faixa 1', taxa: 4.5, teto: null };
+  if (renda <= 5000) return { f: 'Faixa 2', taxa: 6.5, teto: null };
+  if (renda <= 9600) return { f: 'Faixa 3', taxa: 8.16, teto: 400000 };
+  if (renda <= 13000) return { f: 'Faixa 4', taxa: 10.5, teto: 600000 };
+  return { f: 'Fora do MCMV (SBPE)', taxa: 11.5, teto: null };
+}
+
+/* ---------- estado ---------- */
+const DEF = () => ({
+  v: { uf: 'SP', cidade: '', renda: '', idade: '', primeiro: 'sim', fgts: '', dinheiro: '', subsidio: '', temTerreno: 'sim', terreno: '', modo: 'renda', valorImovel: '', taxa: '', casa: 'p2', padrao: 'Normal', area: '', peDireito: false, fachada: false, custos: {}, acab: {}, ciente: null },
+  step: 0, orc: {}
+});
+let S;
+try { S = Object.assign(DEF(), JSON.parse(localStorage.getItem(KEY) || '{}')); S.v = Object.assign(DEF().v, S.v); } catch (e) { S = DEF(); }
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const V = S.v;
+
+/* ---------- cálculo ---------- */
+function calc() {
+  const ufd = SINAPI.uf[V.uf];
+  const casa = CASAS[V.casa];
+  let padrao = V.padrao;
+  let m2 = ufd.v[casa.proj + '|' + padrao];
+  let semPadrao = false;
+  if (m2 == null) { semPadrao = true; m2 = ufd.v['7090|' + padrao]; }
+  const acabPct = ACAB.reduce((s, a) => s + a.p[V.acab[a.id] || 0], 0);
+  const m2Acab = m2 * (1 + acabPct / 100);
+  const renda = num(V.renda), idade = num(V.idade) || 30;
+  const fx = faixa(renda);
+  const taxa = num(V.taxa) || fx.taxa;
+  const prazo = Math.max(60, Math.min(420, Math.floor((80.5 - idade) * 12)));
+  const parcela = renda * 0.30;
+  const i = Math.pow(1 + taxa / 100, 1 / 12) - 1;
+  const capFin = parcela * (1 - Math.pow(1 + i, -prazo)) / i;
+  const terreno = num(V.terreno), fgts = num(V.fgts), sub = num(V.subsidio), dinheiro = num(V.dinheiro);
+  let valor;
+  if (V.modo === 'valor' && num(V.valorImovel) > 0) valor = num(V.valorImovel);
+  else {
+    valor = Math.min(capFin / 0.8, capFin + terreno + fgts + sub + dinheiro);
+    if (fx.teto) valor = Math.min(valor, fx.teto);
+  }
+  const fin = Math.min(capFin, valor * 0.8);
+  const entrada = valor - fin;
+  const entradaBolso = Math.max(0, entrada - terreno - fgts - sub);
+  const paraObra = Math.max(0, valor - terreno);
+  const areaMax = paraObra / m2, areaMaxAcab = paraObra / m2Acab;
+  const alvo = num(V.area) || casa.area;
+  const obraSinapi = alvo * m2, obraAcab = alvo * m2Acab, obraMax = alvo * m2 * (1 + ACAB_MAX / 100);
+  const custos = CUSTOS.map(c => { const s = V.custos[c.id] || {}; return { ...c, on: s.on ?? c.on, val: s.val ?? c.val }; });
+  const somaM = { 1: 0, 2: 0, 3: 0, 4: 0 };
+  custos.filter(c => c.on).forEach(c => somaM[c.m] += num(c.val));
+  const totalCustos = somaM[1] + somaM[2] + somaM[3] + somaM[4];
+  const reserva = obraAcab * 0.10;
+  const extraObra = Math.max(0, obraAcab - paraObra);
+  const momentos = { 1: entradaBolso + somaM[1], 2: somaM[2] + reserva + extraObra, 3: somaM[3], 4: somaM[4] };
+  const bolso = momentos[1] + momentos[2] + momentos[3] + momentos[4];
+  const custoReal = obraAcab + totalCustos + reserva;
+  return { ufd, casa, padrao, m2, m2Acab, acabPct, semPadrao, renda, fx, taxa, prazo, parcela, capFin, valor, fin, entrada, entradaBolso, terreno, paraObra, areaMax, areaMaxAcab, alvo, obraSinapi, obraAcab, obraMax, custos, somaM, totalCustos, reserva, extraObra, momentos, bolso, dinheiro, custoReal, sobra: dinheiro - bolso };
+}
+const mesRef = () => { const p = SINAPI.periodo; const m = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][+p.slice(4) - 1]; return m + '/' + p.slice(0, 4); };
+
+/* ---------- telas ---------- */
+const view = $('#view');
+function field(id, label, hint = '', ph = '', type = 'money') {
+  const val = V[id] ?? '';
+  return `<label class="f" for="${id}">${label}${hint ? `<small>${hint}</small>` : ''}</label>
+  <input id="${id}" data-k="${id}" ${type === 'money' ? 'inputmode="decimal"' : 'type="text"'} placeholder="${ph}" value="${esc(val)}">`;
+}
+function radios(id, items) {
+  return `<div class="opts">${items.map(([v, t, s]) => `<label class="opt ${V[id] === v ? 'on' : ''}"><input type="radio" name="${id}" data-k="${id}" value="${v}" ${V[id] === v ? 'checked' : ''}><span><b>${t}</b>${s ? `<span class="mut sm">${s}</span>` : ''}</span></label>`).join('')}</div>`;
+}
+function bind(rerender) {
+  view.querySelectorAll('[data-k]').forEach(el => {
+    const ev = el.type === 'radio' || el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input';
+    el.addEventListener(ev, () => {
+      const k = el.dataset.k;
+      V[k] = el.type === 'checkbox' ? el.checked : el.value;
+      save();
+      if (rerender && ev === 'change') rerender();
+    });
+  });
+}
+
+const STEPS = [
+  { t: 'Onde você vai construir?', r: () => `
+    <label class="f">Estado<small>O custo do m² do SINAPI muda de estado para estado.</small></label>
+    <select data-k="uf">${Object.entries(SINAPI.uf).sort((a, b) => a[1].nome.localeCompare(b[1].nome)).map(([k, u]) => `<option value="${k}" ${V.uf === k ? 'selected' : ''}>${u.nome}</option>`).join('')}</select>
+    ${field('cidade', 'Cidade', '', 'Ex.: Angatuba', 'text')}` },
+  { t: 'Renda e família', r: () => `
+    ${field('renda', 'Renda bruta mensal da família (R$)', 'Some a renda de quem vai entrar no financiamento.', 'Ex.: 6.000')}
+    ${field('idade', 'Idade de quem é mais velho', 'O prazo do financiamento depende da idade.', 'Ex.: 32')}
+    <label class="f">É o primeiro imóvel de vocês?</label>${radios('primeiro', [['sim', 'Sim'], ['nao', 'Não']])}` },
+  { t: 'Dinheiro disponível', r: () => `
+    ${field('fgts', 'FGTS disponível (R$)', 'Pode ajudar na entrada.', '0')}
+    ${field('dinheiro', 'Dinheiro guardado (R$)', 'O que você tem para entrada e custos à parte.', '0')}
+    ${field('subsidio', 'Subsídio (R$)', 'Se não sabe, deixe 0. O banco confirma na análise.', '0')}` },
+  { t: 'Terreno', r: () => `
+    <label class="f">Você já tem o terreno?</label>${radios('temTerreno', [['sim', 'Sim, já tenho'], ['nao', 'Ainda vou comprar']])}
+    ${field('terreno', 'Valor do terreno (R$)', 'O que ele vale hoje, ou o preço do que pretende comprar.', 'Ex.: 100.000')}
+    <div class="note">O terreno só abate a entrada se o banco confirmar na avaliação.</div>` },
+  { t: 'Valor do imóvel', r: () => {
+    const c = calc();
+    return `<p class="mut">O valor do imóvel é terreno + casa pronta. Daqui sai quanto sobra para construir.</p>
+    ${radios('modo', [['renda', 'Calcular pela minha renda', 'Estimativa: parcela de até 30% da renda.'], ['valor', 'Já tenho um valor', 'Avaliação, proposta ou simulação que você já fez.']])}
+    ${V.modo === 'valor' ? field('valorImovel', 'Valor do imóvel (R$)', '', 'Ex.: 350.000') : `
+      <div class="card amb"><b>${c.fx.f}</b> · parcela até ${R(c.parcela)} · ${c.prazo} meses<br>
+      <span class="sm">Taxa usada: ${N(c.taxa, 2)}% ao ano <span class="pill">REFERÊNCIA</span>. Confirme no simulador da Caixa (aula 3.1).</span></div>
+      ${field('taxa', 'Quer trocar a taxa? (% ao ano)', 'Deixe vazio para usar a referência da sua faixa.', N(c.fx.taxa, 2))}`}` }
+  },
+  { t: 'Que casa você quer?', r: () => `
+    <label class="f">Modelo de casa do SINAPI<small>Descrição da casa-modelo usada no cálculo do custo.</small></label>
+    ${radios('casa', Object.entries(CASAS).map(([k, c]) => [k, `${c.nome} · ~${c.area} m²`, c.desc]))}
+    <label class="f">Padrão de acabamento</label>
+    ${radios('padrao', Object.entries(PADROES).map(([k, d]) => [k, k, d]))}
+    ${(V.padrao === 'Alto' && (V.casa === 'p2' || V.casa === 'p2pop')) ? '<div class="note">O SINAPI não tem esse modelo no padrão alto. Usamos o m² da casa de 3 quartos padrão alto.</div>' : ''}
+    ${field('area', 'Área que você quer (m²)', 'Deixe vazio para usar a área da casa-modelo.', '')}
+    <label class="opt ${V.peDireito ? 'on' : ''}"><input type="checkbox" data-k="peDireito" ${V.peDireito ? 'checked' : ''}><span><b>Pé-direito alto</b></span></label>
+    <div style="height:8px"></div>
+    <label class="opt ${V.fachada ? 'on' : ''}"><input type="checkbox" data-k="fachada" ${V.fachada ? 'checked' : ''}><span><b>Fachada diferenciada</b></span></label>
+    ${(V.peDireito || V.fachada) ? '<div class="warn"><b>Isso tem custo a mais.</b> O SINAPI calcula a casa-padrão. Pé-direito alto e fachada diferenciada precisam ser avaliados à parte no orçamento do seu construtor.</div>' : ''}` },
+  { t: 'Custos à parte', r: () => {
+    const c = calc();
+    return `<div class="note"><b>Valores de referência das obras do autor</b>, só para você ter a base. Confirme cada um no seu orçamento. <span class="pill">EXEMPLO</span> enquanto a referência oficial não chega.</div>
+    ${[1, 2, 3, 4].map(m => `<div class="card"><h3>${MOMENTOS[m]}</h3>${c.custos.filter(x => x.m === m).map(x => `
+      <div class="cost"><input type="checkbox" data-c="${x.id}" data-f="on" ${x.on ? 'checked' : ''}>
+      <div class="n">${x.nome}${x.opc ? ' <span class="pill blue">opcional</span>' : ''}${x.obs ? `<small>${x.obs}</small>` : ''}</div>
+      <input type="number" inputmode="decimal" data-c="${x.id}" data-f="val" value="${x.val}"></div>`).join('')}</div>`).join('')}
+    <p class="sm mut">Itens opcionais começam desmarcados: marque só o que vai fazer.</p>` }
+  },
+  { t: 'Antes do resultado', r: () => `
+    <div class="card amb"><h3>Quem mais decide o custo da obra é você.</h3>
+    <p>Dá para construir dentro do custo do SINAPI, mas cada decisão de acabamento muda a conta.</p>
+    <p>Duas casas de 100 m² podem custar R$ 3.000/m² e R$ 3.500/m². São R$ 50 mil de diferença só por escolhas de piso, louças, portas e janelas, telhado e fachada.</p>
+    <p>Os valores deste app são referência. O orçamento final é o do seu construtor.</p></div>
+    <label class="opt ${V.ciente ? 'on' : ''}"><input type="checkbox" id="ciente" ${V.ciente ? 'checked' : ''}><span><b>Li e entendi</b><span class="mut sm">Os números são estimativas e dependem das minhas decisões.</span></span></label>` }
+];
+
+function rViab() {
+  if (S.step >= STEPS.length) return rResultado();
+  const st = STEPS[S.step];
+  view.innerHTML = `<div class="prog">${STEPS.map((_, i) => `<span class="${i <= S.step ? 'on' : ''}"></span>`).join('')}</div>
+    <p class="sm mut">Passo ${S.step + 1} de ${STEPS.length}</p><h1>${st.t}</h1>${st.r()}
+    <div class="stack noprint" style="margin-top:18px"><button class="btn" id="next">${S.step === STEPS.length - 1 ? 'Ver meu resultado' : 'Continuar'}</button>
+    ${S.step > 0 ? '<button class="btn ghost" id="back">Voltar</button>' : ''}</div>`;
+  bind(rViab);
+  view.querySelectorAll('[data-c]').forEach(el => el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', () => {
+    const o = V.custos[el.dataset.c] ||= {};
+    o[el.dataset.f] = el.type === 'checkbox' ? el.checked : num(el.value);
+    save();
+  }));
+  const ci = $('#ciente'); if (ci) ci.onchange = () => { V.ciente = ci.checked ? new Date().toISOString() : null; save(); rViab(); };
+  $('#next').onclick = () => {
+    if (S.step === 1 && !num(V.renda)) return alertBox('Informe a renda bruta da família.');
+    if (S.step === STEPS.length - 1 && !V.ciente) return alertBox('Marque "Li e entendi" para ver o resultado.');
+    S.step++; save(); rViab(); scrollTo(0, 0);
+  };
+  const b = $('#back'); if (b) b.onclick = () => { S.step--; save(); rViab(); scrollTo(0, 0); };
+}
+function alertBox(msg) { let w = $('#msg'); if (!w) { w = document.createElement('div'); w.id = 'msg'; w.className = 'warn'; $('#next').before(w); } w.textContent = msg; }
+
+function rResultado() {
+  const c = calc();
+  const cabe = c.obraAcab <= c.paraObra;
+  view.innerHTML = `
+  <h1>Seu resultado</h1>
+  <p class="sm mut">${esc(V.cidade || c.ufd.nome)} · SINAPI ${mesRef()} · ${c.casa.nome} · padrão ${c.padrao.toLowerCase()}</p>
+  <div class="card navy">
+    <small class="mut">Com o que sobra para construir, sua casa pode ter até</small>
+    <div class="big">${N(c.areaMaxAcab)} m²</div>
+    <p class="mut sm">${R(c.paraObra)} para a obra ÷ ${R(c.m2Acab)}/m²${c.acabPct ? ` (SINAPI ${R(c.m2)} + ${c.acabPct}% de acabamento)` : ' (SINAPI)'}</p>
+    <div class="kpi">
+      <div><small>Valor do imóvel</small><b>${R(c.valor)}</b></div>
+      <div><small>Terreno</small><b>${R(c.terreno)}</b></div>
+      <div><small>Financiamento estimado</small><b>${R(c.fin)}</b></div>
+      <div><small>Entrada</small><b>${R(c.entrada)}</b></div>
+    </div>
+  </div>
+  ${(V.peDireito || V.fachada) ? '<div class="warn"><b>Pé-direito alto ou fachada diferenciada:</b> esse custo a mais não está no SINAPI e precisa ser avaliado no orçamento do construtor.</div>' : ''}
+  ${c.semPadrao ? '<div class="note">Esse modelo não tem padrão alto no SINAPI: usamos o m² da casa de 3 quartos padrão alto.</div>' : ''}
+
+  <div class="card">
+    <h2>Custo real da casa de ${N(c.alvo)} m²</h2>
+    <p class="mut sm">Obra + custos à parte + reserva de 10% para as decisões no meio da obra.</p>
+    <div class="big" style="color:var(--navy)">${R(c.custoReal)}</div>
+    <table><tr><td>Obra (SINAPI + seu acabamento)</td><td class="r">${R(c.obraAcab)}</td></tr>
+    <tr><td>Custos à parte</td><td class="r">${R(c.totalCustos)}</td></tr>
+    <tr><td>Reserva de 10%</td><td class="r">${R(c.reserva)}</td></tr></table>
+    <p class="sm" style="margin-top:10px">Só a obra, conforme o acabamento: <b>de ${R(c.obraSinapi)} a ${R(c.obraMax)}</b></p>
+    ${cabe ? `<div class="note">A obra cabe no valor do imóvel. Sobram ${R(c.paraObra - c.obraAcab)}.</div>` : `<div class="warn">A obra passa ${R(c.obraAcab - c.paraObra)} do que o imóvel comporta. Diminua a área, o acabamento, ou esse valor sai do seu bolso.</div>`}
+  </div>
+
+  <div class="card">
+    <h2>E se eu subir o acabamento?</h2>
+    <p class="mut sm">Troque e veja o m² mudar. Percentuais de referência.</p>
+    ${ACAB.map(a => `<div style="margin:10px 0"><b class="sm">${a.nome}</b><div class="seg">${['Como no SINAPI', 'Melhor', 'Caprichado'].map((t, i) => `<button data-a="${a.id}" data-i="${i}" class="${(V.acab[a.id] || 0) === i ? 'on' : ''}">${t}${i ? ` +${a.p[i]}%` : ''}</button>`).join('')}</div></div>`).join('')}
+  </div>
+
+  <div class="card">
+    <h2>Quanto sai do seu bolso e quando</h2>
+    <div class="tl">${[1, 2, 3, 4].map(m => `<div><b>${MOMENTOS[m]}</b> · ${R(c.momentos[m])}<br><span class="sm mut">${m === 1 ? `Entrada em dinheiro ${R(c.entradaBolso)} + custos ${R(c.somaM[1])}` : m === 2 ? `Custos ${R(c.somaM[2])} + reserva ${R(c.reserva)}${c.extraObra ? ` + obra acima do imóvel ${R(c.extraObra)}` : ''}` : `Custos ${R(c.somaM[m])}`}</span></div>`).join('')}</div>
+    <table><tr><td><b>Total do seu bolso</b></td><td class="r"><b>${R(c.bolso)}</b></td></tr>
+    <tr><td>Dinheiro guardado</td><td class="r">${R(c.dinheiro)}</td></tr>
+    <tr><td><b>${c.sobra >= 0 ? 'Sobra' : 'Falta juntar'}</b></td><td class="r" style="color:${c.sobra >= 0 ? 'var(--ok)' : 'var(--bad)'}"><b>${R(Math.abs(c.sobra))}</b></td></tr></table>
+  </div>
+
+  <div class="card amb sm"><b>Quem mais decide o custo da obra é você.</b> Estes números são referência: o SINAPI calcula a casa-padrão, e os custos à parte vêm das obras do autor. Confirme tudo com o seu construtor e no simulador da Caixa. Ciente em ${new Date(V.ciente).toLocaleDateString('pt-BR')}.</div>
+
+  <div class="stack noprint">
+    <a class="btn" href="#/obra">Levar para o orçamento da obra</a>
+    <button class="btn sec" onclick="print()">Salvar em PDF</button>
+    <button class="btn ghost" id="refazer">Refazer a viabilidade</button>
+  </div>`;
+  view.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { V.acab[b.dataset.a] = +b.dataset.i; save(); const y = scrollY; rResultado(); scrollTo(0, y); });
+  $('#refazer').onclick = () => { S.step = 0; save(); rViab(); scrollTo(0, 0); };
+}
+
+function rObra() {
+  if (S.step < STEPS.length) {
+    view.innerHTML = `<h1>Minha obra</h1><div class="card"><p>O orçamento da obra nasce da sua viabilidade.</p><a class="btn" href="#/viabilidade">Fazer a viabilidade primeiro</a></div>${roadmap(1)}`;
+    return;
+  }
+  const c = calc();
+  const base = c.obraAcab;
+  const rows = ETAPAS.map(([id, nome, pct]) => { const o = S.orc[id] || {}; const prev = base * pct / 100; const real = num(o.real); return { id, nome, pct, prev, real }; });
+  const tPrev = rows.reduce((s, r) => s + r.prev, 0), tReal = rows.reduce((s, r) => s + (r.real || r.prev), 0);
+  view.innerHTML = `
+  <h1>Orçamento por etapa</h1>
+  <p class="sm mut">${N(c.alvo)} m² · ${R(c.m2Acab)}/m² · divisão por etapa <span class="pill">REFERÊNCIA</span></p>
+  <div class="card navy"><div class="kpi">
+    <div><small>Previsto (SINAPI + acabamento)</small><b>${R(tPrev)}</b></div>
+    <div><small>Com o seu orçamento</small><b>${R(tReal)}</b></div></div>
+    <p class="mut sm">Quando receber o orçamento do construtor, digite o valor de cada etapa. Vazio = usa o previsto.</p></div>
+  <div class="card">${rows.map(r => `<div class="cost"><div class="n">${r.nome}<small>${r.pct}% · previsto ${R(r.prev)}${r.real ? ` · <b style="color:${r.real > r.prev ? 'var(--bad)' : 'var(--ok)'}">${r.real > r.prev ? '+' : ''}${R(r.real - r.prev)}</b>` : ''}</small></div>
+    <input type="number" inputmode="decimal" placeholder="${Math.round(r.prev)}" data-o="${r.id}" value="${r.real || ''}"></div>`).join('')}</div>
+  <div class="stack noprint"><button class="btn sec" onclick="print()">Salvar em PDF</button></div>
+  ${roadmap(1)}`;
+  view.querySelectorAll('[data-o]').forEach(el => el.addEventListener('change', () => { (S.orc[el.dataset.o] ||= {}).real = num(el.value); save(); const y = scrollY; rObra(); scrollTo(0, y); }));
+}
+function roadmap(done) {
+  const f = ['Viabilidade', 'Orçamento por etapa', 'Cronograma', 'Medições do banco', 'Gastos real × previsto', 'Diário de obra e fotos'];
+  return `<div class="card"><h3>A ordem da sua obra no app</h3>${f.map((t, i) => `<div class="cost ${i > done ? 'soon' : ''}"><div class="n">${i + 1}. ${t}</div><span class="pill ${i > done ? 'blue' : ''}">${i > done ? 'em breve' : 'disponível'}</span></div>`).join('')}</div>`;
+}
+
+function rInicio() {
+  const feito = S.step >= STEPS.length;
+  if (!feito) {
+    view.innerHTML = `<div class="card navy"><h1>Quanto custa, de verdade, a sua casa?</h1>
+      <p class="mut">Em 8 passos você descobre o tamanho da casa que consegue construir na sua cidade, o custo real com os custos à parte e quanto sai do seu bolso em cada momento.</p>
+      <a class="btn" href="#/viabilidade">${S.step ? 'Continuar a viabilidade' : 'Começar a viabilidade'}</a></div>
+      <div class="note sm">Base de custo: SINAPI (IBGE e Caixa), atualizado todo mês. Referência atual: ${mesRef()}.</div>${roadmap(0)}`;
+    return;
+  }
+  const c = calc();
+  view.innerHTML = `<h1>Olá! Sua obra em um olhar</h1>
+    <div class="card navy"><div class="kpi">
+      <div><small>Casa possível</small><b>até ${N(c.areaMaxAcab)} m²</b></div>
+      <div><small>Custo real (${N(c.alvo)} m²)</small><b>${R(c.custoReal)}</b></div>
+      <div><small>Sai do seu bolso</small><b>${R(c.bolso)}</b></div>
+      <div><small>${c.sobra >= 0 ? 'Sobra' : 'Falta juntar'}</small><b>${R(Math.abs(c.sobra))}</b></div></div>
+      <a class="btn" href="#/viabilidade">Ver resultado completo</a></div>
+    <a class="btn sec" href="#/obra">Abrir o orçamento da obra</a><div style="height:14px"></div>${roadmap(1)}`;
+}
+
+function rAjuda() {
+  view.innerHTML = `<h1>Ajuda</h1>
+  <div class="card"><h3>Instalar no celular</h3><p class="sm"><b>iPhone:</b> abra no Safari, toque em Compartilhar e em "Adicionar à Tela de Início".<br><b>Android:</b> no Chrome, toque nos três pontinhos e em "Instalar app" ou "Adicionar à tela inicial".</p></div>
+  <div class="card"><h3>Onde ficam os seus dados</h3><p class="sm">Nesta versão, tudo fica salvo só neste aparelho e neste navegador. Para não perder, faça uma cópia de segurança.</p>
+    <div class="stack"><button class="btn sec" id="exp">Baixar cópia de segurança</button>
+    <label class="btn sec" style="cursor:pointer">Restaurar cópia<input type="file" id="imp" accept="application/json" hidden></label>
+    <button class="btn ghost" id="zerar">Apagar meus dados deste aparelho</button></div></div>
+  <div class="card"><h3>De onde vêm os números</h3><p class="sm">Custo do m²: SINAPI, tabela 647 do IBGE (custo de projeto por tipo e padrão de acabamento), ${mesRef()}. Custos à parte e acabamento: referência das obras do autor. Taxas de juros: referência por faixa, confirme no simulador da Caixa.</p>
+  <p class="sm">PCI, PLS, CNO e CND são feitos pelo responsável técnico da obra. O app ajuda você a entender e acompanhar.</p></div>
+  <div class="card amb sm"><b>Quem mais decide o custo da obra é você.</b> Os valores do app são referência; o orçamento final é o do seu construtor.</div>`;
+  $('#exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' })); a.download = 'minha-obra-backup.json'; a.click(); };
+  $('#imp').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { localStorage.setItem(KEY, JSON.stringify(JSON.parse(t))); location.reload(); } catch (x) { } }); };
+  $('#zerar').onclick = () => { if (confirm('Apagar todos os dados deste aparelho?')) { localStorage.removeItem(KEY); location.reload(); } };
+}
+
+/* ---------- rotas ---------- */
+const ROUTES = { inicio: rInicio, viabilidade: rViab, obra: rObra, ajuda: rAjuda };
+function route() {
+  const t = (location.hash.replace('#/', '') || 'inicio');
+  (ROUTES[t] || rInicio)();
+  document.querySelectorAll('.tabs a').forEach(a => a.classList.toggle('on', a.dataset.t === t));
+}
+addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
+route();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
