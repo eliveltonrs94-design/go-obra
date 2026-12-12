@@ -121,6 +121,9 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--gold2);outline-off
 .kicker{display:inline-block;font:600 13px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--gold2);border:1px solid rgba(244,195,110,.4);border-radius:99px;padding:5px 12px;margin:0 0 16px}
 .hvis{position:relative;display:grid;place-items:center;padding:10px 0 20px}
 .phone{width:min(300px,78vw);aspect-ratio:9/16;border-radius:34px;padding:9px;background:#0A1320;box-shadow:0 0 0 2px #2A3D5C,0 40px 80px -30px rgba(0,0,0,.8),0 0 120px -20px rgba(232,163,61,.35);transform:rotate(2deg);animation:float 6s ease-in-out infinite}
+.hvis:has(.vsl) .chip.ok{display:none}.hvis:has(.vsl) .chip.who{top:auto;bottom:-34px}
+.phone.vsl{position:relative;transform:none;animation:none;width:min(340px,86vw)}
+#vslsom{position:absolute;left:50%;top:44%;transform:translateX(-50%);border:0;border-radius:99px;background:#E8A33D;color:#14243A;font:700 16px/1.2 Inter,sans-serif;padding:14px 20px;box-shadow:0 10px 30px rgba(0,0,0,.45);cursor:pointer;white-space:nowrap;animation:pulse 1.6s ease-in-out infinite}
 .phone video{width:100%;height:100%;object-fit:cover;border-radius:26px;display:block;background:#0D1828}
 .chip{position:absolute;display:flex;align-items:center;gap:10px;background:var(--paper);color:var(--ink);border-radius:14px;padding:9px 14px 9px 9px;font-size:13px;line-height:1.25;box-shadow:0 18px 40px -16px rgba(0,0,0,.6)}
 .chip b{display:block;font:700 14px "Space Grotesk"}
@@ -161,7 +164,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--gold2);outline-off
 .route li.tick i{animation:tick .5s ease}
 @keyframes tick{40%{transform:scale(1.25)}}
 @media(max-width:900px){.risk{grid-template-columns:repeat(2,minmax(0,1fr))}.risk::before{display:none}.hvis{order:0}.hero .hgrid{gap:22px}}
-@media(max-width:600px){.vs table,.cmp table{font-size:13.5px}.vs th,.vs td,.cmp th,.cmp td{padding:9px 6px}.risk{grid-template-columns:minmax(0,1fr)}.reels{grid-template-columns:repeat(4,72%);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}.reel{scroll-snap-align:start}.phone{width:min(230px,62vw)}.chip{font-size:12px}.chip.who{left:-4px}.chip.ok{right:-4px}.hero h1{font-size:31px}}
+@media(max-width:600px){.vs table,.cmp table{font-size:13.5px}.vs th,.vs td,.cmp th,.cmp td{padding:9px 6px}.risk{grid-template-columns:minmax(0,1fr)}.reels{grid-template-columns:repeat(4,72%);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}.reel{scroll-snap-align:start}.phone{width:min(230px,62vw)}.phone.vsl{width:min(330px,86vw)}.hvis:has(.vsl){order:-1}.chip{font-size:12px}.chip.who{left:-4px}.chip.ok{right:-4px}.hero h1{font-size:31px}}
 @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.phone,.chip,.pulse{animation:none}.risk::before{transition:none}}
 
 .rent{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:baseline;margin:24px 0 8px;font-weight:600}
@@ -265,8 +268,8 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--gold2);outline-off
    <ul class="seals rv"><li>Risco zero: 7 dias para testar</li><li>Para quem vai começar ou já começou</li><li>Planilha e kits liberados na hora</li><li>46 aulas curtas e diretas</li></ul>
   </div>
   <div class="hvis">
-   <div class="phone"><video src="v/aluguel.mp4" poster="v/aluguel.jpg" autoplay muted loop playsinline preload="auto" aria-label="Vídeo curto: 2027 vai ser mais um ano de aluguel?"></video></div>
-   <div class="chip who"><img src="autor.jpg" alt="" width="44" height="44"><span><b>Eng. Elivelton Santos</b>+40 obras financiadas</span></div>
+   <div class="phone vsl"><video id="vsl" src="v/vsl.mp4" poster="v/vsl.jpg" autoplay muted playsinline preload="auto" aria-label="Vídeo: eu acabei de entregar essa casa"></video><button id="vslsom" type="button">🔊 Toque para assistir com som</button></div>
+   <div class="chip who"><img src="autor.jpg" alt="" width="44" height="44"><span><b>Eng. Elivelton Santos</b>dezenas de obras financiadas</span></div>
    <div class="chip ok"><i>✓</i><span><b>Medição aprovada</b>repasse liberado</span></div>
   </div>
  </div>
@@ -540,5 +543,8 @@ document.getElementById('faq').innerHTML=faq.map(f=>`<details><summary>${f[0]}</
 }
 </script>
 <script>(function(){var q=location.search.slice(1);document.querySelectorAll('a[href*="pay.kiwify.com.br"]').forEach(function(a){if(q)a.href+=(a.href.indexOf("?")>-1?"&":"?")+q;a.removeAttribute("target");a.addEventListener("click",function(){try{fbq("track","InitiateCheckout",{content_name:"Método Construção Financiada",value:197,currency:"BRL"})}catch(e){}})})})();</script>
+<script>(()=>{const v=document.getElementById('vsl'),b=document.getElementById('vslsom');if(!v||!b)return;
+b.addEventListener('click',()=>{v.currentTime=0;v.muted=false;v.controls=true;v.play();b.remove();try{fbq('trackCustom','VSLPlay')}catch(e){}});
+v.addEventListener('ended',()=>{try{fbq('trackCustom','VSLFim')}catch(e){}});})();</script>
 </body>
 </html>
