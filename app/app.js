@@ -73,32 +73,38 @@ function faixa(renda) {
   return { f: 'SBPE (renda acima do Minha Casa Minha Vida)', taxa: 11.38, teto: null, sub: false };
 }
 const PRO = { f: 'Pró-cotista', taxa: 8.66, teto: null, sub: false };
-/* Programa que vale para a família: MCMV pela renda; sem MCMV, Pró-cotista (3+ anos de FGTS) ou SBPE */
-function programa() {
-  const r = num(V.renda), fx = faixa(r);
-  if (V.primeiro === 'nao' && r <= 13000) return V.fgts3 === 'sim' ? { ...PRO, motivo: 'Como vocês já têm imóvel ou financiamento, o Minha Casa Minha Vida não vale.' } : { ...faixa(99999), motivo: 'Como vocês já têm imóvel ou financiamento, o Minha Casa Minha Vida não vale.' };
-  if (r > 13000 && V.fgts3 === 'sim') return { ...PRO, motivo: 'A renda passa do teto do Minha Casa Minha Vida, mas com 3 anos ou mais de FGTS o Pró-cotista tem juros menores que o SBPE.' };
-  return fx;
-}
-function dicaPro(pg) {
+/* Enquadramento pela renda: Minha Casa Minha Vida (faixas 1 a 4) ou SBPE. O Pró-cotista é outro programa, à parte. */
+function base() {
   const r = num(V.renda);
-  if (pg.f === 'Pró-cotista') return '<p class="sm" style="margin:8px 0 0"><b>Pró-cotista:</b> não pode ter imóvel nem financiamento ativo onde mora ou trabalha. Pode pedir entrada maior: na simulação do curso, o sistema financiou 60%.</p>';
-  if (V.fgts3 === 'nao') return '';
-  if (r > 9600) return `<p class="sm" style="margin:8px 0 0"><b>Vale simular também no Pró-cotista.</b> ${V.fgts3 === 'sim' ? 'Vocês têm' : 'Se alguém tiver'} 3 anos ou mais de FGTS: os juros são de 8,66% ao ano, menores que os ${N(pg.taxa, 2)}% da sua faixa. A entrada pode ser maior; compare as duas simulações.</p>`;
-  if (r > 5000) return '<p class="sm" style="margin:8px 0 0"><b>Pró-cotista:</b> na Faixa 3 os juros do Minha Casa Minha Vida (7,66%) são menores que os do Pró-cotista (8,66%). Vale simular o Pró-cotista só se o imóvel passar de R$ 400 mil, o teto da Faixa 3.</p>';
-  return '';
+  if (V.primeiro === 'nao') return { ...faixa(99999), motivo: 'Quem já tem imóvel ou financiamento não entra no Minha Casa Minha Vida.' };
+  return faixa(r);
 }
-function enquadra() {
+function proStatus(b) {
+  if (V.fgts3 === 'nao') return { vale: false, txt: 'Exige 3 anos ou mais de FGTS: não se aplica a vocês.' };
+  const se = V.fgts3 === 'sim' ? '' : 'Se alguém tiver 3 anos ou mais de FGTS: ';
+  if (b.f.startsWith('SBPE') || b.f.includes('Faixa 4')) return { vale: true, txt: `${se}<b>${se ? 'vale' : 'Vale'} simular também no Pró-cotista.</b> Os juros dele (8,66% ao ano) são menores que os ${N(b.taxa, 2)}% do seu enquadramento. A entrada pode ser maior, então compare as duas simulações.` };
+  if (b.f.includes('Faixa 3')) return { vale: false, txt: `${se}${se ? 'na' : 'Na'} Faixa 3 o Minha Casa Minha Vida tem juros menores (7,66%). Só vale simular no Pró-cotista se o imóvel passar do teto da Faixa 3 (R$ 400 mil).` };
+  return { vale: false, txt: 'Nas faixas 1 e 2 o Minha Casa Minha Vida é mais vantajoso: juros menores e subsídio.' };
+}
+function programa() {
+  const b = base();
+  return (V.prog === 'pro' && V.fgts3 !== 'nao') ? PRO : b;
+}
+function enquadra(escolha) {
   const r = num(V.renda); if (!r) return '';
-  const fx = programa();
-  const nome = fx.f.startsWith('Faixa') ? 'na ' + fx.f : 'no ' + fx.f;
-  return `<div class="card amb">${fx.motivo ? `<span class="sm">${fx.motivo}</span><br>` : ''}<b>Você se enquadra ${nome}</b><br>Juros de <b>${N(fx.taxa, 2)}% ao ano</b>${fx.teto ? ` · imóvel até ${R(fx.teto)}${fx.teto === 275000 ? ' (o teto das faixas 1 e 2 varia por município)' : ''}` : ''}${fx.sub ? ' · pode ter subsídio' : ' · sem subsídio'}.
-  ${dicaPro(fx)}<br><span class="sm mut">Quem enquadra é a renda, não o valor da casa. A simulação na Caixa confirma os números (aula 3.1).</span></div>`;
+  const b = base(), ps = proStatus(b);
+  const nome = b.f.startsWith('Faixa') ? `Minha Casa Minha Vida · ${b.f.replace(' do Minha Casa Minha Vida', '')}` : 'SBPE';
+  return `<div class="card amb">${b.motivo ? `<span class="sm">${b.motivo}</span><br>` : ''}<span class="sm mut">Seu enquadramento pela renda</span><br><b>${nome}</b><br>Juros de <b>${N(b.taxa, 2)}% ao ano</b>${b.teto ? ` · imóvel até ${R(b.teto)}${b.teto === 275000 ? ' (o teto das faixas 1 e 2 varia por município)' : ''}` : ''}${b.sub ? ' · pode ter subsídio' : ' · sem subsídio'}.
+  <br><span class="sm mut">Quem enquadra é a renda, não o valor da casa. A simulação na Caixa confirma os números (aula 3.1).</span></div>
+  <div class="card" style="border-color:#C9D2E0"><span class="sm mut">Outro programa, para comparar</span><br><b>Pró-cotista</b> · financiamento com recursos do FGTS · juros de 8,66% ao ano, sem subsídio.
+  <p class="sm" style="margin:6px 0 0">${ps.txt}</p>
+  ${V.fgts3 !== 'nao' ? '<p class="sm mut" style="margin:6px 0 0">Regra: não pode ter imóvel nem financiamento ativo onde mora ou trabalha.</p>' : ''}
+  ${escolha && V.fgts3 !== 'nao' ? `<label class="f">Fazer a conta com</label>${radios('prog', [['base', nome, `Juros de ${N(b.taxa, 2)}% ao ano`], ['pro', 'Pró-cotista', 'Juros de 8,66% ao ano']])}` : ''}</div>`;
 }
 
 /* ---------- estado ---------- */
 const DEF = () => ({
-  v: { uf: 'SP', cidade: '', renda: '', idade: '', primeiro: 'sim', fgts3: 'nsei', fgts: '', dinheiro: '', subsidio: '', temTerreno: 'sim', terreno: '', modo: 'renda', valorImovel: '', taxa: '', padrao: 'R1-N', area: '', peDireito: false, fachada: false, custos: {}, acab: {}, ciente: null },
+  v: { uf: 'SP', cidade: '', renda: '', idade: '', primeiro: 'sim', fgts3: 'nsei', prog: 'base', fgts: '', dinheiro: '', subsidio: '', temTerreno: 'sim', terreno: '', modo: 'renda', valorImovel: '', taxa: '', padrao: 'R1-N', area: '', peDireito: false, fachada: false, custos: {}, acab: {}, ciente: null },
   step: 0, orc: {}
 });
 let S;
@@ -199,7 +205,7 @@ const STEPS = [
     return `<p class="mut">O valor do imóvel é terreno + casa pronta. Daqui sai quanto sobra para construir.</p>
     ${radios('modo', [['renda', 'Calcular pela minha renda', 'Estimativa: parcela de até 30% da renda.'], ['valor', 'Já tenho um valor', 'Avaliação, proposta ou simulação que você já fez.']])}
     ${V.modo === 'valor' ? field('valorImovel', 'Valor do imóvel (R$)', '', 'Ex.: 350.000') : `
-      ${enquadra()}
+      ${enquadra(true)}
       <div class="card"><b>Parcela de até ${R(c.parcela)}</b> (30% da renda) · ${c.prazo} meses<br><span class="sm mut">Financiamento estimado: ${R(c.capFin)}</span></div>`}
     ${V.modo === 'valor' && c.fx.teto && num(V.valorImovel) > c.fx.teto ? `<div class="warn">Esse valor passa do teto da sua faixa (${R(c.fx.teto)}).</div>` : ''}` }
   },
