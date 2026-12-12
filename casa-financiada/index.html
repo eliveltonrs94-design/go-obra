@@ -51,6 +51,13 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--gold2);outline-off
 .price s{color:var(--mute);font-size:19px;white-space:nowrap}
 .price strong{font:700 56px/1 "Space Grotesk";white-space:nowrap}
 .price span{font-size:14px;color:var(--mute);line-height:1.35}
+.price strong small{font-size:.45em;font-weight:600;margin-right:2px}
+.lossline{margin:20px 0 0;font-size:16px;line-height:1.45;color:#C9D3E2}
+.hero .riskline,.offer .riskline{color:#C9D3E2}
+.lossline b{color:var(--gold)}
+.offer .lossline{text-align:center;margin:8px auto 0}
+.barprice{font:700 17px/1.2 "Space Grotesk";text-align:left}
+.barprice em{display:block;font:400 12px Inter,sans-serif;color:#C9CED8;font-style:normal}
 .card{background:var(--paper);color:var(--ink);border-radius:18px;padding:22px 22px 18px;box-shadow:0 30px 70px -24px rgba(0,0,0,.6);position:relative}
 .card header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:6px}
 .card header b{font:700 18px "Space Grotesk"}
@@ -263,8 +270,10 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--gold2);outline-off
    <p class="kicker rv">2027: R$144,5 bilhões do FGTS para habitação</p>
    <h1 class="rv">2027 vai ser <b>mais um ano de aluguel</b>, ou o ano da sua casa própria?</h1>
    <p class="lead rv">O dinheiro para habitação em 2027 já está aprovado. O que segura a maioria das famílias no aluguel é não saber por onde começar e o medo de a obra parar no meio. Eu te mostro as 11 etapas para construir sua casa financiada com segurança, do terreno à averbação.</p>
-   <div class="price rv"><s>R$378</s><strong>R$197</strong><span>preço de lançamento<br>ou 12x de R$20,37 no cartão</span></div>
+   <p class="lossline rv">Um único erro na obra financiada pode custar de <b>R$5 mil a R$15 mil</b>. O método que te ensina a evitar sai por:</p>
+   <div class="price rv"><s>R$378</s><strong><small>12x</small> R$20,37</strong><span>ou R$197 à vista no Pix<br>preço de lançamento</span></div>
    <a class="btn pulse rv cta" href="https://pay.kiwify.com.br/axlUjGp?src=pagina-cfss">Quero sair do aluguel em 2027</a>
+   <p class="riskline rv"><b style="color:#2F9E68">Garantia de 7 dias:</b> entre, assista e teste. Não gostou, pede o reembolso de 100% na própria Kiwify.</p>
    <ul class="seals rv"><li>Risco zero: 7 dias para testar</li><li>Para quem vai começar ou já começou</li><li>Planilha e kits liberados na hora</li><li>46 aulas curtas e diretas</li></ul>
   </div>
   <div class="hvis">
@@ -469,7 +478,8 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--gold2);outline-off
  <div class="offer">
   <h2>Preço de lançamento</h2>
   <ul id="offerlist"></ul>
-  <div class="price"><s>R$378</s><strong>R$197</strong><span>à vista no Pix<br>ou 12x de R$20,37 no cartão</span></div>
+  <p class="lossline">Um único erro na entrada, na taxa de medição ou no INSS custa de R$5 mil a R$15 mil.</p>
+  <div class="price"><s>R$378</s><strong><small>12x</small> R$20,37</strong><span>ou R$197 à vista no Pix</span></div>
   <a class="btn cta" id="buy" href="https://pay.kiwify.com.br/axlUjGp?src=pagina-cfss">Quero o curso por R$197</a>
   <p class="riskline"><b style="color:#2F9E68">Risco zero:</b> entre e teste. Não gostou, pede o reembolso na plataforma em até 7 dias.</p>
   <p class="soft" style="font-size:14px;margin:12px 0 0">O preço de lançamento vale até domingo, 10/01/2027.</p>
@@ -500,7 +510,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--gold2);outline-off
 
 <footer class="foot">Método Construção Financiada · Eng. Civil Elivelton Santos · ESANTOS Engenharia e Arquitetura<br>Material educacional sem vínculo com a Caixa Econômica Federal. Não garante aprovação de crédito nem substitui o responsável técnico da obra. Regras, faixas e taxas mudam e variam por agência e município.<br>Fontes: orçamento do FGTS 2027 aprovado pelo Conselho Curador em 30/10/2026; faixas do MCMV vigentes desde 22/04/2026 (Ministério das Cidades); FipeZAP Locação, setembro de 2026; Déficit Habitacional 2023, Fundação João Pinheiro.</footer>
 
-<div class="bar"><span>Lançamento · R$197 até 10/01</span><a class="btn cta" href="https://pay.kiwify.com.br/axlUjGp?src=pagina-cfss">Quero o curso</a></div>
+<div class="bar"><b class="barprice">12x R$20,37 <em>ou R$197 · 7 dias de garantia</em></b><a class="btn cta" href="https://pay.kiwify.com.br/axlUjGp?src=pagina-cfss">Quero o curso</a></div>
 
 <script>
 {
