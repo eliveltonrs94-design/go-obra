@@ -137,7 +137,9 @@ function calc() {
   const terreno = num(V.terreno), fgts = num(V.fgts), sub = num(V.subsidio), dinheiro = num(V.dinheiro);
   /* regra da aula: o terreno só entra como entrada se já é do cliente, quitado e no nome dele */
   const terrenoQuitado = V.temTerreno === 'sim';
-  const terrenoEnt = terrenoQuitado ? terreno : 0;
+  /* lote ainda sendo pago (e não alienado): o que já foi pago conta como entrada; a Caixa quita o saldo no financiamento */
+  const terrenoPago = V.temTerreno === 'parc' ? Math.min(terreno, num(V.terrenoPago)) : 0;
+  const terrenoEnt = terrenoQuitado ? terreno : terrenoPago;
   let valor;
   if (V.modo === 'valor' && num(V.valorImovel) > 0) valor = num(V.valorImovel);
   else {
@@ -186,7 +188,7 @@ function calc() {
   const bolso = entradaBolso;
   const momentos = { 1: somaM[1], 2: somaM[2] + reserva, 3: somaM[3], 4: somaM[4] };
   const custoReal = obra + totalCustos + reserva;
-  return { terrenoQuitado, terrenoUsado, fgtsSubUsado, ufd, ufSel, vizinho, ref, casa, padrao, m2, m2Acab, acabPct, renda, fx, taxa, prazo, parcela, capFin, valor, fin, entrada, entradaBolso, terreno, paraObra, obra, areaMax, areaMaxAcab, alvo, obraSinapi, obraAcab, custos, somaM, totalCustos, reserva, extraObra, momentos, bolso, dinheiro, custoReal, total, sobra: dinheiro - bolso };
+  return { terrenoPago, terrenoSaldo: V.temTerreno === 'parc' ? Math.max(0, terreno - terrenoPago) : 0, terrenoQuitado, terrenoUsado, fgtsSubUsado, ufd, ufSel, vizinho, ref, casa, padrao, m2, m2Acab, acabPct, renda, fx, taxa, prazo, parcela, capFin, valor, fin, entrada, entradaBolso, terreno, paraObra, obra, areaMax, areaMaxAcab, alvo, obraSinapi, obraAcab, custos, somaM, totalCustos, reserva, extraObra, momentos, bolso, dinheiro, custoReal, total, sobra: dinheiro - bolso };
 }
 const mesRef = () => CUB.uf.SP.ref;
 
@@ -273,9 +275,11 @@ const STEPS = [
     ${field('dinheiro', 'Dinheiro guardado (R$)', 'O que você tem para entrada e custos à parte.', '0')}
     ${field('subsidio', 'Subsídio (R$)', 'Se não sabe, deixe 0. O banco confirma na análise.', '0')}` },
   { t: 'Terreno', r: () => `
-    <label class="f">Você já tem o terreno?</label>${radios('temTerreno', [['sim', 'Sim, já é meu, quitado e no meu nome', 'Pode entrar como parte da entrada do financiamento.'], ['parc', 'Tenho, mas ainda não está quitado ou no meu nome', 'Ainda não conta como entrada: primeiro quite e passe para o seu nome.'], ['nao', 'Ainda vou comprar', 'A entrada sai do seu bolso, do FGTS ou do subsídio.']])}
-    ${field('terreno', 'Valor do terreno (R$)', 'O que ele vale hoje, ou o preço do que pretende comprar. Ele é descontado do valor do imóvel: o que sobra é só para a construção.', 'Ex.: 100.000')}
-    <div class="note"><b>Terreno como entrada:</b> só vale quando o terreno já é seu, quitado e registrado no seu nome (aula sobre entrada). O banco confirma o valor na avaliação, e a simulação na Caixa continua necessária.</div>` },
+    <label class="f">Você já tem o terreno?</label>${radios('temTerreno', [['sim', 'Sim, já é meu, quitado e no meu nome', 'Pode entrar como parte da entrada do financiamento.'], ['parc', 'Tenho, mas ainda estou pagando', 'O que você já pagou conta como entrada, e a Caixa quita o saldo dentro do financiamento.'], ['nao', 'Ainda vou comprar', 'A entrada sai do seu bolso, do FGTS ou do subsídio.']])}
+    ${field('terreno', 'Valor do terreno (R$)', V.temTerreno === 'parc' ? 'O valor cheio do lote, como entra na simulação. Ele é descontado do valor do imóvel: o que sobra é só para a construção.' : 'O que ele vale hoje, ou o preço do que pretende comprar. Ele é descontado do valor do imóvel: o que sobra é só para a construção.', 'Ex.: 100.000')}
+    ${V.temTerreno === 'parc' ? `${field('terrenoPago', 'Quanto você já pagou do lote (R$)', 'Esse valor conta como entrada. O saldo que falta a Caixa quita dentro do financiamento.', 'Ex.: 60.000')}
+    <div class="warn"><b>Regra: o lote não pode estar alienado.</b> Se o lote está financiado com ele mesmo como garantia (alienação fiduciária), não dá para construir nele pelo financiamento. Com loteadora ou contrato direto, sem alienação, a Caixa entra com a quitação e considera o que você pagou como entrada. Na simulação, o terreno entra sempre pelo valor cheio do lote.</div>` : ''}
+    <div class="note"><b>Terreno como entrada:</b> vale o terreno inteiro quando ele já é seu, quitado e registrado no seu nome; se ainda está pagando, vale o que você já pagou, desde que o lote não esteja alienado (aula sobre entrada). O banco confirma o valor na avaliação, e a simulação na Caixa continua necessária.</div>` },
   { t: 'Valor do imóvel', r: () => {
     const c = calc();
     return `<p class="mut">O valor do imóvel é terreno + casa pronta. Daqui sai quanto sobra para construir.</p>
@@ -444,12 +448,12 @@ function rResultado() {
     <h2>De onde sai o dinheiro</h2>
     <table><tr><td>Financiamento estimado</td><td class="r">${R(c.fin)}</td></tr>
     <tr><td>Entrada do imóvel (valor − financiamento)</td><td class="r">${R(c.entrada)}</td></tr>
-    <tr><td>Terreno como entrada<br><small class="mut">${c.terrenoQuitado ? 'Seu terreno é quitado e está no seu nome' : V.temTerreno === 'parc' ? 'Não conta ainda: quite e registre no seu nome' : 'Não conta: o terreno ainda vai ser comprado'}</small></td><td class="r">− ${R(c.terrenoUsado)}</td></tr>
+    <tr><td>Terreno como entrada<br><small class="mut">${c.terrenoQuitado ? 'Seu terreno é quitado e está no seu nome' : V.temTerreno === 'parc' ? `Você já pagou ${R(c.terrenoPago)}; a Caixa quita o saldo de ${R(c.terrenoSaldo)} no financiamento` : 'Não conta: o terreno ainda vai ser comprado'}</small></td><td class="r">− ${R(c.terrenoUsado)}</td></tr>
     <tr><td>FGTS e subsídio</td><td class="r">− ${R(c.fgtsSubUsado)}</td></tr>
     <tr><td><b>Do seu bolso</b></td><td class="r"><b>${R(c.bolso)}</b></td></tr>
     <tr><td>Dinheiro guardado (você informou)</td><td class="r">${R(c.dinheiro)}</td></tr>
     <tr><td><b>${c.sobra >= 0 ? 'Sobra' : 'Falta juntar'}</b></td><td class="r" style="color:${c.sobra >= 0 ? 'var(--ok)' : 'var(--bad)'}"><b>${R(Math.abs(c.sobra))}</b></td></tr></table>
-    <p class="sm mut" style="margin-top:8px">Viabilidade não substitui a simulação: o valor do financiamento, a entrada e o uso do terreno são confirmados na simulação e na avaliação da Caixa.${c.terrenoQuitado ? '' : V.temTerreno === 'parc' ? ' Quitando o terreno e registrando no seu nome antes do processo, ele passa a contar como entrada.' : ' Comprando o terreno junto com a construção, ele entra no valor do imóvel e a entrada sai do bolso, do FGTS ou do subsídio.'}</p>
+    <p class="sm mut" style="margin-top:8px">Viabilidade não substitui a simulação: o valor do financiamento, a entrada e o uso do terreno são confirmados na simulação e na avaliação da Caixa.${c.terrenoQuitado ? '' : V.temTerreno === 'parc' ? ' Lote ainda sendo pago: só vale se ele não estiver alienado. O terreno entra pelo valor cheio do lote, e o saldo é quitado dentro do financiamento.' : ' Comprando o terreno junto com a construção, ele entra no valor do imóvel e a entrada sai do bolso, do FGTS ou do subsídio.'}</p>
   </div>
 
   ${CUB_INFO}
