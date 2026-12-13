@@ -259,3 +259,15 @@ details.fold.et summary{padding:12px 0}
 .prem{margin:6px 0 0;padding-left:18px}.prem li{margin:4px 0}
 .cost input[type=text]{width:110px;padding:10px;font-size:.98rem;text-align:right}
 @media print{.gseg,.sticky{display:none}}
+.gseg{grid-template-columns:repeat(5,1fr)}
+.gseg button{font-size:.66rem}
+.gantt{margin:8px 0}
+.gr{display:grid;grid-template-columns:42% 1fr;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
+.gn{font-size:.8rem;font-weight:600;line-height:1.2}.gn small{display:block;color:var(--mut);font-weight:400;font-size:.7rem}
+.gt{position:relative;height:14px;background:var(--paper);border-radius:6px}
+.gt i{position:absolute;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,var(--amb),#F2C26E)}
+.gm{border:0}.gm .gt{background:none;display:flex;height:auto}.gm span{font-size:.62rem;color:var(--mut);text-align:center}
+.desemb{display:flex;align-items:flex-end;gap:6px;height:180px;margin:12px 0 4px}
+.desemb div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}
+.desemb i{width:100%;background:var(--navy);border-radius:6px 6px 0 0;border-top:3px solid var(--amb)}
+.desemb b{font:700 .62rem "Space Grotesk";white-space:nowrap}.desemb span{font-size:.62rem;color:var(--mut)}

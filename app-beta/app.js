@@ -472,7 +472,7 @@ function rResultado() {
 }
 
 /* ---------- Minha obra: sua casa → quantitativo → preços → orçamento ---------- */
-const GT = [['casa', 'Sua casa'], ['quant', 'Quantitativo'], ['precos', 'Preços'], ['orc', 'Orçamento']];
+const GT = [['casa', 'Sua casa'], ['quant', 'Quantitativo'], ['precos', 'Preços'], ['orc', 'Orçamento'], ['cron', 'Cronograma']];
 function gDef(c) {
   S.g ||= {};
   const g = S.g;
@@ -495,7 +495,7 @@ function rObra() {
   }
   const c = calc(); const g = gDef(c);
   const tabs = `<div class="gseg noprint">${GT.map(([id, t], i) => `<button data-tab="${id}" class="${g.tab === id ? 'on' : ''}"><i>${i + 1}</i>${t}</button>`).join('')}</div>`;
-  const head = `<div class="stephead"><div class="eyebrow">Minha obra</div><h1>${{ casa: 'Como é a sua casa', quant: 'Quanto material a sua casa leva', precos: 'Preços da sua cidade', orc: 'Quanto custa a sua casa' }[g.tab]}</h1></div>`;
+  const head = `<div class="stephead"><div class="eyebrow">Minha obra</div><h1>${{ casa: 'Como é a sua casa', quant: 'Quanto material a sua casa leva', precos: 'Preços da sua cidade', orc: 'Quanto custa a sua casa', cron: 'Quanto tempo e quanto por mês' }[g.tab]}</h1></div>`;
   const aviso = `<div class="warn sm"><b>Estimativa sem projeto.</b> Estes números servem para orçar e planejar, não para executar a obra. Quando os projetos ficarem prontos, quem confirma as quantidades é o responsável técnico.</div>`;
   let body = '';
   if (g.tab === 'casa') {
@@ -525,6 +525,25 @@ function rObra() {
       body = `<div class="card amb sm"><b>Por que você digita os preços:</b> preço de material muda muito de uma cidade para outra. Peça na loja com a lista do passo 2, em pelo menos duas lojas, e use o menor. A mão de obra é o valor por m² que os pedreiros da sua cidade cobram.</div>
       ${Object.entries(QUANT.GRUPOS).map(([gk, gn]) => { const it = us.filter(i => i.g === gk); return it.length ? `<div class="card"><h2>${gn}</h2>${it.map(i => `<div class="cost"><div class="n">${i.nome}<small>R$ por ${i.un}${i.dica ? ' · ' + i.dica : ''} · você precisa de ${QN(m.ins[i.id], i.un)}</small></div><input type="text" inputmode="decimal" data-p="${i.id}" placeholder="R$" value="${esc(S.pr[i.id] || '')}"></div>`).join('')}</div>` : ''; }).join('')}
       <div class="sticky noprint"><div class="sm" id="falta">${falta ? `Faltam <b>${falta}</b> preço(s)` : 'Todos os preços preenchidos'}</div><button class="btn" data-go="orc" ${falta ? 'disabled' : ''}>Ver quanto custa</button></div>`;
+    } else if (g.tab === 'cron') {
+      const o = QUANT.orcar(m, Object.fromEntries(Object.entries(S.pr).map(([k, v]) => [k, numP(v)])));
+      if (o.falta.length) body = `<div class="card"><p>O cronograma usa o custo de cada etapa. Primeiro coloque os preços da sua cidade.</p><button class="btn" data-go="precos">Colocar os preços</button></div>`;
+      else {
+        g.ini ||= (() => { const d = new Date(); d.setMonth(d.getMonth() + 1, 1); return d.toISOString().slice(0, 10); })();
+        const k = QUANT.cronograma(m, o, g.ini);
+        body = `${aviso}
+        <div class="card navy"><div class="eyebrow">Obra de ${N(m.A)} m² · 1 equipe</div><div class="big">${N(k.meses)} meses</div>
+          <p class="mut sm" style="margin:0">${N(k.fim)} dias úteis, começando em ${new Date(g.ini + 'T12:00:00').toLocaleDateString('pt-BR')}.</p>
+          <div class="kpi"><div><small>Mês mais pesado</small><b>${R(k.pico)}</b></div><div><small>Média por mês</small><b>${R(o.total / k.meses)}</b></div></div></div>
+        <div class="card"><label class="f" for="gini">Início previsto da obra</label><input id="gini" type="date" data-g="ini" value="${esc(g.ini)}"></div>
+        <div class="card"><h2>Etapas no tempo</h2><div class="gantt">${k.etapas.map(e => `<div class="gr"><div class="gn"><b>${e.id}</b> ${e.nome}<small>${e.dur} dias úteis</small></div><div class="gt"><i style="left:${e.ini / k.fim * 100}%;width:${e.dur / k.fim * 100}%"></i></div></div>`).join('')}
+          <div class="gr gm"><div class="gn"></div><div class="gt">${k.mes.map(x => `<span style="width:${100 / k.meses}%">${x.nome}</span>`).join('')}</div></div></div>
+          <p class="sm mut">As etapas que se sobrepõem andam juntas na obra: hidráulica e elétrica entram enquanto a alvenaria sobe, e as portas entram com o reboco.</p></div>
+        <div class="card"><h2>Quanto sai por mês</h2><p class="sm mut">Material e mão de obra de cada etapa, divididos pelos dias dela. Na obra financiada, a Caixa libera por medição do que foi feito: separe o dinheiro do primeiro mês antes de começar.</p>
+          <div class="desemb">${k.mes.map(x => `<div><i style="height:${Math.max(4, x.v / k.pico * 100)}%"></i><b>${R(x.v).replace('R$', '').trim()}</b><span>${x.nome}</span></div>`).join('')}</div></div>
+        <div class="card"><h2>Premissas do cronograma</h2><ul class="sm prem"><li>1 equipe (2 pedreiros e 2 serventes), ${k.DM} dias úteis por mês, sem chuva forte.</li><li>Prazos de referência para uma casa de 70 m², ajustados pela área da sua casa.</li><li>Não entram: aprovação do projeto, alvará, contrato com a Caixa e espera da primeira medição.</li></ul></div>
+        <div class="stack noprint"><button class="btn sec" onclick="print()">Salvar em PDF</button></div>`;
+      }
     } else {
       const o = QUANT.orcar(m, Object.fromEntries(Object.entries(S.pr).map(([k, v]) => [k, numP(v)])));
       if (o.falta.length) {
@@ -541,13 +560,13 @@ function rObra() {
         <div class="card"><h2>Custo por etapa</h2>${o.etapas.filter(e => e.tot > 0).map(e => `<div class="etb"><div class="n"><b>${e.id}</b> ${e.nome}<small>material ${R(e.mat)} · mão de obra ${R(e.mo)}</small></div><b>${R(e.tot)}</b><i style="width:${e.tot / max * 100}%"></i></div>`).join('')}</div>
         <div class="card"><h2>Onde está o dinheiro</h2><p class="sm mut">Os itens da classe A somam cerca de 80% do custo. É neles que uma boa compra mais economiza.</p>${o.abc.filter(x => x.cls === 'A').map(x => `<div class="qrow"><div class="n">${x.nome}<small>${QN(x.q, x.un)} ${x.un} · ${N(x.v / o.total * 100, 1)}% da obra</small></div><b>${R(x.v)}</b><span class="pill">A</span></div>`).join('')}</div>
         <div class="card"><h2>Premissas desta estimativa</h2><ul class="sm prem"><li>Casa térrea retangular, paredes de bloco cerâmico de 14 cm, pé-direito de ${N(+g.pd, 2)} m.</li><li>Estrutura e fundação estimadas pela norma (NBR 6118), sem projeto: podem variar 30% ou mais conforme o solo.</li><li>Concreto feito na obra; aço pela taxa média de mercado, com 10% de perda.</li><li>Elétrica e hidráulica pelos mínimos das normas (NBR 5410, 5626 e 8160).</li><li>Outros materiais (formas, impermeabilização, massa, rodapés, soleiras, peitoris, rufos, pregos, arame e aluguel de equipamentos): 15% dos materiais listados.</li><li>Mão de obra dividida por etapa pela referência das obras do autor.</li><li>Não entram: terreno, projetos, taxas, INSS, muro e custos à parte (estão na viabilidade).</li></ul></div>
-        <div class="stack noprint"><button class="btn sec" onclick="print()">Salvar em PDF</button></div>`;
+        <button class="btn" data-go="cron">Ver o cronograma</button><div class="stack noprint" style="margin-top:10px"><button class="btn sec" onclick="print()">Salvar em PDF</button></div>`;
       }
     }
   }
   view.innerHTML = head + tabs + body;
   view.querySelectorAll('[data-tab],[data-go]').forEach(b => b.onclick = () => { S.g.tab = b.dataset.tab || b.dataset.go; save(); rObra(); scrollTo(0, 0); if (S.g.tab === 'orc') countUp(); });
-  view.querySelectorAll('[data-g]').forEach(el => el.addEventListener(el.type === 'radio' ? 'change' : 'input', () => { S.g[el.dataset.g] = el.value; save(); if (el.type === 'radio') { const y = scrollY; rObra(); scrollTo(0, y); } }));
+  view.querySelectorAll('[data-g]').forEach(el => el.addEventListener(el.type === 'radio' || el.type === 'date' ? 'change' : 'input', () => { S.g[el.dataset.g] = el.value; save(); if (el.type === 'radio' || el.type === 'date') { const y = scrollY; rObra(); scrollTo(0, y); } }));
   view.querySelectorAll('[data-p]').forEach(el => el.addEventListener('input', () => {
     S.pr[el.dataset.p] = el.value.trim(); save();
     const m = gModelo(); const falta = QUANT.usados(m).filter(i => !(numP(S.pr[i.id]) > 0)).length;

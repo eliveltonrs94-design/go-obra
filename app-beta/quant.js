@@ -160,6 +160,27 @@ window.QUANT = (function () {
     return { falta, etapas, mat: mat + miudos, miudos, mo: moTot, total, m2: total / m.A, abc };
   }
 
+
+  /* ---- cronograma (obra-3, simplificado): dias úteis para 1 equipe (2 pedreiros + 2 serventes) numa casa de 70 m² ---- */
+  const CRON = { '01': [5, null, 0], '02': [15, '01', 1], '03': [20, '02', 1], '04': [22, '02', 0.4], '05': [15, '04', 1],
+    '10': [12, '04', 0.6], '11': [12, '04', 0.6], '07': [30, '05', 1], '06': [6, '07', 0.6], '08': [20, '07', 0.9],
+    '09': [16, '08', 0.5], '12': [5, '08', 1], '13': [4, '09', 1] };
+  function cronograma(m, o, inicio) {
+    const f = Math.pow(m.A / 70, 0.8);
+    const t = {};
+    const ordem = ['01', '02', '03', '04', '05', '10', '11', '07', '06', '08', '09', '12', '13'];
+    ordem.forEach(id => { const [d, pre, lag] = CRON[id]; const dur = Math.max(2, Math.round(d * f)); const ini = pre ? t[pre].ini + Math.round(t[pre].dur * lag) : 0; t[id] = { ini, dur, fim: ini + dur }; });
+    const fim = Math.max(...Object.values(t).map(x => x.fim));
+    const DM = 21;
+    const meses = Math.ceil(fim / DM);
+    const mes = Array(meses).fill(0);
+    const et = o.etapas.map(e => { const c = t[e.id]; for (let d = c.ini; d < c.fim; d++) mes[Math.floor(d / DM)] += e.tot / c.dur; return { ...e, ...c }; });
+    const d0 = inicio ? new Date(inicio + 'T12:00:00') : new Date();
+    const nomeMes = i => { const d = new Date(d0.getFullYear(), d0.getMonth() + i, 1); return d.toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' }).replace('.', '').replace(' de ', '/'); };
+    const pico = Math.max(...mes);
+    return { etapas: et.sort((a, b) => a.ini - b.ini || a.id.localeCompare(b.id)), fim, meses, DM, mes: mes.map((v, i) => ({ v, nome: nomeMes(i) })), pico, fator: f };
+  }
+
   /* lista para pedir cotação na loja */
   function listaCotacao(m, cidade) {
     const fmt = (i) => {
@@ -170,5 +191,5 @@ window.QUANT = (function () {
     };
     return `Olá! Pode me passar o preço destes materiais${cidade ? ' em ' + cidade : ''}?\n` + usados(m).map(fmt).filter(Boolean).join('\n') + '\nObrigado!';
   }
-  return { INSUMOS, GRUPOS, ETAPAS, modelo, orcar, usados, listaCotacao };
+  return { INSUMOS, GRUPOS, ETAPAS, modelo, orcar, usados, listaCotacao, cronograma };
 })();
