@@ -479,7 +479,7 @@ function gDef(c) {
   S.g ||= {};
   const g = S.g;
   if (!g.area) g.area = Math.max(30, Math.round(c.alvo));
-  g.quartos ||= String(Math.min(QUANT.maxQuartos(num(g.area)), c.alvo < 70 ? 2 : 3)); g.suite ||= 'nao';
+  g.quartos ||= String(Math.min(QUANT.maxQuartos(num(g.area)), c.alvo < 70 ? 2 : 3)); g.suite ||= 'nao'; g.compacta ||= 'nao';
   g.forro ||= 'laje'; g.fund ||= 'broca'; g.pd ||= '2.8'; g.cob ||= 'aparente'; g.telha ||= 'ceramica'; g.planta ||= 'nao'; g.tab ||= 'casa';
   S.pr ||= {};
   return g;
@@ -489,8 +489,8 @@ function gRadios(k, items) {
 }
 function moRef(c) { return Math.round(c.m2 * (QUANT.MO_PCT[V.padrao] || 0.55)); }
 function gOrc(m, c) { return QUANT.orcar(m, Object.fromEntries(Object.entries(S.pr).map(([k, v]) => [k, numP(v)])), numP(S.pr.mo) > 0 ? 0 : moRef(c)); }
-function gParams(pd) { const g = S.g; return { area: num(g.area), quartos: +g.quartos, suite: g.suite === 'sim', forro: g.forro, fund: g.fund, pd: pd || +g.pd, cob: g.cob, telha: g.telha, planta: g.planta === 'sim' ? { pe: num(g.pPe), li: num(g.pLi), jan: num(g.pJan) } : (g.plUse ? (p => p && { pe: p.pe, li: p.li, jan: p.jan })(gPlanta(+g.plUse)) : null), ...(g.plUse && g.planta !== 'sim' ? { area: (gPlanta(+g.plUse) || {}).A || num(g.area) } : {}) }; }
-function gLote() { const g = S.g, tf = num(g.tf), tp = num(g.tp); return tf >= 5 && tf * tp >= 125 ? { tf, tp, bw: tf - 1.5, bd: tp - 5.5 } : null; }
+function gParams(pd) { const g = S.g; return { area: num(g.area), compacta: g.compacta === 'sim', quartos: +g.quartos, suite: g.suite === 'sim', forro: g.forro, fund: g.fund, pd: pd || +g.pd, cob: g.cob, telha: g.telha, planta: g.planta === 'sim' ? { pe: num(g.pPe), li: num(g.pLi), jan: num(g.pJan) } : (g.plUse ? (p => p && { pe: p.pe, li: p.li, jan: p.jan })(gPlanta(+g.plUse)) : null), ...(g.plUse && g.planta !== 'sim' ? { area: (gPlanta(+g.plUse) || {}).A || num(g.area) } : {}) }; }
+function gLote() { const g = S.g, tf = num(g.tf), tp = num(g.tp); return tf >= 5 && tf * tp >= 125 ? { tf, tp, bw: tf - 1.5, bd: tp - 6.5 } : null; }
 function gPlanta(op) { const g = S.g, L = gLote(); if (!L) return null; const A = Math.min(num(g.area), L.bw * L.bd); return PLANTA.gerar(A, +g.quartos, g.suite === 'sim', L.bw, L.bd, op); }
 function peDiff(c) { const base = gParams(); const a = QUANT.orcar(QUANT.modelo({ ...base, pd: 2.8 }), {}, 0), b = QUANT.orcar(QUANT.modelo({ ...base, pd: 3.2 }), {}, 0); return b.mat - a.mat; }
 function gModelo() { return QUANT.modelo(gParams()); }
@@ -518,24 +518,24 @@ function rObra() {
   const aviso = `<div class="warn sm"><b>Estimativa sem projeto.</b> Estes números servem para orçar e planejar, não para executar a obra. Quando os projetos ficarem prontos, quem confirma as quantidades é o responsável técnico.</div>`;
   let body = '';
   if (g.tab === 'casa') {
-    const A = num(g.area), mq = QUANT.maxQuartos(A); if (+g.quartos > mq) g.quartos = String(mq);
+    const A = num(g.area), mq = QUANT.maxQuartos(A, g.compacta === 'sim'); if (+g.quartos > mq) g.quartos = String(mq);
     const sMin = QUANT.SUITE_MIN[+g.quartos], cabe = A >= sMin; if (!cabe) g.suite = 'nao';
     const plat = g.cob === 'platibanda'; if (plat && g.telha === 'ceramica') g.telha = 'fibro';
     const Q = (n, t, sub, html) => `<div class="card qz"><div class="qn">${n}</div><h3>${t}</h3>${sub ? `<p class="sm mut">${sub}</p>` : ''}${html}</div>`;
     body = `<div class="card navy"><div class="eyebrow">Próximo passo</div><h2 style="color:#fff;margin:4px 0 6px">Saiba quanto material a sua casa vai precisar</h2><p class="mut sm" style="margin:0">Quantos tijolos, quanta areia, quanta pedra, quanto ferro… Como você ainda não tem o projeto, responda algumas perguntas rápidas sobre a casa. Leva 1 minuto.</p></div>
       ${(() => { const tf = num(g.tf) || 0, tp = num(g.tp) || 0, at = tf * tp, ok = tf >= 5 && at >= 125;
-        const bw = Math.max(0, tf - 1.5), bd = Math.max(0, tp - 5.5), cabe = bw * bd;
+        const bw = Math.max(0, tf - 1.5), bd = Math.max(0, tp - 6.5), cabe = bw * bd;
         const pre = [['5x25', '5 × 25'], ['6x25', '6 × 25'], ['8x25', '8 × 25'], ['10x25', '10 × 25'], ['10x30', '10 × 30'], ['12x30', '12 × 30']];
         const sc = tf && tp ? Math.min(240 / tf, 150 / tp) : 1, W = tf * sc, H = tp * sc, ox = (300 - W) / 2, oy = 14;
         const svg = tf && tp ? `<svg class="fig lote" viewBox="0 0 300 ${H + 40}"><rect x="${ox}" y="${oy}" width="${W}" height="${H}" fill="#EAF6EF" stroke="#2F9E68" stroke-width="2" stroke-dasharray="6 4"/>${ok && cabe > 0 ? `<rect x="${ox + 1.5 * sc}" y="${oy + 1.5 * sc}" width="${bw * sc}" height="${bd * sc}" fill="#FBE9C8" stroke="#E8A33D" stroke-width="2"/><text x="${ox + 1.5 * sc + bw * sc / 2}" y="${oy + 1.5 * sc + bd * sc / 2}" text-anchor="middle" font-family="Inter" font-size="11" font-weight="700" fill="#8A5A12">até ${N(cabe)} m²</text>` : ''}<text x="${ox + W / 2}" y="${oy + H + 16}" text-anchor="middle" font-family="Inter" font-size="11" font-weight="700" fill="#14243A">frente ${N(tf, 1)} m · rua</text><text x="${ox + W + 6}" y="${oy + H / 2}" font-family="Inter" font-size="11" font-weight="700" fill="#14243A" transform="rotate(90 ${ox + W + 6} ${oy + H / 2})">fundo ${N(tp, 1)} m</text></svg>` : '';
         return Q(1, 'Seu terreno', 'Escolha uma medida ou digite a do seu terreno (frente × fundo).', gRadios('lote', pre) + `<div class="lt2"><label class="f">Frente (m)<input data-g="tf" inputmode="decimal" value="${esc(g.tf || '')}"></label><label class="f">Fundo (m)<input data-g="tp" inputmode="decimal" value="${esc(g.tp || '')}"></label></div>` + svg +
-          (tf && tp ? (ok ? `<div class="note sm">Terreno de ${N(at)} m². Com recuos de 4 m na frente, 1,5 m no fundo e 1,5 m numa lateral, cabe uma casa térrea de até <b>${N(cabe)} m²</b> no chão.${num(g.area) > cabe ? ` A área da sua casa (${N(num(g.area))} m²) passa disso: seria sobrado ou casa menor.` : ''} Os recuos mudam de uma prefeitura para outra: confirme no código de obras da sua cidade.</div>` : `<div class="warn sm"><b>Terreno abaixo do mínimo.</b> A Caixa e a maioria das prefeituras pedem pelo menos 5 m de frente e 125 m² (por exemplo, 5 × 25) para aprovar o projeto e emitir o alvará.</div>`) : '')); })()}
+          (tf && tp ? (ok ? `<div class="note sm">Terreno de ${N(at)} m². Com recuo de 5 m na frente (vaga para um carro sedã), 1,5 m no fundo e 1,5 m numa lateral, cabe uma casa térrea de até <b>${N(cabe)} m²</b> no chão.${num(g.area) > cabe ? ` A área da sua casa (${N(num(g.area))} m²) passa disso: seria sobrado ou casa menor.` : ''} Os recuos mudam de uma prefeitura para outra: confirme no código de obras da sua cidade.</div>` : `<div class="warn sm"><b>Terreno abaixo do mínimo.</b> A Caixa e a maioria das prefeituras pedem pelo menos 5 m de frente e 125 m² (por exemplo, 5 × 25) para aprovar o projeto e emitir o alvará.</div>`) : '')); })()}
       ${Q(2, 'Tamanho da casa', `Veio da sua viabilidade: até ${N(c.alvo)} m².`, `<input id="garea" data-g="area" inputmode="decimal" value="${esc(g.area)}"><small class="sm mut">m² de casa. Se já tem projeto, use a área dele.</small>`)}
       ${Q(3, 'A casa vai ter laje?', 'A laje fica em cima dos cômodos, embaixo do telhado.', gRadios('forro', [['laje', 'Sim, com laje', 'mais resistente e fresca'], ['pvc', 'Não, forro de PVC', 'mais barato']]))}
       ${Q(4, 'Pé-direito alto?', 'Pé-direito é a altura do chão até o teto.', FIG_PD + gRadios('pd', [['2.8', 'Não, comum', '2,80 m'], ['3.2', 'Sim, alto', '3,20 m']]) + (+g.pd > 2.9 ? `<div class="warn sm"><b>Pé-direito alto encarece a casa.</b> Com a mesma área, sobem a alvenaria, o reboco, a pintura e a estrutura: cerca de ${R(peDiff(c))} a mais só de material, pelos preços de referência.</div>` : ''))}
       ${Q(5, 'Como vai ser o telhado?', 'Na platibanda, uma mureta na frente esconde o telhado.', FIG_COB + gRadios('cob', [['aparente', 'Telhado aparente', 'com beiral'], ['platibanda', 'Platibanda', 'fachada reta, telhado escondido']]))}
       ${Q(6, 'Qual telha?', plat ? 'Com platibanda, o telhado tem pouca inclinação: a telha cerâmica não serve.' : '', gRadios('telha', (plat ? [] : [['ceramica', 'Cerâmica', 'a mais comum']]).concat([['fibro', 'Fibrocimento', 'mais barata, esquenta mais'], ['sanduiche', 'Sanduíche', 'termoacústica, mais cara']])))}
-      ${Q(7, 'Quantos quartos?', `Com ${N(A)} m², cabem até ${mq} quarto(s) sem a casa ficar apertada.`, gRadios('quartos', [['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']].filter(x => +x[0] <= mq)))}
+      ${Q(7, 'Quantos quartos?', `Com ${N(A, A % 1 ? 2 : 0)} m², cabem até ${mq} quarto(s)${g.compacta === 'sim' ? ' numa casa compacta' : ' sem a casa ficar apertada'}.`, `<p class="sm" style="margin:6px 0 4px"><b>Você prefere uma casa compacta ou espaçosa?</b></p>${gRadios('compacta', [['nao', 'Espaçosa'], ['sim', 'Compacta']])}<p class="sm mut" style="margin:4px 0 8px">Compacta: ambientes menores para caber mais quartos. Exemplo real: 3 quartos em 69,92 m² num lote 6 × 30, abaixo de 70 m² por causa do INSS. Espaçosa: 2 quartos a partir de 52 m² e 3 quartos a partir de 70 m².</p>` + gRadios('quartos', [['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']].filter(x => +x[0] <= mq)))}
       ${Q(8, 'Um dos quartos é suíte?', cabe ? 'Suíte é o quarto com banheiro próprio.' : '', cabe ? gRadios('suite', [['nao', 'Não'], ['sim', 'Sim, 1 suíte']]) : `<div class="note sm"><b>Aqui não cabe suíte.</b> Com ${g.quartos} quarto(s), a suíte pede pelo menos ${sMin} m²: abaixo disso a casa fica muito pequena.</div>`)}
       ${(() => { const L = gLote(); if (!L) return Q(9, 'Quer uma ideia de planta?', '', `<div class="note sm">Escolha o terreno na pergunta 1 para o app desenhar uma ideia de planta que cabe nele.</div>`);
         const op = +g.plOp || 0;

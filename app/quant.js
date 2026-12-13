@@ -47,7 +47,7 @@ window.QUANT = (function () {
   const r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100;
   const PADRAO = { quartos: 2, suite: false, pd: 2.8, forro: 'laje', fund: 'broca', cob: 'aparente', telha: 'ceramica' };
   /* limites de quartos e suíte pela área (PREMISSA, regra prática do autor a confirmar) */
-  const maxQuartos = A => A < 38 ? 1 : A < 55 ? 2 : A < 110 ? 3 : 4;
+  const maxQuartos = (A, compacta) => A < 52 ? 1 : A < (compacta ? 66 : 70) ? 2 : A < 110 ? 3 : 4;
   const SUITE_MIN = { 1: 45, 2: 62, 3: 78, 4: 110 };
   const cabeSuite = (A, q) => A >= SUITE_MIN[q];
   const TELHAS = { ceramica: { nome: 'Telha cerâmica', inc: 0.30 }, fibro: { nome: 'Telha de fibrocimento', inc: 0.15 }, sanduiche: { nome: 'Telha sanduíche', inc: 0.10 } };
@@ -57,7 +57,7 @@ window.QUANT = (function () {
 
   function modelo(p) {
     p = Object.assign({}, PADRAO, p);
-    const A = Math.max(30, +p.area || 0), q = Math.min(maxQuartos(A), Math.max(1, +p.quartos || 1)), suite = !!p.suite && cabeSuite(A, q), b = 1 + (suite ? 1 : 0) + (A >= 130 ? 1 : 0), h = +p.pd || 2.8;
+    const A = Math.max(30, +p.area || 0), q = Math.min(maxQuartos(A, !!p.compacta), Math.max(1, +p.quartos || 1)), suite = !!p.suite && cabeSuite(A, q), b = 1 + (suite ? 1 : 0) + (A >= 130 ? 1 : 0), h = +p.pd || 2.8;
     const plat = p.cob === 'platibanda'; const tk = plat && p.telha === 'ceramica' ? 'fibro' : (TELHAS[p.telha] ? p.telha : 'ceramica'); const TL = TELHAS[tk];
     const pl = p.planta || {};
     /* casa térrea retangular 1 : 1,4 (PREMISSA) */

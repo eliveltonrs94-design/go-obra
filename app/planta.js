@@ -100,7 +100,7 @@ window.PLANTA = (function () {
     const lw = lote ? lote.tf : p.W + 2, ld = lote ? lote.tp : p.D + 6;
     const s = Math.min(300 / lw, 420 / ld);
     const X = 30, Y = 16, LX = X - 1.5 * s * 0, lotW = lw * s, lotH = ld * s;
-    const ox = X + 1.5 * s, oy = Y + lotH - 4 * s - p.D * s; /* casa: 1,5 m da lateral esquerda e 4 m da rua */
+    const ox = X + 1.5 * s, oy = Y + lotH - 5 * s - p.D * s; /* casa: 1,5 m da lateral esquerda e 5 m da rua (vaga sedã) */
     const yy = r => (p.D - r.y - r.h); /* sala na frente (perto da rua) */
     const rooms = p.rooms.map(r => `<rect x="${ox + r.x * s}" y="${oy + yy(r) * s}" width="${r.w * s}" height="${r.h * s}" fill="${cor[r.t]}"/>${movel({ ...r, y: yy(r) }, s, ox, oy)}`).join('');
     const walls = p.rooms.map(r => `<rect x="${ox + r.x * s}" y="${oy + yy(r) * s}" width="${r.w * s}" height="${r.h * s}" fill="none" stroke="#14243A" stroke-width="2"/>`).join('');
