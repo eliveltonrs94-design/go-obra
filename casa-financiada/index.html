@@ -172,6 +172,28 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--gold2);outline-off
 @keyframes tick{40%{transform:scale(1.25)}}
 @media(max-width:900px){.risk{grid-template-columns:repeat(2,minmax(0,1fr))}.risk::before{display:none}.hvis{order:0}.hero .hgrid{gap:22px}}
 @media(max-width:600px){.vs table,.cmp table{font-size:13.5px}.vs th,.vs td,.cmp th,.cmp td{padding:9px 6px}.risk{grid-template-columns:minmax(0,1fr)}.reels{grid-template-columns:repeat(4,72%);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}.reel{scroll-snap-align:start}.phone{width:min(230px,62vw)}.phone.vsl{width:min(330px,86vw)}.hvis:has(.vsl){order:-1}.chip{font-size:12px}.chip.who{left:-4px}.chip.ok{right:-4px}.hero h1{font-size:31px}}
+
+/* bonus 1: App do Metodo */
+.appb{background:radial-gradient(700px 420px at 90% 10%,rgba(232,163,61,.16),transparent 65%),linear-gradient(160deg,#0B1524,var(--navy) 60%,#1E3452);color:#F3F0E8}
+.appb .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(28px,5vw,64px);align-items:center}
+.appb .tag{display:inline-block;background:var(--gold);color:#1E1405;font:700 13px Inter;letter-spacing:.12em;text-transform:uppercase;padding:7px 14px;border-radius:99px}
+.appb h2{margin:16px 0 12px}.appb h2 b{color:var(--gold)}
+.appb .lead{color:#C9D3E2}
+.appb ul.feat{list-style:none;padding:0;margin:22px 0;display:grid;gap:12px}
+.appb ul.feat li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:12px 14px}
+.appb ul.feat li i{width:40px;height:40px;border-radius:11px;background:var(--gold);color:#1E1405;display:grid;place-items:center;font:700 15px "Space Grotesk";font-style:normal}
+.appb ul.feat b{display:block;color:#fff;font-size:16.5px}.appb ul.feat span{color:#AFC0D6;font-size:15px}
+.appb ul.feat li.hl{border-color:rgba(232,163,61,.6);background:rgba(232,163,61,.10)}
+.appb .ex{border-left:4px solid var(--gold);background:rgba(255,255,255,.06);border-radius:12px;padding:14px 16px;font-size:15.5px;color:#DCE4EF;margin:0 0 18px}
+.appb .ex b{color:var(--gold)}
+.appb .excl{display:flex;gap:12px;align-items:flex-start;background:#F3F0E8;color:var(--ink);border-radius:14px;padding:14px 16px;font-size:15px;margin:0 0 20px}
+.appb .excl strong{font-family:"Space Grotesk";font-size:16.5px}
+.appb .fine{font-size:13px;color:var(--mute);margin-top:12px}
+.appb .ph{position:relative;margin:0 auto;width:min(330px,80vw);border-radius:34px;padding:10px;background:#0A1220;box-shadow:0 40px 90px -30px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.08)}
+.appb .ph video{display:block;width:100%;border-radius:26px;aspect-ratio:9/16;object-fit:cover;background:#14243A}
+.appb .ph .seal{position:absolute;top:-16px;right:-14px;background:var(--gold);color:#1E1405;font:700 13px/1.15 "Space Grotesk";text-align:center;border-radius:50%;width:94px;height:94px;display:grid;place-items:center;transform:rotate(10deg);box-shadow:0 12px 30px -10px rgba(232,163,61,.8)}
+@media(max-width:900px){.appb .wrap{grid-template-columns:minmax(0,1fr)}.appb .vis{order:-1}}
+
 @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.phone,.chip,.pulse{animation:none}.risk::before{transition:none}}
 
 .rent{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:baseline;margin:24px 0 8px;font-weight:600}
@@ -400,6 +422,29 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--gold2);outline-off
  </div>
 </section>
 
+<section class="band appb" id="app">
+ <div class="wrap">
+  <div>
+   <span class="tag rv">Bônus nº 1 · só no lançamento</span>
+   <h2 class="rv">App do Método: saiba <b>quanto de casa cabe no seu dinheiro</b> antes de gastar o primeiro real</h2>
+   <p class="lead rv">Você coloca a renda, a cidade e o terreno. Em 8 passos, o app mostra o tamanho da casa que dá para construir, todos os custos que ninguém te conta e quanto sai do seu bolso em cada fase da obra.</p>
+   <ul class="feat">
+    <li class="rv"><i>1</i><div><b>Enquadramento na hora</b><span>Digitou a renda, ele mostra a sua faixa do Minha Casa Minha Vida, os juros e quando vale comparar com o Pró-cotista.</span></div></li>
+    <li class="rv"><i>2</i><div><b>Os m² pelo CUB do seu estado</b><span>Três padrões de casa, com o tamanho que cabe em cada um. Você não chuta: o app calcula.</span></div></li>
+    <li class="rv hl"><i>3</i><div><b>O INSS da obra já vem calculado</b><span>Pela regra da Receita, para o tamanho da sua casa, com e sem planejamento tributário. É o custo que mais pega gente de surpresa no fim da obra.</span></div></li>
+    <li class="rv hl"><i>4</i><div><b>O alerta dos 100 m²</b><span>Passou de 100 m², o INSS da obra dobra. São 2 m² a mais que podem custar quase R$4 mil. O app avisa antes de você fechar o projeto.</span></div></li>
+    <li class="rv"><i>5</i><div><b>Todos os custos à parte na conta</b><span>Projetos, alvará, cartório, ITBI, taxas do banco, juros de obra e averbação, com valores de referência das obras do autor.</span></div></li>
+    <li class="rv"><i>6</i><div><b>Entrada e terreno pela regra certa</b><span>Terreno quitado, ainda pagando ou a comprar: o app mostra o que entra como entrada e quanto falta do seu bolso.</span></div></li>
+   </ul>
+   <p class="ex rv">Exemplo: imóvel de R$400 mil com terreno de R$100 mil em SP. O app mostra <b>até 92 m²</b> no padrão normal, com custos à parte, INSS e reserva de 10% na conta, e tudo fechando dentro dos R$400 mil. Com boa gestão, mostra também quanto isso pode virar casa maior ou economia.</p>
+   <div class="excl rv"><span style="font-size:22px">🔒</span><div><strong>Exclusivo de quem entra no lançamento.</strong><br>Depois do lançamento, o app passa a ser vendido à parte, por assinatura mensal. Ele é liberado no 8º dia de curso, quando você já assistiu às aulas que explicam cada número.</div></div>
+   <a class="btn cta rv" href="https://pay.kiwify.com.br/axlUjGp?src=pagina-cfss-app">Quero o curso com o app de bônus</a>
+   <p class="fine">Os números do app são estimativas de referência para a viabilidade. A simulação e a avaliação da Caixa confirmam os valores do seu caso.</p>
+  </div>
+  <div class="vis rv"><div class="ph"><span class="seal">Bônus<br>nº 1</span><video src="v/app-demo.mp4" poster="v/app-demo.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Demonstração do App do Método"></video></div></div>
+ </div>
+</section>
+
 <section class="band">
  <div class="wrap two">
   <div>
@@ -520,8 +565,8 @@ const pains=[["O valor do terreno entra no financiamento?","Aulas 2.2 e 6.1: com
 document.getElementById('pains').innerHTML=pains.map(p=>`<div class="pain"><q>${p[0]}</q>${p[1]}</div>`).join('');
 const mods=[["Comece aqui",["O mapa da jornada","Quem vai te guiar"]],["Fundamentos",["De onde vem o dinheiro","Os 3 caminhos: MCMV, Pró-cotista e SBPE","Quem pode financiar","Os mitos que travam"]],["Onde você se encaixa",["As faixas do MCMV e o seu enquadramento","Sua modalidade: com ou sem terreno","Sua renda: o que conta e o que derruba"]],["Simulação",["Faça a sua simulação","Como ler o resultado","PRICE × SAC","Quando a renda trava a parcela"]],["Quanto custa de verdade",["O mapa dos custos","Antes, durante e no fim da obra","Sua planilha de custo total"]],["Aprovação de crédito",["Aprovação","Sinais de alerta","Perguntas antes de assinar"]],["Terreno",["Não tenho, já tenho ou lote financiado","O que a Caixa exige do terreno","Antes de comprar","Contrato e preço"]],["Projeto",["Projeto dentro do orçamento","Valorizar o imóvel"]],["Prefeitura e PCI",["Prefeitura e alvará","O que é a PCI"]],["Assinatura e início da obra",["Engenharia e laudo","Formulários e conformidade","Assinatura, ITBI e registro","Início da obra"]],["Liberação do dinheiro",["Como o dinheiro é liberado","O que trava uma liberação"]],["Execução da obra",["Quem faz o quê","Como contratar a obra","Acompanhando a obra","O que não pode durante a obra"]],["Encerramento",["Do fim da obra à averbação","Começa a parcela"]],["Extras",["Estudo de caso: a mesma casa em 8 simulações","Gestão de obra com IA"]]];
 document.getElementById('mods').innerHTML=mods.map((m,i)=>`<div class="mod${i===8?' pci':''}"><h3><span>${i<13?'Módulo '+i:'Bônus'}</span>${m[0]}</h3><ul>${m[1].map(a=>`<li>${a}</li>`).join('')}</ul></div>`).join('');
-const stack=[["Curso Método Construção Financiada","46 aulas curtas das 11 etapas, gravadas, com o checklist de cada módulo",197],["Planilha GO + 3 aulas de uso","Orçamento, cronograma, caixa e medições, com o exemplo de 79 m²",97],["Kit Sem Susto","Checklist das 11 etapas, planilha de custo total, guia das medições, perguntas para o construtor",37],["Kit de contratação","Contrato de empreita por etapas, recibos, proposta e relatório semanal (Word)",47],["Obra do zero à averbação","Uma casa de 79 m² do início ao fim, com custo, caixa e medições",0]];
-document.getElementById('stack').innerHTML=stack.map(s=>`<div class="item"><div><b>${s[0]}</b><p>${s[1]}</p></div>${s[2]?`<s>R$${s[2]}</s>`:'<s>bônus</s>'}</div>`).join('');
+const stack=[["Curso Método Construção Financiada","46 aulas curtas das 11 etapas, gravadas, com o checklist de cada módulo",197],["App do Método (bônus nº 1, só no lançamento)","Viabilidade da sua casa em 8 passos: faixa e juros, m² pelo CUB do estado, custos à parte e INSS da obra calculado","app"],["Planilha GO + 3 aulas de uso","Orçamento, cronograma, caixa e medições, com o exemplo de 79 m²",97],["Kit Sem Susto","Checklist das 11 etapas, planilha de custo total, guia das medições, perguntas para o construtor",37],["Kit de contratação","Contrato de empreita por etapas, recibos, proposta e relatório semanal (Word)",47],["Obra do zero à averbação","Uma casa de 79 m² do início ao fim, com custo, caixa e medições",0]];
+document.getElementById('stack').innerHTML=stack.map(s=>`<div class="item"><div><b>${s[0]}</b><p>${s[1]}</p></div>${s[2]==='app'?'<s style="text-decoration:none;color:var(--gold);font-weight:700">exclusivo</s>':s[2]?`<s>R$${s[2]}</s>`:'<s>bônus</s>'}</div>`).join('');
 document.getElementById('offerlist').innerHTML=stack.map(s=>`<li>${s[0]}</li>`).join('')+'<li>Garantia de 7 dias</li>';
 const faq=[["Ainda não sei nada sobre construir financiado. É para mim?","É o melhor momento para entrar. O curso começa do zero, no perfil de crédito e na simulação, antes de você gastar com terreno, projeto ou construtor."],["E se eu entrar e não gostar?","Você não perde nada. Em até 7 dias pede o reembolso na própria plataforma (Kiwify) e recebe 100% de volta, sem precisar explicar o motivo."],["Funciona para MCMV, Pró-cotista e SBPE?","Sim. As etapas são as mesmas; onde a regra muda entre as linhas, a aula mostra a diferença."],["Já comecei o processo. Ainda serve?","Serve. Você entra na etapa em que está e usa a planilha e os modelos dali em diante. Os módulos de obra, medições, entrega e averbação são os que mais ajudam quem já assinou."],["Sou leigo. Vou entender?","O curso foi feito para quem vai construir a própria casa, não para engenheiros. Cada termo técnico é explicado com exemplo."],["As aulas são gravadas?","Sim. São 46 aulas curtas na área de membros: você assiste no seu ritmo e volta nelas em cada etapa da obra."],["Posso tirar dúvidas do meu caso?","O curso ensina o caminho completo. Para tirar dúvidas do seu caso, com grupo de WhatsApp e encontro semanal de dúvidas por 12 meses, existe o Acompanhamento, oferecido à parte logo depois da compra."],["Preciso de Excel?","A Planilha GO funciona no Excel e também abre no Google Planilhas."],["Por quanto tempo tenho acesso?","Acesso às aulas, à planilha e aos modelos por 1 ano, com as atualizações de regras nesse período."],["Como recebo?","Na hora da compra você recebe o acesso por e-mail. A planilha e os kits já ficam liberados, e as aulas entram na área de membros até 11/01."]];
 
