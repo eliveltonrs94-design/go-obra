@@ -231,3 +231,45 @@ details.fold.mini summary:after{border-color:var(--amb-d)}
 .road .st.lock .ic{background:#FBE9C8;color:#8A5A12}
 .pill.lk{background:var(--amb);color:#1E1405;border-color:var(--amb);font-size:.62rem;letter-spacing:.04em;white-space:nowrap;padding:5px 9px;box-shadow:0 2px 8px rgba(232,163,61,.35)}
 @media(max-width:420px){.road .st{flex-wrap:wrap}.road .st .pill.lk{margin-left:50px}}
+/* Minha obra: quantitativo e orçamento */
+.gseg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 16px;position:sticky;top:64px;z-index:5;background:var(--bg,#FFFDF8);padding:6px 0}
+.gseg button{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:9px 4px;font:600 .74rem Inter;color:var(--navy);display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+.gseg button i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#E9EEF6;font:700 .72rem "Space Grotesk"}
+.gseg button.on{color:var(--navy);border-color:var(--amb);background:linear-gradient(180deg,#FFFBF3,var(--amb2))}
+.gseg button.on i{background:var(--navy);color:var(--amb)}
+.opts.g2{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.opts.g2 .opt{padding:12px}
+.med{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}
+.med div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:10px 12px}
+.med div:first-child{grid-column:1/-1}
+.med small{display:block;font-size:.72rem;color:#B9C5D6}.med b{font:700 1.1rem "Space Grotesk";color:var(--amb)}
+.qrow{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.qrow:last-child{border-bottom:0}
+.qrow .n{flex:1;min-width:0;font-weight:600;font-size:.92rem}.qrow .n small{display:block;color:var(--mut);font-weight:400;font-size:.77rem;margin-top:2px}
+.qrow>b{font:700 .98rem "Space Grotesk";white-space:nowrap;text-align:right}.qrow>b span{font:500 .72rem Inter;color:var(--mut)}
+.pill.es{background:#FFF1D6;color:#8A5A12;border-color:var(--amb3);font-size:.56rem;padding:3px 6px}
+details.fold.et{border:1px solid var(--line);border-radius:14px;padding:0 12px;margin:8px 0;background:var(--paper)}
+details.fold.et summary{padding:12px 0}
+.etb{position:relative;display:flex;align-items:center;gap:10px;padding:11px 0 15px;border-bottom:1px solid var(--line)}
+.etb .n{flex:1;font-weight:600;font-size:.92rem}.etb .n small{display:block;color:var(--mut);font-weight:400;font-size:.76rem}
+.etb>b{font:700 1rem "Space Grotesk"}
+.etb i{position:absolute;left:0;bottom:6px;height:4px;border-radius:4px;background:var(--amb)}
+.sticky{position:sticky;bottom:96px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px;box-shadow:var(--sh);display:grid;gap:8px;text-align:center;z-index:5}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.prem{margin:6px 0 0;padding-left:18px}.prem li{margin:4px 0}
+.cost input[type=text]{width:110px;padding:10px;font-size:.98rem;text-align:right}
+@media print{.gseg,.sticky{display:none}}
+.gseg{grid-template-columns:repeat(5,1fr)}
+.gseg button{font-size:.66rem}
+.gantt{margin:8px 0}
+.gr{display:grid;grid-template-columns:42% 1fr;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
+.gn{font-size:.8rem;font-weight:600;line-height:1.2}.gn small{display:block;color:var(--mut);font-weight:400;font-size:.7rem}
+.gt{position:relative;height:14px;background:var(--paper);border-radius:6px}
+.gt i{position:absolute;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,var(--amb),#F2C26E)}
+.gm{border:0}.gm .gt{background:none;display:flex;height:auto}.gm span{font-size:.62rem;color:var(--mut);text-align:center}
+.desemb{display:flex;align-items:flex-end;gap:6px;height:180px;margin:12px 0 4px}
+.desemb div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}
+.desemb i{width:100%;background:var(--navy);border-radius:6px 6px 0 0;border-top:3px solid var(--amb)}
+.desemb b{font:700 .62rem "Space Grotesk";white-space:nowrap}.desemb span{font-size:.62rem;color:var(--mut)}
+.cost .n small.ref{color:#8A5A12;font-weight:600}
+.cost input[type=text]::placeholder{color:#B9A57E}

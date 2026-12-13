@@ -487,6 +487,7 @@ function gRadios(k, items) {
 }
 function moRef(c) { return Math.round(c.m2 * (QUANT.MO_PCT[V.padrao] || 0.55)); }
 function gOrc(m, c) { return QUANT.orcar(m, Object.fromEntries(Object.entries(S.pr).map(([k, v]) => [k, numP(v)])), numP(S.pr.mo) > 0 ? 0 : moRef(c)); }
+function peDiff(c) { const g = S.g, base = { area: num(g.area), quartos: +g.quartos, banheiros: +g.banheiros, forro: g.forro, fund: g.fund }; const a = QUANT.orcar(QUANT.modelo({ ...base, pd: 2.8 }), {}, 0), b = QUANT.orcar(QUANT.modelo({ ...base, pd: 3.2 }), {}, 0); return b.mat - a.mat; }
 function gModelo() { const g = S.g; return QUANT.modelo({ area: num(g.area), quartos: +g.quartos, banheiros: +g.banheiros, forro: g.forro, fund: g.fund, pd: +g.pd }); }
 const numP = v => { const t = String(v ?? '').trim(); if (!t) return 0; if (t.includes(',')) return num(t); const n = /^\d+\.\d{1,2}$/.test(t) ? parseFloat(t) : num(t); return isFinite(n) ? n : 0; };
 const QN = (x, un) => { const n = /un|cj|pontos|saco|lata|unidade|banheiro|conjunto|ponto/.test(un) ? Math.ceil(x - 1e-9) : x; return N(n, n === Math.round(n) ? 0 : 1); };
@@ -518,7 +519,7 @@ function rObra() {
       <label class="f">Banheiros</label>${gRadios('banheiros', [['1', '1'], ['2', '2'], ['3', '3']])}
       <label class="f">Em cima da casa</label>${gRadios('forro', [['laje', 'Telhado + laje', 'laje treliçada no teto'], ['pvc', 'Telhado + forro de PVC', 'mais barato, menos durável']])}
       <label class="f">Fundação<small>Se não souber, deixe a mais comum. Quem define é o projeto estrutural.</small></label>${gRadios('fund', [['broca', 'Estaca broca + baldrame', 'a mais comum no interior'], ['sapata', 'Sapata + baldrame'], ['radier', 'Radier', 'laje no chão']])}
-      <label class="f">Pé-direito</label>${gRadios('pd', [['2.8', 'Comum', '2,80 m'], ['3.2', 'Alto', '3,20 m']])}${+g.pd > 2.9 ? '<div class="warn sm"><b>Pé-direito alto encarece a casa.</b> Sobem a alvenaria, o reboco, a pintura e a estrutura: perto de 8% a mais no custo da obra, com a mesma área.</div>' : ''}</div>
+      <label class="f">Pé-direito</label>${gRadios('pd', [['2.8', 'Comum', '2,80 m'], ['3.2', 'Alto', '3,20 m']])}${+g.pd > 2.9 ? `<div class="warn sm"><b>Pé-direito alto encarece a casa.</b> Com a mesma área, sobem a alvenaria, o reboco, a pintura e a estrutura: na sua casa, cerca de ${R(peDiff(c))} a mais só de material, pelos preços de referência.</div>` : ''}</div>
       <div class="card amb sm">O app monta uma casa térrea com esses dados e calcula cada etapa pelas regras das normas e da prática de obra. Tudo o que for estimativa aparece marcado.</div>
       <button class="btn" data-go="quant">Gerar o quantitativo</button>`;
   } else {
