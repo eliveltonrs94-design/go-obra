@@ -286,3 +286,5 @@ details.fold.et summary{padding:12px 0}
 .lt2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.lt2 .f{margin:0}
 .fig.lote{max-width:340px}
 .opts.g2 .opt b{white-space:nowrap}
+.pwrap{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:8px;margin:8px 0}
+.planta{display:block;width:100%;height:auto}
