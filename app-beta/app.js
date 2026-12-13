@@ -1,0 +1,633 @@
+/* App do Método · protótipo (dados salvos só neste aparelho) */
+const KEY = 'appMetodo.v1';
+const $ = (s, el = document) => el.querySelector(s);
+const R = v => (isFinite(v) ? v : 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+const N = (v, d = 0) => (isFinite(v) ? v : 0).toLocaleString('pt-BR', { maximumFractionDigits: d, minimumFractionDigits: d });
+const num = v => { if (v === '' || v == null) return 0; const n = parseFloat(String(v).replace(/\./g, '').replace(',', '.')); return isFinite(n) ? n : 0; };
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ---------- referências ---------- */
+/* Projetos-padrão residenciais do CUB (NBR 12.721) */
+const PADROES = {
+  'R1-B': { nome: 'Padrão baixo (R1-B)', area: 59, desc: 'Térrea, 2 quartos, sala, banheiro, cozinha e área para tanque. Acabamento simples.' },
+  'R1-N': { nome: 'Padrão normal (R1-N)', area: 106, desc: 'Térrea, 3 quartos (1 suíte), banheiro social, sala, circulação, cozinha, área de serviço com banheiro e varanda/garagem. Acabamento médio.' },
+  'R1-A': { nome: 'Padrão alto (R1-A)', area: 225, desc: 'Térrea, 4 quartos (1 suíte com closet e outro com banheiro), banheiro social, salas de estar, jantar e íntima, cozinha, área de serviço completa e varanda/garagem. Acabamento superior.' }
+};
+const VIZINHO = { AC: 'RO', TO: 'GO' }; /* estados sem CUB publicado */
+/* EXEMPLO: aguardando os valores de referência das obras do autor */
+const CUSTOS = [
+  { id: 'proj', m: 1, nome: 'Projetos e ART', val: 4500, on: true, obs: 'Necessário. Dependendo da situação, pode sair mais barato ou já estar resolvido.' },
+  { id: 'alv', m: 1, nome: 'Alvará e taxas da prefeitura', val: 1500, on: true, obs: 'Varia por prefeitura. Em muitas cidades do interior, alvará e numeração predial ficam perto de R$ 500.' },
+  { id: 'banco', m: 1, nome: 'Taxas do banco (avaliação e contrato)', val: 3000, on: true, obs: 'Valor de referência para obra financiada.' },
+  { id: 'cart', m: 1, nome: 'Cartório: registro do contrato', val: 2500, on: true, obs: 'Em média de R$ 2.000 a R$ 2.500.' },
+  { id: 'itbi', m: 1, nome: 'ITBI', pct: 2, on: true, obs: 'Imposto da prefeitura: uma alíquota sobre o valor do terreno, em geral de 2% a 4%.' },
+  { id: 'fund', m: 2, nome: 'Fundação especial', val: 12000, on: false, obs: 'Na maioria dos casos a fundação cabe dentro do CUB do padrão escolhido, e você não paga à parte. Marque só se o projeto e a estrutura da casa pedirem uma fundação especial.' },
+  { id: 'juros', m: 2, nome: 'Juros e encargos durante a obra', val: 6000, on: true, obs: 'Não é pago de uma vez: é pago por mês, durante a obra. A soma pode chegar perto desse valor ou passar, porque cresce com o valor financiado. Veja a aula 4.3.' },
+  { id: 'inss', m: 2, nome: 'INSS da obra', val: 0, on: true, obs: 'Calculado pela regra da Receita (Sero) para a área da sua casa. Quem faz a aferição é o responsável técnico; o custo é seu. Acima de 100 m² o INSS dobra.' },
+  { id: 'agua', m: 2, nome: 'Água e luz da obra (provisório)', val: 1200, on: true },
+  { id: 'aver', m: 3, nome: 'Averbação da construção', val: 1500, on: true, obs: 'Em média de R$ 1.000 a R$ 2.000; em algumas cidades do interior, menos.' },
+  { id: 'muro', m: 3, nome: 'Muro', val: 12000, on: false, opc: true },
+  { id: 'calc', m: 3, nome: 'Calçada', val: 3000, on: false, opc: true },
+  { id: 'port', m: 3, nome: 'Portão', val: 3500, on: false, opc: true },
+  { id: 'fach', m: 3, nome: 'Fachada (detalhes além do padrão)', val: 5000, on: false, opc: true },
+  { id: 'plan', m: 4, nome: 'Móveis planejados', val: 15000, on: false, opc: true },
+  { id: 'mud', m: 4, nome: 'Mudança', val: 1500, on: false, opc: true }
+];
+const CUB_INFO = `<div class="card"><h2>O que o CUB considera</h2>
+  <div class="inc"><span class="ic ok">✓</span><div><b>Material e mão de obra da casa-padrão</b><small>Do projeto escolhido, com o acabamento daquele padrão.</small></div></div>
+  <details class="fold"><summary><span>O que o CUB <b>não</b> considera</span><span class="pill">6 itens</span></summary>
+  <div class="list"><div class="inc"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M6 20v-4h12v4M9 16v-3h6v3"/></svg></span><div><b>Fundação especial e contenções</b><small>Na maioria dos casos, a fundação comum cabe no CUB</small></div></div><div class="inc"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><div><b>Projetos</b><small>Arquitetônico, estrutural, elétrico, hidráulico e aprovações</small></div></div><div class="inc"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span><div><b>Impostos e taxas</b><small>Alvará, ITBI, cartório, taxas do banco e INSS da obra</small></div></div><div class="inc"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg></span><div><b>Ligações de água, luz e esgoto</b><small>Feitas pelas concessionárias</small></div></div><div class="inc"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9h18v12M3 13h18M8 9v12M16 9v12"/></svg></span><div><b>Muro, calçada e portão</b><small>Paisagismo e área de lazer também</small></div></div><div class="inc"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h10M7 14h6"/></svg></span><div><b>Equipamentos</b><small>Aquecedor, bomba, ar-condicionado e móveis planejados</small></div></div></div>
+  <p class="sm mut" style="margin:10px 0 0">Esses itens estão nos custos à parte, para você marcar o que vai ter na sua obra.</p></details></div>`;
+const MOMENTOS = { 1: 'Antes do primeiro tijolo', 2: 'Durante a obra', 3: 'Fim da obra', 4: 'Mudança' };
+/* % sobre o m² do CUB por item de acabamento: como no padrão / melhor / caprichado (REFERÊNCIA) */
+const ACAB = [
+  { id: 'piso', nome: 'Pisos', p: [0, 3, 6] },
+  { id: 'rev', nome: 'Revestimentos', p: [0, 2, 5] },
+  { id: 'lou', nome: 'Louças e metais', p: [0, 2, 4] },
+  { id: 'esq', nome: 'Portas e janelas', p: [0, 3, 7] },
+  { id: 'cob', nome: 'Telhado e forro', p: [0, 2, 4] }
+];
+const ACAB_MAX = ACAB.reduce((s, a) => s + a.p[2], 0);
+/* Divisão do custo por etapa (REFERÊNCIA) */
+const ETAPAS = [
+  ['prel', 'Serviços preliminares e canteiro', 3], ['estr', 'Estrutura (pilares, vigas, lajes)', 12],
+  ['alv', 'Alvenaria', 10], ['cob', 'Cobertura', 10], ['ele', 'Instalações elétricas', 6], ['hid', 'Instalações hidrossanitárias', 7],
+  ['esq', 'Portas e janelas', 8], ['rev', 'Reboco e revestimentos', 13], ['piso', 'Pisos', 8], ['pint', 'Pintura', 6],
+  ['lou', 'Louças, metais e acabamento final', 5], ['limp', 'Limpeza e entrega', 3]
+];
+/* Faixas urbanas do MCMV (Módulo 14) e juros nominais das simulações reais do curso (Módulo 13, 03/12/2026) */
+function faixa(renda) {
+  if (renda <= 3200) return { f: 'Faixa 1 do Minha Casa Minha Vida', taxa: 4.75, teto: 275000, sub: true };
+  if (renda <= 5000) return { f: 'Faixa 2 do Minha Casa Minha Vida', taxa: 6.5, teto: 275000, sub: true };
+  if (renda <= 9600) return { f: 'Faixa 3 do Minha Casa Minha Vida', taxa: 7.66, teto: 400000, sub: false };
+  if (renda <= 13000) return { f: 'Faixa 4 do Minha Casa Minha Vida', taxa: 10, teto: 600000, sub: false };
+  return { f: 'SBPE (renda acima do Minha Casa Minha Vida)', taxa: 11.38, teto: null, sub: false };
+}
+const PRO = { f: 'Pró-cotista', taxa: 8.66, teto: null, sub: false };
+/* Enquadramento pela renda: Minha Casa Minha Vida (faixas 1 a 4) ou SBPE. O Pró-cotista é outro programa, à parte. */
+function base() {
+  const r = num(V.renda);
+  if (V.primeiro === 'nao') return { ...faixa(99999), motivo: 'Quem já tem imóvel ou financiamento não entra no Minha Casa Minha Vida.' };
+  return faixa(r);
+}
+function proStatus(b) {
+  if (V.fgts3 === 'nao') return { vale: false, txt: 'Exige 3 anos ou mais de FGTS: não se aplica a vocês.' };
+  const se = V.fgts3 === 'sim' ? '' : 'Se alguém tiver 3 anos ou mais de FGTS: ';
+  if (b.f.startsWith('SBPE') || b.f.includes('Faixa 4')) return { vale: true, txt: `${se}<b>${se ? 'vale' : 'Vale'} simular também no Pró-cotista.</b> Os juros dele (8,66% ao ano) são menores que os ${N(b.taxa, 2)}% do seu enquadramento. A entrada pode ser maior, então compare as duas simulações.` };
+  if (b.f.includes('Faixa 3')) return { vale: false, txt: `${se}${se ? 'na' : 'Na'} Faixa 3 o Minha Casa Minha Vida tem juros menores (7,66%). Só vale simular no Pró-cotista se o imóvel passar do teto da Faixa 3 (R$ 400 mil).` };
+  return { vale: false, txt: 'Nas faixas 1 e 2 o Minha Casa Minha Vida é mais vantajoso: juros menores e subsídio.' };
+}
+function programa() {
+  const b = base();
+  return (V.prog === 'pro' && V.fgts3 !== 'nao') ? PRO : b;
+}
+function enquadra(escolha) {
+  const r = num(V.renda); if (!r) return '';
+  const b = base(), ps = proStatus(b);
+  const nome = b.f.startsWith('Faixa') ? `Minha Casa Minha Vida · ${b.f.replace(' do Minha Casa Minha Vida', '')}` : 'SBPE';
+  return `<div class="card amb">${b.motivo ? `<span class="sm">${b.motivo}</span><br>` : ''}<span class="sm mut">Seu enquadramento pela renda</span><br><b>${nome}</b><br>Juros de <b>${N(b.taxa, 2)}% ao ano</b>${b.teto ? ` · imóvel até ${R(b.teto)}${b.teto === 275000 ? ' (o teto das faixas 1 e 2 varia por município)' : ''}` : ''}${b.sub ? ' · pode ter subsídio' : ' · sem subsídio'}.
+  <br><span class="sm mut">Quem enquadra é a renda, não o valor da casa. A simulação na Caixa confirma os números (aula 3.1).</span></div>
+  <div class="card" style="border-color:#C9D2E0"><span class="sm mut">Outro programa, para comparar</span><br><b>Pró-cotista</b> · financiamento com recursos do FGTS · juros de 8,66% ao ano, sem subsídio.
+  <p class="sm" style="margin:6px 0 0">${ps.txt}</p>
+  ${V.fgts3 !== 'nao' ? '<p class="sm mut" style="margin:6px 0 0">Regra: não pode ter imóvel nem financiamento ativo onde mora ou trabalha.</p>' : ''}
+  ${escolha && V.fgts3 !== 'nao' ? `<label class="f">Fazer a conta com</label>${radios('prog', [['base', nome, `Juros de ${N(b.taxa, 2)}% ao ano`], ['pro', 'Pró-cotista', 'Juros de 8,66% ao ano']])}` : ''}</div>`;
+}
+
+/* ---------- estado ---------- */
+const DEF = () => ({
+  v: { uf: 'SP', cidade: '', renda: '', idade: '', primeiro: 'sim', fgts3: 'nsei', prog: 'base', fgts: '', dinheiro: '', subsidio: '', temTerreno: 'sim', terreno: '', modo: 'renda', valorImovel: '', taxa: '', padrao: 'R1-N', area: '', peDireito: false, fachada: false, custos: {}, acab: {}, ciente: null },
+  step: 0, orc: {}
+});
+let S;
+try { S = Object.assign(DEF(), JSON.parse(localStorage.getItem(KEY) || '{}')); S.v = Object.assign(DEF().v, S.v); } catch (e) { S = DEF(); }
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const V = S.v;
+/* boas-vindas: o link da área de membros pode trazer ?nome=Fulano */
+try { const qn = new URLSearchParams(location.search).get('nome'); if (qn) { S.aluno = qn.trim().slice(0, 40); save(); } } catch (e) {}
+const primeiroNome = () => (S.aluno || '').split(/\s+/)[0];
+const HOUSE = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22 24 7l19 15"/><path d="M10 18v23h28V18"/><path d="M20 41V30h8v11"/></svg>';
+const ICO = {
+  viab: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 7h7M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 15h.01M12 15h.01M15.5 15h.01"/></svg>',
+  orc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+  cron: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  med: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-4 7 4v13"/><path d="M9 21v-5h6v5"/></svg>',
+  gas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/></svg>',
+  dia: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>'
+};
+if (!PADROES[V.padrao]) V.padrao = 'R1-N';
+
+/* ---------- cálculo ---------- */
+function calc() {
+  const ufSel = CUB.uf[V.uf];
+  const vizinho = ufSel.v[V.padrao] == null ? VIZINHO[V.uf] : null;
+  const ufd = vizinho ? CUB.uf[vizinho] : ufSel;
+  const casa = PADROES[V.padrao];
+  const padrao = casa.nome;
+  const m2 = ufd.v[V.padrao];
+  const ref = ufd.ref;
+  const acabPct = ACAB.reduce((s, a) => s + a.p[V.acab[a.id] || 0], 0);
+  const m2Acab = m2 * (1 + acabPct / 100);
+  const renda = num(V.renda), idade = num(V.idade) || 30;
+  const fx = programa();
+  const taxa = fx.taxa;
+  const prazo = Math.max(60, Math.min(420, Math.floor((80.5 - idade) * 12)));
+  const parcela = renda * 0.30;
+  const i = Math.pow(1 + taxa / 100, 1 / 12) - 1;
+  const capFin = parcela * (1 - Math.pow(1 + i, -prazo)) / i;
+  const terreno = num(V.terreno), fgts = num(V.fgts), sub = num(V.subsidio), dinheiro = num(V.dinheiro);
+  /* regra da aula: o terreno só entra como entrada se já é do cliente, quitado e no nome dele */
+  const terrenoQuitado = V.temTerreno === 'sim';
+  /* lote ainda sendo pago (e não alienado): o que já foi pago conta como entrada; a Caixa quita o saldo no financiamento */
+  const terrenoPago = V.temTerreno === 'parc' ? Math.min(terreno, num(V.terrenoPago)) : 0;
+  const terrenoEnt = terrenoQuitado ? terreno : terrenoPago;
+  let valor;
+  if (V.modo === 'valor' && num(V.valorImovel) > 0) valor = num(V.valorImovel);
+  else {
+    valor = Math.min(capFin / 0.8, capFin + terrenoEnt + fgts + sub + dinheiro);
+    if (fx.teto) valor = Math.min(valor, fx.teto);
+  }
+  const fin = Math.min(capFin, valor * 0.8);
+  const entrada = valor - fin;
+  const terrenoUsado = Math.min(terrenoEnt, entrada);
+  const fgtsSubUsado = Math.min(fgts + sub, Math.max(0, entrada - terrenoUsado));
+  const entradaBolso = Math.max(0, entrada - terrenoUsado - fgtsSubUsado);
+  const paraObra = Math.max(0, valor - terreno);           /* tudo o que não é terreno */
+  const custos = CUSTOS.map(c => {
+    const s = V.custos[c.id] || {}; const o = { ...c, on: s.on ?? c.on, val: s.val ?? c.val };
+    if (c.id === 'itbi') { o.pct = s.pct ?? c.pct; o.val = Math.round(terreno * o.pct / 100); }
+    if (c.id === 'inss') { o.plan = !!s.plan; }
+    return o;
+  });
+  /* o INSS depende da área, e a área depende dos custos: algumas voltas até estabilizar */
+  const ins = custos.find(c => c.id === 'inss');
+  const ufI = V.uf || 'SP';
+  let obra = 0, totalCustos = 0, somaM;
+  for (let k = 0; k < 12; k++) {
+    somaM = { 1: 0, 2: 0, 3: 0, 4: 0 };
+    custos.filter(c => c.on).forEach(c => somaM[c.m] += num(c.val));
+    totalCustos = somaM[1] + somaM[2] + somaM[3] + somaM[4];
+    /* imóvel = terreno + obra + custos à parte + reserva (10% da obra) */
+    obra = Math.max(0, (paraObra - totalCustos) / 1.1);
+    const r = inssObra(obra / m2Acab, ufI);
+    Object.assign(ins, { calc: r, cheio: r.cheio, area: obra / m2Acab });
+    let nv = Math.round(ins.plan ? r.plan : r.cheio);
+    if (k >= 6) nv = Math.max(nv, num(ins.val));   /* no degrau dos 100 m², fica com o valor maior (conservador) */
+    if (Math.abs(nv - num(ins.val)) < 1) { ins.val = nv; break; }
+    ins.val = nv;
+  }
+  somaM = { 1: 0, 2: 0, 3: 0, 4: 0 };
+  custos.filter(c => c.on).forEach(c => somaM[c.m] += num(c.val));
+  totalCustos = somaM[1] + somaM[2] + somaM[3] + somaM[4];
+  obra = Math.max(0, (paraObra - totalCustos) / 1.1);
+  const reserva = obra * 0.10;
+  const areaMax = obra / m2, areaMaxAcab = obra / m2Acab;
+  const alvo = areaMax;
+  const obraAcab = obra, obraSinapi = obra;
+  const total = terreno + obra + totalCustos + reserva;
+  const extraObra = 0;
+  const bolso = entradaBolso;
+  const momentos = { 1: somaM[1], 2: somaM[2] + reserva, 3: somaM[3], 4: somaM[4] };
+  const custoReal = obra + totalCustos + reserva;
+  return { terrenoPago, terrenoSaldo: V.temTerreno === 'parc' ? Math.max(0, terreno - terrenoPago) : 0, terrenoQuitado, terrenoUsado, fgtsSubUsado, ufd, ufSel, vizinho, ref, casa, padrao, m2, m2Acab, acabPct, renda, fx, taxa, prazo, parcela, capFin, valor, fin, entrada, entradaBolso, terreno, paraObra, obra, areaMax, areaMaxAcab, alvo, obraSinapi, obraAcab, custos, somaM, totalCustos, reserva, extraObra, momentos, bolso, dinheiro, custoReal, total, sobra: dinheiro - bolso };
+}
+const mesRef = () => CUB.uf.SP.ref;
+
+
+/* ---------- INSS da obra de pessoa física (IN RFB 2.021/2021, Sero) ----------
+   área equivalente = área × 89% (casa popular até 70 m²: 98%)
+   COD = área equivalente × VAU do estado
+   RMT = COD × 20% (alvenaria; casa popular 12%)
+   base = RMT × fator social (até 100 m² 20%; até 200 40%; até 300 55%; até 400 70%; acima 90%)
+   INSS = base × 36,8% (20% patronal + 3% RAT + 5,8% terceiros + 8% segurados) */
+const FATOR_SOCIAL = [[100, .20], [200, .40], [300, .55], [400, .70], [Infinity, .90]];
+const INSS_ALIQ = 0.368, INSS_PLAN = 0.30;
+function inssObra(area, uf) {
+  area = Math.max(0, area || 0);
+  const vau = (window.VAU && VAU.uf[uf]) || VAU.uf.SP;
+  const pop = area <= 70;
+  const eq = pop ? 0.98 : 0.89, mo = pop ? 0.12 : 0.20;
+  const fs = FATOR_SOCIAL.find(([lim]) => area <= lim)[1];
+  const cheio = area * eq * vau * mo * fs * INSS_ALIQ;
+  return { cheio, plan: cheio * INSS_PLAN, fs, vau, pop };
+}
+
+/* ---------- alerta INSS: degraus do fator social (IN RFB 2.021/2021, art. 26 §1º) ---------- */
+const DEGRAUS = [
+  { m2: 100, de: 20, para: 40, txt: 'dobra' },
+  { m2: 200, de: 40, para: 55, txt: 'sobe cerca de 37%' }
+];
+function alertaINSS(c, areas) {
+  const uf = V.uf || 'SP';
+  const lo = Math.min(...areas), hi = Math.max(...areas);
+  const d = DEGRAUS.find(g => (hi >= g.m2 - 10 && lo <= g.m2 + 10) || (lo < g.m2 && hi > g.m2));
+  if (!d) return '';
+  const a = inssObra(d.m2, uf), b = inssObra(d.m2 + 2, uf);
+  return `<div class="warn" style="border-left-color:var(--amb);background:var(--amb2)">
+    <b>Atenção ao degrau dos ${d.m2} m²: às vezes vale ficar abaixo de ${d.m2} m².</b>
+    <table class="sm" style="margin:6px 0">
+      <tr><td><b>INSS</b></td><td class="r"><b>Normal</b></td><td class="r"><b>Planejado</b></td></tr>
+      <tr><td>Casa de ${d.m2} m²</td><td class="r">${R(a.cheio)}</td><td class="r">${R(a.plan)}</td></tr>
+      <tr><td>Casa de ${d.m2 + 2} m²</td><td class="r">${R(b.cheio)}</td><td class="r">${R(b.plan)}</td></tr>
+    </table>
+    <p class="sm" style="margin:6px 0">São 2 m² a mais e <b>${R(b.cheio - a.cheio)} a mais de INSS</b> (${R(b.plan - a.plan)} com planejamento). Só compensa passar se a casa for crescer bastante.</p>
+    <details class="fold mini"><summary>Entenda a regra</summary><p class="sm" style="margin:6px 0">Na obra de pessoa física, o INSS da mão de obra é calculado pela área total da casa. A Receita aplica um fator social por faixa de área: até 100 m² entra 20% da base; de 100 a 200 m², 40%; de 200 a 300 m², 55%. Passou do degrau, o novo percentual vale para a casa inteira.</p>
+    <p class="sm mut" style="margin:6px 0">Conta a área total: principal e complementar (varanda e garagem cobertas entram). Cálculo pela regra do Sero com o VAU de ${esc(uf)} de ${VAU.ref}; o valor final sai na aferição feita pelo responsável técnico. Ficou em dúvida? Fale com a nossa equipe antes de fechar o projeto.</p></details>
+  </div>`;
+}
+
+
+/* ---------- telas ---------- */
+const view = $('#view');
+function field(id, label, hint = '', ph = '', type = 'money') {
+  const val = V[id] ?? '';
+  return `<label class="f" for="${id}">${label}${hint ? `<small>${hint}</small>` : ''}</label>
+  <input id="${id}" data-k="${id}" ${type === 'money' ? 'inputmode="decimal"' : 'type="text"'} placeholder="${ph}" value="${esc(val)}">`;
+}
+function radios(id, items) {
+  return `<div class="opts">${items.map(([v, t, s]) => `<label class="opt ${V[id] === v ? 'on' : ''}"><input type="radio" name="${id}" data-k="${id}" value="${v}" ${V[id] === v ? 'checked' : ''}><span><b>${t}</b>${s ? `<span class="mut sm">${s}</span>` : ''}</span></label>`).join('')}</div>`;
+}
+function bind(rerender) {
+  view.querySelectorAll('[data-k]').forEach(el => {
+    const ev = el.type === 'radio' || el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input';
+    el.addEventListener(ev, () => {
+      const k = el.dataset.k;
+      V[k] = el.type === 'checkbox' ? el.checked : el.value;
+      save();
+      if (k === 'renda' && $('#enq')) $('#enq').innerHTML = enquadra();
+      if (rerender && ev === 'change') rerender();
+    });
+  });
+}
+
+const STEPS = [
+  { t: 'Onde você vai construir?', r: () => `
+    <label class="f">Estado<small>O custo do m² (CUB do Sinduscon) muda de estado para estado.</small></label>
+    <select data-k="uf">${Object.entries(CUB.uf).sort((a, b) => a[1].nome.localeCompare(b[1].nome)).map(([k, u]) => `<option value="${k}" ${V.uf === k ? 'selected' : ''}>${u.nome}</option>`).join('')}</select>
+    ${field('cidade', 'Cidade', '', 'Ex.: Angatuba', 'text')}` },
+  { t: 'Renda e família', r: () => `
+    ${field('renda', 'Renda bruta mensal da família (R$)', 'Some a renda de quem vai entrar no financiamento.', 'Ex.: 6.000')}
+    ${field('idade', 'Idade de quem é mais velho', 'O prazo do financiamento depende da idade.', 'Ex.: 32')}
+    <label class="f">É o primeiro imóvel de vocês?<small>Sem casa própria, sem financiamento habitacional ativo e sem benefício habitacional antes.</small></label>${radios('primeiro', [['sim', 'Sim'], ['nao', 'Não']])}
+    <label class="f">Alguém da família tem 3 anos ou mais de FGTS?<small>Somando os períodos de carteira assinada.</small></label>${radios('fgts3', [['sim', 'Sim'], ['nao', 'Não'], ['nsei', 'Não sei']])}
+    <div id="enq">${enquadra()}</div>` },
+  { t: 'Dinheiro disponível', r: () => `
+    ${field('fgts', 'FGTS disponível (R$)', 'Pode ajudar na entrada.', '0')}
+    ${field('dinheiro', 'Dinheiro guardado (R$)', 'O que você tem para entrada e custos à parte.', '0')}
+    ${field('subsidio', 'Subsídio (R$)', 'Se não sabe, deixe 0. O banco confirma na análise.', '0')}` },
+  { t: 'Terreno', r: () => `
+    <label class="f">Você já tem o terreno?</label>${radios('temTerreno', [['sim', 'Sim, já é meu, quitado e no meu nome', 'Pode entrar como parte da entrada do financiamento.'], ['parc', 'Tenho, mas ainda estou pagando', 'O que você já pagou conta como entrada, e a Caixa quita o saldo dentro do financiamento.'], ['nao', 'Ainda vou comprar', 'A entrada sai do seu bolso, do FGTS ou do subsídio.']])}
+    ${field('terreno', 'Valor do terreno (R$)', V.temTerreno === 'parc' ? 'O valor cheio do lote, como entra na simulação. Ele é descontado do valor do imóvel: o que sobra é só para a construção.' : 'O que ele vale hoje, ou o preço do que pretende comprar. Ele é descontado do valor do imóvel: o que sobra é só para a construção.', 'Ex.: 100.000')}
+    ${V.temTerreno === 'parc' ? `${field('terrenoPago', 'Quanto você já pagou do lote (R$)', 'Esse valor conta como entrada. O saldo que falta a Caixa quita dentro do financiamento.', 'Ex.: 60.000')}
+    <div class="warn"><b>Regra: o lote não pode estar alienado.</b> Se o lote está financiado com ele mesmo como garantia (alienação fiduciária), não dá para construir nele pelo financiamento. Com loteadora ou contrato direto, sem alienação, a Caixa entra com a quitação e considera o que você pagou como entrada. Na simulação, o terreno entra sempre pelo valor cheio do lote.</div>` : ''}
+    <div class="note"><b>Terreno como entrada:</b> vale o terreno inteiro quando ele já é seu, quitado e registrado no seu nome; se ainda está pagando, vale o que você já pagou, desde que o lote não esteja alienado (aula sobre entrada). O banco confirma o valor na avaliação, e a simulação na Caixa continua necessária.</div>` },
+  { t: 'Valor do imóvel', r: () => {
+    const c = calc();
+    return `<p class="mut">O valor do imóvel é terreno + casa pronta. Daqui sai quanto sobra para construir.</p>
+    ${radios('modo', [['renda', 'Calcular pela minha renda', 'Estimativa: parcela de até 30% da renda.'], ['valor', 'Já tenho um valor', 'Avaliação, proposta ou simulação que você já fez.']])}
+    ${V.modo === 'valor' ? field('valorImovel', 'Valor do imóvel (R$)', '', 'Ex.: 350.000') : `
+      ${enquadra(true)}
+      <div class="card"><b>Parcela de até ${R(c.parcela)}</b> (30% da renda) · ${c.prazo} meses<br><span class="sm mut">Financiamento estimado: ${R(c.capFin)}</span></div>`}
+    ${V.modo === 'valor' && c.fx.teto && num(V.valorImovel) > c.fx.teto ? `<div class="warn">Esse valor passa do teto da sua faixa (${R(c.fx.teto)}).</div>` : ''}` }
+  },
+  { t: 'Que casa você quer?', r: () => {
+    const u = CUB.uf[V.uf], viz = VIZINHO[V.uf], base = u.v['R1-N'] == null && viz ? CUB.uf[viz] : u;
+    const c = calc();
+    const area = k => c.obra / base.v[k];
+    return `<p class="mut sm">Projetos-padrão do CUB (NBR 12.721), calculados todo mês pelo Sinduscon do estado. Referência ${base.ref}${base !== u ? `, usando ${base.nome} porque ${u.nome} não publica CUB` : ''}.</p>
+    ${radios('padrao', Object.entries(PADROES).map(([k, p]) => [k, `${p.nome} · até ${N(area(k))} m²`, `${R(base.v[k])}/m². Referência do CUB: ${p.desc}`]))}
+    <div class="card navy"><small class="mut">Com ${R(c.obra)} para a obra (imóvel − terreno − custos à parte de referência − reserva), no ${PADROES[V.padrao].nome}, você constrói até</small><div class="big">${N(area(V.padrao))} m²</div><p class="mut sm">É o ponto de partida da sua viabilidade. Os ajustes de planta e tamanho vêm depois, com o projetista.</p></div>
+    ${alertaINSS(c, [area(V.padrao)])}
+    <label class="opt ${V.peDireito ? 'on' : ''}"><input type="checkbox" data-k="peDireito" ${V.peDireito ? 'checked' : ''}><span><b>Pé-direito alto</b></span></label>
+    <div style="height:8px"></div>
+    <label class="opt ${V.fachada ? 'on' : ''}"><input type="checkbox" data-k="fachada" ${V.fachada ? 'checked' : ''}><span><b>Fachada diferenciada</b></span></label>
+    ${(V.peDireito || V.fachada) ? '<div class="warn"><b>Isso tem custo a mais.</b> O CUB calcula a casa-padrão. Pé-direito alto e fachada diferenciada precisam ser avaliados à parte no orçamento do seu construtor.</div>' : ''}`; }
+  },
+  { t: 'Custos à parte', r: () => {
+    const c = calc();
+    return `<div class="note"><b>Valores de referência das obras do autor</b>, só para você ter a base. Confirme cada um no seu orçamento. <span class="pill">EXEMPLO</span> enquanto a referência oficial não chega.</div>
+    ${[1, 2, 3, 4].map(m => `<div class="card"><h3>${MOMENTOS[m]}</h3>${c.custos.filter(x => x.m === m).map(x => `
+      <div class="cost"><input type="checkbox" data-c="${x.id}" data-f="on" ${x.on ? 'checked' : ''}>
+      <div class="n">${x.nome}${x.opc ? ' <span class="pill blue">opcional</span>' : ''}${x.obs ? `<small>${x.obs}</small>` : ''}</div>
+      ${x.id === 'itbi' ? `<div class="rv"><select data-c="itbi" data-f="pct">${[2, 3, 4].map(v => `<option value="${v}" ${x.pct == v ? "selected" : ""}>${v}%</option>`).join('')}</select><small class="mut">do terreno: ${R(x.val)}</small></div>`
+        : x.id === 'inss' ? `<div class="rv"><b>${R(x.val)}</b><small class="mut">casa de ${N(x.area)} m²</small></div>`
+        : `<input type="number" inputmode="decimal" data-c="${x.id}" data-f="val" value="${x.val}">`}</div>
+      ${x.id === 'inss' ? `<div class="note sm" style="margin:0 0 8px">Sua casa de ${N(x.area)} m² em ${esc(V.uf || 'SP')}: <b>INSS normal ${R(x.calc.cheio)}</b>${x.calc.pop ? ' (regra de casa popular, até 70 m²)' : ''}. Com planejamento tributário, cerca de <b>${R(x.calc.plan)}</b>.</div>
+      <label class="opt ${x.plan ? 'on' : ''}" style="margin:0 0 8px"><input type="checkbox" data-c="inss" data-f="plan" ${x.plan ? 'checked' : ''}><span><b>Vou fazer planejamento tributário</b><span class="mut sm">Referência de mercado: paga cerca de 30% do INSS normal (${R(x.calc.plan)} em vez de ${R(x.calc.cheio)}). Quem conduz é o responsável técnico.</span></span></label>` : ''}`).join('')}</div>`).join('')}
+    <p class="sm mut">Itens opcionais começam desmarcados: marque só o que vai fazer.</p>${CUB_INFO}` }
+  },
+  { t: 'Antes do resultado', r: () => `
+    <div class="card amb"><h3>Quem mais decide o custo da obra é você.</h3>
+    <p>Dá para construir dentro do custo do CUB, mas cada decisão de acabamento muda a conta.</p>
+    <p>Duas casas de 100 m² podem custar R$ 3.000/m² e R$ 3.500/m². São R$ 50 mil de diferença só por escolhas de piso, louças, portas e janelas, telhado e fachada.</p>
+    <p>Os valores deste app são referência. O orçamento final é o do seu construtor.</p></div>
+    <label class="opt ${V.ciente ? 'on' : ''}"><input type="checkbox" id="ciente" ${V.ciente ? 'checked' : ''}><span><b>Li e entendi</b><span class="mut sm">Os números são estimativas e dependem das minhas decisões.</span></span></label>` }
+];
+
+function rViab() {
+  if (S.step >= STEPS.length) return rResultado();
+  const st = STEPS[S.step];
+  view.innerHTML = `<div class="prog">${STEPS.map((_, i) => `<span class="${i < S.step ? 'on' : i === S.step ? 'cur' : ''}"></span>`).join('')}</div>
+    <div class="stephead"><div class="eyebrow">Passo ${S.step + 1} de ${STEPS.length} · Viabilidade</div><h1>${st.t}</h1></div>${st.r()}
+    <div class="stack noprint" style="margin-top:18px"><button class="btn" id="next">${S.step === STEPS.length - 1 ? 'Ver meu resultado' : 'Continuar'}</button>
+    ${S.step > 0 ? '<button class="btn ghost" id="back">← Voltar</button>' : ''}</div>`;
+  bind(rViab);
+  view.querySelectorAll('[data-c]').forEach(el => el.addEventListener(el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input', () => {
+    const o = V.custos[el.dataset.c] ||= {};
+    o[el.dataset.f] = el.type === 'checkbox' ? el.checked : num(el.value);
+    save();
+    if (el.dataset.f === 'pct' || el.dataset.f === 'plan') { const y = scrollY; rViab(); scrollTo(0, y); }
+  }));
+  const ci = $('#ciente'); if (ci) ci.onchange = () => { V.ciente = ci.checked ? new Date().toISOString() : null; save(); rViab(); };
+  $('#next').onclick = () => {
+    if (S.step === 1 && !num(V.renda)) return alertBox('Informe a renda bruta da família.');
+    if (S.step === STEPS.length - 1 && !V.ciente) return alertBox('Marque "Li e entendi" para ver o resultado.');
+    S.step++; save(); rViab(); scrollTo(0, 0);
+  };
+  const b = $('#back'); if (b) b.onclick = () => { S.step--; save(); rViab(); scrollTo(0, 0); };
+}
+function alertBox(msg) { let w = $('#msg'); if (!w) { w = document.createElement('div'); w.id = 'msg'; w.className = 'warn'; $('#next').before(w); } w.textContent = msg; }
+
+function rResultado() {
+  const c = calc();
+  const cod = c.casa.nome.match(/\((.*)\)/)[1];
+  view.innerHTML = `
+  <div class="stephead"><div class="eyebrow">Sua viabilidade${primeiroNome() ? ` · ${esc(primeiroNome())}` : ''}</div><h1>Seu resultado</h1>
+  <p class="sm mut" style="margin:.4em 0 0">${esc(V.cidade || c.ufSel.nome)} · CUB ${c.ref}${c.vizinho ? ` (${c.ufd.nome})` : ''} · ${c.casa.nome}</p></div>
+  <div class="card navy">
+    <small class="mut">Com um imóvel de ${R(c.valor)}, terreno incluído, sua casa pode ter até</small>
+    <div class="big">${N(c.areaMaxAcab)} m²</div>
+    <p class="mut sm">no ${c.casa.nome}${c.acabPct ? `, com +${c.acabPct}% de acabamento` : ''}. Ponto de partida da viabilidade: os ajustes de planta e tamanho vêm com o projetista.</p>
+  </div>
+  ${c.vizinho ? `<div class="note">${c.ufSel.nome} não publica CUB: usamos o de ${c.ufd.nome} como referência.</div>` : ''}
+  ${(V.peDireito || V.fachada) ? '<div class="warn"><b>Pé-direito alto ou fachada diferenciada:</b> esse custo a mais não está no CUB e precisa ser avaliado no orçamento do construtor.</div>' : ''}
+
+  ${(() => {
+    const parts = [['Terreno', c.terreno, '#6E7F99'], ['Obra da casa', c.obra, '#E8A33D'], ['Custos à parte', c.totalCustos, '#14243A'], ['Reserva', c.reserva, '#9FD5BC']];
+    const tot = parts.reduce((t, p) => t + p[1], 0) || 1;
+    return `<div class="card"><h2>Para onde vai o dinheiro</h2><p class="sm mut">Os ${R(c.valor)} do imóvel, divididos.</p>
+      <div class="stk">${parts.map(([n, v, col]) => `<i style="width:${v / tot * 100}%;background:${col}" title="${n}"></i>`).join('')}</div>
+      <div class="leg">${parts.map(([n, v, col]) => `<div><span style="background:${col}"></span><div><small>${n}</small><b>${R(v)}</b><em>${N(v / tot * 100)}%</em></div></div>`).join('')}</div></div>`;
+  })()}
+
+  <div class="card">
+    <h2>A conta do seu imóvel</h2>
+    <p class="mut sm">Tudo cabe dentro do valor do imóvel.</p>
+    <table>
+      <tr><td><b>Valor do imóvel</b></td><td class="r"><b>${R(c.valor)}</b></td></tr>
+      <tr><td>− Terreno</td><td class="r">${R(c.terreno)}</td></tr>
+      <tr><td>− Custos à parte (o que o CUB não inclui)</td><td class="r">${R(c.totalCustos)}</td></tr>
+      <tr><td>− Reserva de 10% da obra</td><td class="r">${R(c.reserva)}</td></tr>
+      <tr><td><b>= Obra da casa (CUB)</b></td><td class="r"><b>${R(c.obra)}</b></td></tr>
+      <tr><td>÷ CUB ${esc(cod)}${c.acabPct ? ` + ${c.acabPct}%` : ''}</td><td class="r">${R(c.m2Acab)}/m²</td></tr>
+      <tr><td><b>= Área da casa</b></td><td class="r"><b>${N(c.areaMaxAcab)} m²</b></td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Sua casa em 4 realidades</h2>
+    <p class="mut sm">A conta acima é a mais segura. Com uma boa gestão, o dinheiro que estava guardado vira casa maior ou economia. Em todas, o total fica dentro dos ${R(c.valor)}.</p>
+    ${(() => {
+      const m = c.m2Acab, base = c.areaMaxAcab;
+      const cen = [
+        ['Segura', 'Com custos à parte e reserva', c.obra, 0],
+        ['Sem usar a reserva', 'Não houve imprevisto e a reserva vai para a obra', c.obra + c.reserva, c.reserva],
+        ['Com boa gestão', 'Os custos à parte couberam no orçamento da obra', (c.paraObra) / 1.1, c.totalCustos],
+        ['Melhor cenário', 'Boa gestão e sem usar a reserva', c.paraObra, c.totalCustos + c.reserva]
+      ];
+      const ins = c.custos.find(x => x.id === 'inss'), uf = V.uf || 'SP';
+      const pago = a => { const q = inssObra(a, uf); return ins.on ? (ins.plan ? q.plan : q.cheio) : 0; };
+      const pago0 = pago(base);
+      return cen.map(([t, d, obra, eco], i) => {
+        /* casa maior pode pagar mais INSS: a diferença sai da obra */
+        const bruto = obra / m;
+        let a = bruto, extra = 0, teto = '';
+        /* resolve dentro da mesma faixa do fator social (sem pular de faixa a cada volta) */
+        const faixa = x => FATOR_SOCIAL.findIndex(([lim]) => x <= lim);
+        const fx0 = faixa(bruto);
+        for (let k = 0; k < 8; k++) { extra = Math.max(0, pago(Math.max(a, fx0 ? FATOR_SOCIAL[fx0 - 1][0] + 0.01 : 0)) - pago0); a = (obra - extra) / m; }
+        if (base <= 100 && bruto > 100 && a < 105) {
+          /* passar dos 100 m² daria poucos metros e dobraria o INSS: melhor parar nos 100 m² */
+          const ext100 = Math.max(0, pago(Math.min(100, bruto)) - pago0);
+          const sobra = obra - Math.min(100, bruto) * m - ext100;
+          a = Math.min(100, bruto); extra = ext100;
+          teto = `Parou nos 100 m² para não dobrar o INSS${sobra > 1 ? ` e ainda sobram ${R(sobra)}` : ''}. `;
+        }
+        const q = inssObra(a, uf);
+        const topo = Math.max(...cen.map(x => x[2])) / m;
+        return `<div class="scn ${i ? '' : 'first'}"><div class="h"><span class="pill ${i ? 'ok' : 'blue'}">${i ? `Cenário ${i + 1}` : 'Base segura'}</span><div class="m">${N(a)} m²</div></div><div class="n"><b>${t}</b><small>${d}</small>${i ? `<small class="g">+${N(a - base)} m² ou você economiza ${R(eco)}</small>` : ''}<small>${teto}INSS da obra: ${R(q.cheio)} · com planejamento ${R(q.plan)}${extra > 1 ? ` (a casa maior paga ${R(extra)} a mais, já descontado)` : ''}</small><div class="bar"><i style="width:${Math.min(100, a / topo * 100)}%"></i></div></div></div>`; }).join('');
+    })()}
+    <p class="sm" style="margin-top:10px"><b>O que são os custos à parte?</b> São gastos que o CUB não cobre, como fundação, projetos, taxas da prefeitura e do cartório, juros durante a obra e água e luz provisórias. Muitos são obrigatórios; outros dá para reduzir negociando e acompanhando bem a obra.</p>
+    ${alertaINSS(c, [c.obra, c.obra + c.reserva, c.paraObra / 1.1, c.paraObra].map(o => o / c.m2Acab))}
+  </div>
+
+  <div class="card amb">
+    <h2>Resumo</h2>
+    <table>
+      <tr><td>Terreno</td><td class="r">${R(c.terreno)}</td></tr>
+      <tr><td>Obra da casa de ${N(c.areaMaxAcab)} m²</td><td class="r">${R(c.obra)}</td></tr>
+      <tr><td>Custos à parte</td><td class="r">${R(c.totalCustos)}</td></tr>
+      <tr><td>Reserva para imprevistos</td><td class="r">${R(c.reserva)}</td></tr>
+      <tr class="tot"><td>Total do imóvel</td><td class="r">${R(c.total)}</td></tr>
+    </table>
+    <p class="sm" style="margin-top:8px">Só a construção, sem o terreno: <b>${R(c.custoReal)}</b>. O imóvel fecha em ${R(c.total)}, dentro dos ${R(c.valor)}.</p>
+  </div>
+
+  <div class="card">
+    <h2>E se eu subir o acabamento?</h2>
+    <p class="mut sm">Com o mesmo dinheiro, acabamento melhor = casa menor. Percentuais de referência.</p>
+    <p class="sm">No CUB: <b>${N(c.areaMax)} m²</b>${c.acabPct ? ` · com o seu acabamento: <b>${N(c.areaMaxAcab)} m²</b>` : ''} · tudo caprichado: <b>${N(c.obra / (c.m2 * (1 + ACAB_MAX / 100)))} m²</b></p>
+    ${ACAB.map(a => `<div style="margin:10px 0"><b class="sm">${a.nome}</b><div class="seg">${['Como no CUB', 'Melhor', 'Caprichado'].map((t, i) => `<button data-a="${a.id}" data-i="${i}" class="${(V.acab[a.id] || 0) === i ? 'on' : ''}">${t}${i ? ` +${a.p[i]}%` : ''}</button>`).join('')}</div></div>`).join('')}
+  </div>
+
+  <div class="card">
+    <h2>Quando cada custo à parte acontece</h2>
+    <div class="tl">${[1, 2, 3, 4].map(m => `<div><b>${MOMENTOS[m]}</b> · ${R(c.momentos[m])}${m === 2 ? `<br><span class="sm mut">Inclui a reserva de ${R(c.reserva)}</span>` : ''}</div>`).join('')}</div>
+  </div>
+
+  <div class="card">
+    <h2>De onde sai o dinheiro</h2>
+    <table>
+    <tr><td>Valor do imóvel</td><td class="r">${R(c.valor)}</td></tr>
+    <tr><td>Financiamento estimado (a Caixa paga)</td><td class="r">${R(c.fin)}</td></tr>
+    <tr class="tot"><td>Entrada necessária</td><td class="r">${R(c.entrada)}</td></tr>
+    <tr><td colspan="2" class="sm mut" style="padding-top:14px;border-bottom:0"><b>A entrada é paga com:</b></td></tr>
+    <tr><td>Terreno<br><small class="mut">${c.terrenoQuitado ? 'Seu terreno é quitado e está no seu nome' : V.temTerreno === 'parc' ? `Você já pagou ${R(c.terrenoPago)}; a Caixa quita o saldo de ${R(c.terrenoSaldo)} no financiamento` : 'Não conta: o terreno ainda vai ser comprado'}</small></td><td class="r" style="color:var(--ok)">${R(c.terrenoUsado)}</td></tr>
+    <tr><td>FGTS e subsídio</td><td class="r" style="color:var(--ok)">${R(c.fgtsSubUsado)}</td></tr>
+    <tr class="tot"><td>Falta pagar do seu bolso</td><td class="r">${R(c.bolso)}</td></tr>
+    <tr><td>Dinheiro guardado (você informou)</td><td class="r">${R(c.dinheiro)}</td></tr>
+    <tr><td><b>${c.sobra >= 0 ? 'Ainda sobra' : 'Falta juntar'}</b></td><td class="r" style="color:${c.sobra >= 0 ? 'var(--ok)' : 'var(--bad)'}"><b>${R(Math.abs(c.sobra))}</b></td></tr></table>
+    <p class="sm mut" style="margin-top:8px">Viabilidade não substitui a simulação: o valor do financiamento, a entrada e o uso do terreno são confirmados na simulação e na avaliação da Caixa.${c.terrenoQuitado ? '' : V.temTerreno === 'parc' ? ' Lote ainda sendo pago: só vale se ele não estiver alienado. O terreno entra pelo valor cheio do lote, e o saldo é quitado dentro do financiamento.' : ' Comprando o terreno junto com a construção, ele entra no valor do imóvel e a entrada sai do bolso, do FGTS ou do subsídio.'}</p>
+  </div>
+
+  ${CUB_INFO}
+  <div class="card amb sm"><b>Quem mais decide o custo da obra é você.</b> Estes números são referência: o CUB calcula a casa-padrão, e os custos à parte vêm das obras do autor. Confirme tudo com o seu construtor e na simulação da Caixa. Ciente em ${new Date(V.ciente).toLocaleDateString('pt-BR')}.</div>
+
+  <div class="stack noprint">
+    <a class="btn" href="#/obra">Levar para o orçamento da obra</a>
+    <button class="btn sec" onclick="print()">Salvar em PDF</button>
+    <button class="btn ghost" id="refazer">Refazer a viabilidade</button>
+  </div>`;
+  view.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { V.acab[b.dataset.a] = +b.dataset.i; save(); const y = scrollY; rResultado(); scrollTo(0, y); });
+  $('#refazer').onclick = () => { S.step = 0; save(); rViab(); scrollTo(0, 0); };
+}
+
+/* ---------- Minha obra: sua casa → quantitativo → preços → orçamento ---------- */
+const GT = [['casa', 'Sua casa'], ['quant', 'Quantitativo'], ['precos', 'Preços'], ['orc', 'Orçamento']];
+function gDef(c) {
+  S.g ||= {};
+  const g = S.g;
+  if (!g.area) g.area = Math.max(30, Math.round(c.alvo));
+  g.quartos ||= c.alvo < 70 ? '2' : '3'; g.banheiros ||= c.alvo < 90 ? '1' : '2';
+  g.forro ||= 'pvc'; g.fund ||= 'broca'; g.pd ||= '2.8'; g.tab ||= 'casa';
+  S.pr ||= {};
+  return g;
+}
+function gRadios(k, items) {
+  return `<div class="opts g2">${items.map(([v, t, sub]) => `<label class="opt ${String(S.g[k]) === v ? 'on' : ''}"><input type="radio" name="g_${k}" data-g="${k}" value="${v}" ${String(S.g[k]) === v ? 'checked' : ''}><span><b>${t}</b>${sub ? `<span class="mut sm">${sub}</span>` : ''}</span></label>`).join('')}</div>`;
+}
+function gModelo() { const g = S.g; return QUANT.modelo({ area: num(g.area), quartos: +g.quartos, banheiros: +g.banheiros, forro: g.forro, fund: g.fund, pd: +g.pd }); }
+const numP = v => { const t = String(v ?? '').trim(); if (!t) return 0; if (t.includes(',')) return num(t); const n = /^\d+\.\d{1,2}$/.test(t) ? parseFloat(t) : num(t); return isFinite(n) ? n : 0; };
+const QN = (x, un) => { const n = /un|cj|pontos|saco|lata|unidade|banheiro|conjunto|ponto/.test(un) ? Math.ceil(x - 1e-9) : x; return N(n, n === Math.round(n) ? 0 : 1); };
+function rObra() {
+  if (S.step < STEPS.length) {
+    view.innerHTML = `<div class="stephead"><div class="eyebrow">Gestão da obra</div><h1>Minha obra</h1></div><div class="card"><p>O quantitativo e o orçamento da sua casa nascem da viabilidade: é ela que diz o tamanho da casa que cabe no seu dinheiro.</p><a class="btn" href="#/viabilidade">Fazer a viabilidade primeiro</a></div>${roadmap()}`;
+    return;
+  }
+  const c = calc(); const g = gDef(c);
+  const tabs = `<div class="gseg noprint">${GT.map(([id, t], i) => `<button data-tab="${id}" class="${g.tab === id ? 'on' : ''}"><i>${i + 1}</i>${t}</button>`).join('')}</div>`;
+  const head = `<div class="stephead"><div class="eyebrow">Minha obra</div><h1>${{ casa: 'Como é a sua casa', quant: 'Quanto material a sua casa leva', precos: 'Preços da sua cidade', orc: 'Quanto custa a sua casa' }[g.tab]}</h1></div>`;
+  const aviso = `<div class="warn sm"><b>Estimativa sem projeto.</b> Estes números servem para orçar e planejar, não para executar a obra. Quando os projetos ficarem prontos, quem confirma as quantidades é o responsável técnico.</div>`;
+  let body = '';
+  if (g.tab === 'casa') {
+    body = `<div class="card"><label class="f" for="garea">Área da casa (m²)<small>Veio da sua viabilidade (até ${N(c.alvo)} m²). Se já tem projeto, use a área dele.</small></label>
+      <input id="garea" data-g="area" inputmode="decimal" value="${esc(g.area)}">
+      <label class="f">Quartos</label>${gRadios('quartos', [['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']])}
+      <label class="f">Banheiros</label>${gRadios('banheiros', [['1', '1'], ['2', '2'], ['3', '3']])}
+      <label class="f">Em cima da casa</label>${gRadios('forro', [['pvc', 'Telhado + forro de PVC', 'o mais comum no MCMV'], ['laje', 'Telhado + laje', 'laje treliçada no teto']])}
+      <label class="f">Fundação<small>Se não souber, deixe a mais comum. Quem define é o projeto estrutural.</small></label>${gRadios('fund', [['broca', 'Estaca broca + baldrame', 'a mais comum no interior'], ['sapata', 'Sapata + baldrame'], ['radier', 'Radier', 'laje no chão']])}
+      <label class="f">Pé-direito</label>${gRadios('pd', [['2.6', '2,60 m'], ['2.8', '2,80 m'], ['3', '3,00 m']])}</div>
+      <div class="card amb sm">O app monta uma casa térrea com esses dados e calcula cada etapa pelas regras das normas e da prática de obra. Tudo o que for estimativa aparece marcado.</div>
+      <button class="btn" data-go="quant">Gerar o quantitativo</button>`;
+  } else {
+    const m = gModelo();
+    if (g.tab === 'quant') {
+      const porEt = QUANT.ETAPAS.map(([id, nome]) => [id, nome, m.servicos.filter(s => s.et === id)]).filter(x => x[2].length);
+      body = `${aviso}
+      <div class="card navy"><div class="eyebrow">Confira estas 5 medidas com o seu projeto</div>
+        <div class="med">${m.medidas.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
+        <p class="mut sm" style="margin:8px 0 0">A maior parte da diferença entre orçamentos vem de quantidade errada. Se o seu projeto já existe e alguma medida passa de 10% de diferença, use a do projeto.</p></div>
+      <div class="card"><h2>Serviços por etapa</h2>${porEt.map(([id, nome, sv]) => `<details class="fold et"><summary><span><b>${id}</b> ${nome}</span><span class="pill">${sv.length}</span></summary>${sv.map(s => `<div class="qrow"><div class="n">${s.nome}<small>${s.mem}</small></div><b>${QN(s.q, s.un)} <span>${s.un}</span></b><span class="pill es">ESTIMADO</span></div>`).join('')}</details>`).join('')}</div>
+      <div class="card"><h2>Lista de materiais</h2><p class="sm mut">É esta lista que você leva para a loja pedir preço.</p>${QUANT.usados(m).filter(i => i.id !== 'mo').map(i => `<div class="qrow"><div class="n">${i.nome}</div><b>${QN(m.ins[i.id], i.un)} <span>${i.un}</span></b></div>`).join('')}
+      <div class="stack noprint" style="margin-top:12px"><button class="btn sec" id="cotar">Enviar a lista para a loja pedir preço</button></div></div>
+      <button class="btn" data-go="precos">Colocar os preços da minha cidade</button>`;
+    } else if (g.tab === 'precos') {
+      const us = QUANT.usados(m); const falta = us.filter(i => !(numP(S.pr[i.id]) > 0)).length;
+      body = `<div class="card amb sm"><b>Por que você digita os preços:</b> preço de material muda muito de uma cidade para outra. Peça na loja com a lista do passo 2, em pelo menos duas lojas, e use o menor. A mão de obra é o valor por m² que os pedreiros da sua cidade cobram.</div>
+      ${Object.entries(QUANT.GRUPOS).map(([gk, gn]) => { const it = us.filter(i => i.g === gk); return it.length ? `<div class="card"><h2>${gn}</h2>${it.map(i => `<div class="cost"><div class="n">${i.nome}<small>R$ por ${i.un}${i.dica ? ' · ' + i.dica : ''} · você precisa de ${QN(m.ins[i.id], i.un)}</small></div><input type="text" inputmode="decimal" data-p="${i.id}" placeholder="R$" value="${esc(S.pr[i.id] || '')}"></div>`).join('')}</div>` : ''; }).join('')}
+      <div class="sticky noprint"><div class="sm" id="falta">${falta ? `Faltam <b>${falta}</b> preço(s)` : 'Todos os preços preenchidos'}</div><button class="btn" data-go="orc" ${falta ? 'disabled' : ''}>Ver quanto custa</button></div>`;
+    } else {
+      const o = QUANT.orcar(m, Object.fromEntries(Object.entries(S.pr).map(([k, v]) => [k, numP(v)])));
+      if (o.falta.length) {
+        body = `<div class="card"><p>Para calcular o custo, o app precisa dos preços da sua cidade. Faltam <b>${o.falta.length}</b>: ${o.falta.slice(0, 4).map(i => i.nome.toLowerCase()).join(', ')}${o.falta.length > 4 ? '…' : ''}.</p><button class="btn" data-go="precos">Colocar os preços</button></div>`;
+      } else {
+        const cubT = c.m2 * m.A; const dif = o.total / cubT - 1;
+        const max = Math.max(...o.etapas.map(e => e.tot));
+        body = `${aviso}
+        <div class="card navy"><div class="eyebrow">Construção da casa · ${N(m.A)} m² · sem terreno</div>
+          <div class="big" data-count="${Math.round(o.total)}">${R(o.total)}</div>
+          <p class="mut sm" style="margin:0">Faixa provável: <b style="color:#fff">${R(o.total * 0.9)} a ${R(o.total * 1.15)}</b></p>
+          <div class="kpi"><div><small>Por m²</small><b>${R(o.m2)}</b></div><div><small>Material</small><b>${R(o.mat)}</b></div><div><small>Mão de obra</small><b>${R(o.mo)}</b></div><div><small>CUB ${c.casa.nome.match(/\((.*)\)/)[1]} do estado</small><b>${R(c.m2)}/m²</b></div></div></div>
+        ${Math.abs(dif) > 0.25 ? `<div class="warn sm"><b>Seu orçamento ficou ${N(Math.abs(dif) * 100)}% ${dif < 0 ? 'abaixo' : 'acima'} do CUB.</b> ${dif < 0 ? 'Pode ser preço bom na sua cidade, mas confira se algum preço ficou baixo demais e as 5 medidas do quantitativo.' : 'Confira se algum preço ficou alto demais ou se a casa tem acabamento acima do padrão.'}</div>` : `<div class="note sm">Seu orçamento está a ${N(Math.abs(dif) * 100)}% do CUB do padrão escolhido: dentro da faixa esperada.</div>`}
+        <div class="card"><h2>Custo por etapa</h2>${o.etapas.filter(e => e.tot > 0).map(e => `<div class="etb"><div class="n"><b>${e.id}</b> ${e.nome}<small>material ${R(e.mat)} · mão de obra ${R(e.mo)}</small></div><b>${R(e.tot)}</b><i style="width:${e.tot / max * 100}%"></i></div>`).join('')}</div>
+        <div class="card"><h2>Onde está o dinheiro</h2><p class="sm mut">Os itens da classe A somam cerca de 80% do custo. É neles que uma boa compra mais economiza.</p>${o.abc.filter(x => x.cls === 'A').map(x => `<div class="qrow"><div class="n">${x.nome}<small>${QN(x.q, x.un)} ${x.un} · ${N(x.v / o.total * 100, 1)}% da obra</small></div><b>${R(x.v)}</b><span class="pill">A</span></div>`).join('')}</div>
+        <div class="card"><h2>Premissas desta estimativa</h2><ul class="sm prem"><li>Casa térrea retangular, paredes de bloco cerâmico de 14 cm, pé-direito de ${N(+g.pd, 2)} m.</li><li>Estrutura e fundação estimadas pela norma (NBR 6118), sem projeto: podem variar 30% ou mais conforme o solo.</li><li>Concreto feito na obra; aço pela taxa média de mercado, com 10% de perda.</li><li>Elétrica e hidráulica pelos mínimos das normas (NBR 5410, 5626 e 8160).</li><li>Outros materiais (formas, impermeabilização, massa, rodapés, soleiras, peitoris, rufos, pregos, arame e aluguel de equipamentos): 15% dos materiais listados.</li><li>Mão de obra dividida por etapa pela referência das obras do autor.</li><li>Não entram: terreno, projetos, taxas, INSS, muro e custos à parte (estão na viabilidade).</li></ul></div>
+        <div class="stack noprint"><button class="btn sec" onclick="print()">Salvar em PDF</button></div>`;
+      }
+    }
+  }
+  view.innerHTML = head + tabs + body;
+  view.querySelectorAll('[data-tab],[data-go]').forEach(b => b.onclick = () => { S.g.tab = b.dataset.tab || b.dataset.go; save(); rObra(); scrollTo(0, 0); if (S.g.tab === 'orc') countUp(); });
+  view.querySelectorAll('[data-g]').forEach(el => el.addEventListener(el.type === 'radio' ? 'change' : 'input', () => { S.g[el.dataset.g] = el.value; save(); if (el.type === 'radio') { const y = scrollY; rObra(); scrollTo(0, y); } }));
+  view.querySelectorAll('[data-p]').forEach(el => el.addEventListener('input', () => {
+    S.pr[el.dataset.p] = el.value.trim(); save();
+    const m = gModelo(); const falta = QUANT.usados(m).filter(i => !(numP(S.pr[i.id]) > 0)).length;
+    $('#falta').innerHTML = falta ? `Faltam <b>${falta}</b> preço(s)` : 'Todos os preços preenchidos'; view.querySelector('[data-go="orc"]').disabled = !!falta;
+  }));
+  const ct = $('#cotar'); if (ct) ct.onclick = async () => { const t = QUANT.listaCotacao(gModelo(), V.cidade); try { if (navigator.share) await navigator.share({ text: t }); else { await navigator.clipboard.writeText(t); ct.textContent = 'Lista copiada: cole no WhatsApp da loja'; } } catch (e) {} };
+}
+function roadmap() {
+  const f = [['viab', 'Viabilidade', 'Quanto de casa cabe no seu dinheiro'], ['orc', 'Quantitativo', 'Quanto material a sua casa leva'], ['orc', 'Orçamento por etapa', 'Quanto custa cada fase, com os preços da sua cidade'], ['cron', 'Cronograma', 'O tempo de cada etapa e quanto sai por mês'], ['med', 'Medições do banco', 'Quando o dinheiro da Caixa entra'], ['gas', 'Gastos real × previsto', 'Controle do que já saiu'], ['dia', 'Diário de obra e fotos', 'A história da sua casa, dia a dia']];
+  return `<div class="card"><h2>A ordem da sua obra no app</h2><p class="sm mut">Uma etapa leva à outra, na ordem em que a obra acontece.</p><div class="road">${f.map(([ic, t, d], i) => `<div class="st ${i ? 'lock' : ''}"><span class="ic">${ICO[ic]}</span><div class="n">${t}<small>${d}</small></div>${i ? '<span class="pill lk">🔒 Liberado após 7 dias</span>' : '<span class="pill ok">pronto</span>'}</div>`).join('')}</div></div>`;
+}
+function hello() {
+  const n = primeiroNome();
+  return `<div class="hello"><span class="av">${n ? esc(n[0].toUpperCase()) : HOUSE.replace('<svg', '<svg width="24" height="24"')}</span><div><small>Que bom ter você aqui</small><b>${n ? `Bem-vindo, ${esc(n)}!` : 'Bem-vindo ao seu app!'}</b></div></div>`;
+}
+
+function rInicio() {
+  const feito = S.step >= STEPS.length;
+  if (!feito) {
+    view.innerHTML = `${hello()}<section class="hero"><span class="house" style="color:var(--amb)">${HOUSE}</span>
+      <div class="eyebrow">Viabilidade da sua casa</div>
+      <h1>Quanto custa, <em>de verdade</em>, a sua casa?</h1><span class="uline"></span>
+      <p class="mut">Em 8 passos você descobre o tamanho da casa que cabe no seu dinheiro, na sua cidade, com todos os custos à parte e quanto sai do seu bolso em cada momento.</p>
+      <div class="chips"><span class="chip"><i></i>CUB do seu estado</span><span class="chip"><i></i>Faixa e juros pela renda</span><span class="chip"><i></i>INSS calculado</span></div>
+      <a class="btn" href="#/viabilidade">${S.step ? 'Continuar a viabilidade' : 'Começar a viabilidade'}</a></section>
+      <div class="note sm"><b>Base de custo:</b> CUB do Sinduscon de cada estado. Referência atual: ${mesRef()}.</div>${roadmap()}
+      <p class="foot">Método Construção Financiada · Eng. Elivelton Santos</p>`;
+    return;
+  }
+  const c = calc();
+  view.innerHTML = `${hello()}<div class="card navy"><div class="eyebrow">Sua obra em um olhar</div><div class="kpi">
+      <div><small>Casa possível</small><b>até ${N(c.areaMax)} m²</b></div>
+      <div><small>Construção, sem terreno (${N(c.alvo)} m²)</small><b>${R(c.custoReal)}</b></div>
+      <div><small>Sai do seu bolso</small><b>${R(c.bolso)}</b></div>
+      <div><small>${c.sobra >= 0 ? 'Sobra' : 'Falta juntar'}</small><b>${R(Math.abs(c.sobra))}</b></div></div>
+      <a class="btn" href="#/viabilidade">Ver resultado completo</a></div>
+    <a class="btn sec" href="#/obra">Quantitativo e orçamento da sua casa</a><div style="height:16px"></div>${roadmap()}
+    <p class="foot">Método Construção Financiada · Eng. Elivelton Santos</p>`;
+}
+
+function rAjuda() {
+  view.innerHTML = `<div class="stephead"><div class="eyebrow">Suporte</div><h1>Ajuda</h1></div>
+  <div class="card"><h3>Instalar no celular</h3><p class="sm"><b>iPhone:</b> abra no Safari, toque em Compartilhar e em "Adicionar à Tela de Início".<br><b>Android:</b> no Chrome, toque nos três pontinhos e em "Instalar app" ou "Adicionar à tela inicial".</p></div>
+  <div class="card"><h3>Onde ficam os seus dados</h3><p class="sm">Nesta versão, tudo fica salvo só neste aparelho e neste navegador. Para não perder, faça uma cópia de segurança.</p>
+    <div class="stack"><button class="btn sec" id="exp">Baixar cópia de segurança</button>
+    <label class="btn sec" style="cursor:pointer">Restaurar cópia<input type="file" id="imp" accept="application/json" hidden></label>
+    <button class="btn ghost" id="zerar">Apagar meus dados deste aparelho</button></div></div>
+  <div class="card"><h3>De onde vêm os números</h3><p class="sm">Custo do m²: CUB residencial (NBR 12.721) do Sinduscon de cada estado, sem desoneração, ${mesRef()}. Acre e Tocantins não publicam CUB: usamos Rondônia e Goiás. INSS da obra: regra do Sero (IN RFB 2.021/2021, arts. 25 e 26) com o VAU residencial unifamiliar do estado de ${VAU.ref}, alíquota de 36,8%; planejamento tributário = referência de mercado (cerca de 30% do normal). Custos à parte e acabamento: referência das obras do autor. Faixas e juros: Minha Casa Minha Vida vigente em dez/2026 e simulações reais do curso (Módulo 13: Pró-cotista 8,66%, SBPE 11,38%); a simulação na Caixa confirma.</p>
+  <p class="sm">PCI, PLS, CNO e CND são feitos pelo responsável técnico da obra. O app ajuda você a entender e acompanhar.</p></div>
+  <div class="card amb sm"><b>Quem mais decide o custo da obra é você.</b> Os valores do app são referência; o orçamento final é o do seu construtor.</div>`;
+  $('#exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' })); a.download = 'minha-obra-backup.json'; a.click(); };
+  $('#imp').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { localStorage.setItem(KEY, JSON.stringify(JSON.parse(t))); location.reload(); } catch (x) { } }); };
+  $('#zerar').onclick = () => { if (confirm('Apagar todos os dados deste aparelho?')) { localStorage.removeItem(KEY); location.reload(); } };
+}
+
+/* ---------- números que sobem ---------- */
+function countUp() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  view.querySelectorAll('.card.navy .big, .scn .m, .kpi b').forEach(el => {
+    const txt = el.textContent, m = txt.match(/[\d.]+/); if (!m) return;
+    const alvo = +m[0].replace(/\./g, ''); if (!alvo || alvo < 10) return;
+    const t0 = performance.now(), dur = 700;
+    const fmt = v => txt.replace(m[0], Math.round(v).toLocaleString('pt-BR'));
+    const step = t => { const k = Math.min(1, (t - t0) / dur); el.textContent = fmt(alvo * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); else el.textContent = txt; };
+    requestAnimationFrame(step);
+  });
+}
+
+/* ---------- rotas ---------- */
+const ROUTES = { inicio: rInicio, viabilidade: rViab, obra: rObra, ajuda: rAjuda };
+function route() {
+  const t = (location.hash.replace('#/', '') || 'inicio');
+  (ROUTES[t] || rInicio)();
+  if (!window.__cu || window.__cu !== t + S.step) { window.__cu = t + S.step; countUp(); }
+  document.querySelectorAll('.tabs a').forEach(a => a.classList.toggle('on', a.dataset.t === t));
+}
+addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
+route();
+if ('serviceWorker' in navigator) {
+  const had = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !window.__rl) { window.__rl = 1; location.reload(); } });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
+}
