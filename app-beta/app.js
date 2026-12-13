@@ -479,7 +479,7 @@ function gDef(c) {
   S.g ||= {};
   const g = S.g;
   if (!g.area) g.area = Math.max(30, Math.round(c.alvo));
-  g.quartos ||= String(Math.min(QUANT.maxQuartos(num(g.area)), c.alvo < 70 ? 2 : 3)); g.suite ||= 'nao'; g.compacta ||= 'nao';
+  g.quartos ||= String(Math.min(QUANT.maxQuartos(num(g.area)), c.alvo < 70 ? 2 : 3)); g.suite ||= 'nao'; g.compacta ||= 'nao'; g.fach ||= 'eco';
   g.forro ||= 'laje'; g.fund ||= 'broca'; g.pd ||= '2.8'; g.cob ||= 'aparente'; g.telha ||= 'ceramica'; g.planta ||= 'nao'; g.tab ||= 'casa';
   S.pr ||= {};
   return g;
@@ -544,7 +544,10 @@ function rObra() {
         return Q(9, `Ideia de planta · opção ${op}`, `${p.nome}. Casa de ${N(p.W, 2)} × ${N(p.D, 2)} m = <b>${N(p.A)} m²</b>.`, `<div class="pwrap">${PLANTA.svg(p, L)}</div>
           <p class="sm mut">É uma ideia para você ter noção do espaço e calcular o material. O projeto de verdade é feito por um arquiteto ou engenheiro, com as regras da sua prefeitura.</p>
           ${+g.plUse === op ? `<div class="note sm"><b>✓ Esta planta está sendo usada</b> no quantitativo, no orçamento e no cronograma.</div>` : `<button class="btn" data-pluse="${op}">Usar esta planta</button>`}
-          <button class="btn sec" data-plop="${op === 1 ? 2 : 1}" style="margin-top:8px">${op === 1 ? 'Gostou? Quer uma segunda opção? Ver opção 2' : 'Voltar para a opção 1'}</button>`); })()}
+          <button class="btn sec" data-plop="${op === 1 ? 2 : 1}" style="margin-top:8px">${op === 1 ? 'Gostou? Quer uma segunda opção? Ver opção 2' : 'Voltar para a opção 1'}</button>
+          <div class="fwrap"><h3 style="margin:16px 0 4px">Fachada modelo</h3><p class="sm mut" style="margin:0 0 8px">Como a frente desta casa pode ficar. Escolha o estilo:</p>${gRadios('fach', [['eco', 'Econômica', 'telhado aparente, pintura e esquadria branca'], ['premium', 'Premium', 'platibanda, ripado, pedra e esquadria preta']])}
+          ${FACHADA.svg(p, { estilo: g.fach === 'premium' ? 'premium' : 'eco', cob: g.cob, telha: g.telha, pd: g.pd })}
+          <p class="sm mut">${g.fach === 'premium' ? 'A premium custa mais: revestimento, platibanda e esquadria preta entram acima do padrão do CUB. O orçamento do app continua no padrão escolhido.' : 'A econômica segue o padrão das casas do Minha Casa Minha Vida e cabe no custo do CUB.'} Fachada ilustrativa: a definitiva sai do projeto.</p></div>`); })()}
       ${Q(10, 'Fundação', 'Se não souber, deixe a mais comum. Quem define é o projeto estrutural.', gRadios('fund', [['broca', 'Estaca broca + baldrame', 'a mais comum no interior'], ['sapata', 'Sapata + baldrame'], ['radier', 'Radier', 'laje no chão']]))}
       ${Q(11, 'Você já tem a planta da casa?', 'Com 3 medidas da planta, o quantitativo fica mais perto do real.', gRadios('planta', [['nao', 'Ainda não'], ['sim', 'Sim, tenho a planta']]) + (g.planta === 'sim' ? `<div class="pl3"><label class="f">Perímetro das paredes de fora (m)<small>a volta da casa, somando as 4 faces</small></label><input data-g="pPe" inputmode="decimal" value="${esc(g.pPe || '')}"><label class="f">Comprimento das paredes de dentro (m)<small>some as paredes internas da planta</small></label><input data-g="pLi" inputmode="decimal" value="${esc(g.pLi || '')}"><label class="f">Área das janelas (m²)<small>largura × altura de cada janela, somadas</small></label><input data-g="pJan" inputmode="decimal" value="${esc(g.pJan || '')}"><p class="sm mut">Campo vazio = o app estima. Ler o PDF da planta direto no app vem numa próxima versão.</p></div>` : ''))}
       <button class="btn" data-go="quant">Gerar a lista de material</button>`;

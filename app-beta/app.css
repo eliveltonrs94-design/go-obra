@@ -288,3 +288,4 @@ details.fold.et summary{padding:12px 0}
 .opts.g2 .opt b{white-space:nowrap}
 .pwrap{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:8px;margin:8px 0}
 .planta{display:block;width:100%;height:auto}
+.fachada{display:block;width:100%;height:auto;border-radius:14px;margin:8px 0;border:1px solid var(--line)}
