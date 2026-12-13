@@ -86,7 +86,7 @@ p{margin:0 0 1em}
   n.addEventListener("click",function(e){e.preventDefault();n.textContent="Tudo certo! O acesso ao app está no seu e-mail.";n.style.textDecoration="none"});
   return;
  }
- var box=document.createElement("div");box.id="kiwify-upsell-HRhpmFk";box.setAttribute("data-upsell-url","");box.setAttribute("data-downsell-url","");box.setAttribute("style","--kiwify-upsell-accept-bg:#E8A33D;--kiwify-upsell-accept-color:#1E1405");
+ var box=document.createElement("div");box.id="kiwify-upsell-HRhpmFk";box.setAttribute("data-upsell-url","https://eliveltonrs94-design.github.io/go-obra/casa-financiada/bem-vindo/");box.setAttribute("data-downsell-url","");box.setAttribute("style","--kiwify-upsell-accept-bg:#E8A33D;--kiwify-upsell-accept-color:#1E1405");
  box.innerHTML='<button class="btn" style="border:0;cursor:pointer" id="kiwify-upsell-trigger-HRhpmFk">'+a.textContent+'</button><div class="skip" style="cursor:pointer" id="kiwify-upsell-cancel-trigger-HRhpmFk">'+n.textContent+'</div>';
  box.querySelector("button").addEventListener("click",function(){try{fbq("track","InitiateCheckout",{content_name:"Método pós-app",value:157,currency:"BRL"})}catch(e){}});
  a.parentNode.replaceChild(box,a);n.remove();
