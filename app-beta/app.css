@@ -283,3 +283,6 @@ details.fold.et summary{padding:12px 0}
 .refb{display:inline-block;background:var(--amb);color:#1E1405;font:800 .66rem Inter;letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:99px}
 .gt i.cr{background:linear-gradient(90deg,#C0392B,#E5674F)}
 .lg{display:inline-block;width:14px;height:8px;border-radius:4px;background:var(--amb);vertical-align:middle}.lg.cr{background:#D2513F}
+.lt2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.lt2 .f{margin:0}
+.fig.lote{max-width:340px}
+.opts.g2 .opt b{white-space:nowrap}
