@@ -184,6 +184,11 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--gold2);outline-off
 .appb ul.feat li i{width:40px;height:40px;border-radius:11px;background:var(--gold);color:#1E1405;display:grid;place-items:center;font:700 15px "Space Grotesk";font-style:normal}
 .appb ul.feat b{display:block;color:#fff;font-size:16.5px}.appb ul.feat span{color:#AFC0D6;font-size:15px}
 .appb ul.feat li.hl{border-color:rgba(232,163,61,.6);background:rgba(232,163,61,.10)}
+.appb .free{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 18px}
+.appb .free div{background:rgba(255,255,255,.06);border:1px solid rgba(232,163,61,.35);border-radius:12px;padding:12px 14px}
+.appb .free b{display:block;font-family:"Space Grotesk";font-size:19px;color:var(--gold);line-height:1.15}
+.appb .free span{display:block;font-size:14px;color:#DCE4EF;margin-top:4px}
+@media(max-width:640px){.appb .free{grid-template-columns:1fr;gap:8px}.appb .free b{font-size:17px}.appb .free span{margin-top:2px}}
 .appb .ex{border-left:4px solid var(--gold);background:rgba(255,255,255,.06);border-radius:12px;padding:14px 16px;font-size:15.5px;color:#DCE4EF;margin:0 0 18px}
 .appb .ex b{color:var(--gold)}
 .appb .excl{display:flex;gap:12px;align-items:flex-start;background:#F3F0E8;color:var(--ink);border-radius:14px;padding:14px 16px;font-size:15px;margin:0 0 20px}
@@ -457,8 +462,11 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--gold2);outline-off
     <li class="rv"><i>5</i><div><b>Todos os custos à parte na conta</b><span>Projetos, alvará, cartório, ITBI, taxas do banco, juros de obra e averbação, com valores de referência das obras do autor.</span></div></li>
     <li class="rv"><i>6</i><div><b>Entrada e terreno pela regra certa</b><span>Terreno quitado, ainda pagando ou a comprar: o app mostra o que entra como entrada e quanto falta do seu bolso.</span></div></li>
    </ul>
-   <p class="ex rv">Exemplo: imóvel de R$400 mil com terreno de R$100 mil em SP. O app mostra <b>até 92 m²</b> no padrão normal, com custos à parte, INSS e reserva de 10% na conta, e tudo fechando dentro dos R$400 mil. Com boa gestão, mostra também quanto isso pode virar casa maior ou economia.</p>
-   <div class="scar rv">
+   <div class="free rv">
+    <div><b>R$ 0</b><span>Você não paga nada pelo app</span></div>
+    <div><b>Sem assinatura</b><span>Nenhuma mensalidade para quem entra agora</span></div>
+    <div><b>No celular</b><span>Abre pelo link e pronto. Fácil de usar, sem cadastro complicado</span></div>
+   </div>   <div class="scar rv">
     <div class="scar-h"><span class="lock">🔒</span><div><small>Bônus com data para acabar</small><strong>O app só vem junto com o curso até 10/01/2027</strong></div></div>
     <p>Quem entra no lançamento leva o App do Método como bônus. Quando o lançamento fechar, ele <b>sai do curso</b> e passa a ser vendido à parte, <b>por assinatura mensal</b>. Mesmo app, mesmas contas. A diferença é só quando você entra.</p>
     <div class="scar-vs">
