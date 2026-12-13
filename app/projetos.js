@@ -21,8 +21,8 @@ window.PROJETOS = [
   { n: '19', f: 7, d: 30, A: 57.57, q: 2, b: 2, s: true },
   { n: '20', f: 6.25, d: 20, A: 69.19, q: 2, b: 1, s: false }
 ];
-/* projetos que cabem no lote, do mais parecido com o pedido para o menos */
+/* só projetos feitos para o MESMO tamanho de lote (frente e fundo), do mais parecido com o pedido para o menos */
 window.PROJETOS.cabem = function (tf, tp, A, q, suite) {
-  return window.PROJETOS.filter(p => p.f <= tf + 0.01 && p.d <= tp + 0.5 && p.q === q)
+  return window.PROJETOS.filter(p => Math.abs(p.f - tf) <= 0.25 && Math.abs(p.d - tp) <= 1 && p.q === q)
     .map(p => ({ p, k: Math.abs(p.A - A) + (p.s !== suite ? 8 : 0) })).sort((a, b) => a.k - b.k).map(x => x.p);
 };
