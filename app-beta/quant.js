@@ -4,28 +4,28 @@
 window.QUANT = (function () {
   /* ---- preços que a pessoa preenche (da cidade dela) ---- */
   const INSUMOS = [
-    { id: 'cim', g: 'b', nome: 'Cimento', un: 'saco 50 kg', dica: 'CP II, saco de 50 kg' },
-    { id: 'are', g: 'b', nome: 'Areia média', un: 'm³', dica: 'preço do metro entregue na obra' },
-    { id: 'bri', g: 'b', nome: 'Pedra britada', un: 'm³', dica: 'brita 1, entregue na obra' },
-    { id: 'blo', g: 'b', nome: 'Bloco cerâmico 14×19×29', un: 'unidade', dica: 'o milheiro dividido por 1.000' },
-    { id: 'aco', g: 'b', nome: 'Aço (ferro)', un: 'kg', dica: 'média de 5, 8 e 10 mm; a barra de 12 m dividida pelo peso' },
-    { id: 'tel', g: 'b', nome: 'Telha cerâmica', un: 'unidade', dica: 'telha romana ou portuguesa' },
-    { id: 'mad', g: 'b', nome: 'Madeiramento do telhado', un: 'm² de telhado', dica: 'tesouras, terças, caibros e ripas' },
-    { id: 'for', g: 'a', nome: 'Forro de PVC instalado (material)', un: 'm²', dica: 'com perfis e acabamento' },
-    { id: 'laj', g: 'a', nome: 'Laje treliçada (vigotas + lajotas ou EPS)', un: 'm²', dica: 'só o kit, sem o concreto' },
-    { id: 'pis', g: 'a', nome: 'Piso cerâmico', un: 'm²', dica: 'o piso que você vai usar' },
-    { id: 'rev', g: 'a', nome: 'Revestimento de parede', un: 'm²', dica: 'banheiros e cozinha' },
-    { id: 'acl', g: 'a', nome: 'Argamassa colante', un: 'saco 20 kg', dica: 'AC-II ou AC-III' },
-    { id: 'tin', g: 'a', nome: 'Tinta acrílica', un: 'lata 18 L', dica: 'a linha que você vai usar' },
-    { id: 'jan', g: 'a', nome: 'Janelas', un: 'm² de janela', dica: 'alumínio ou aço, com vidro' },
-    { id: 'pin', g: 'a', nome: 'Porta interna completa', un: 'unidade', dica: 'porta, batente, guarnição e fechadura' },
-    { id: 'pex', g: 'a', nome: 'Porta externa', un: 'unidade', dica: 'entrada e fundos' },
-    { id: 'pel', g: 'i', nome: 'Material elétrico por ponto', un: 'ponto', dica: 'caixa, eletroduto, fio e tomada ou interruptor' },
-    { id: 'qdr', g: 'i', nome: 'Quadro, disjuntores e padrão de entrada', un: 'conjunto', dica: 'confira o padrão com a concessionária' },
-    { id: 'phi', g: 'i', nome: 'Material hidráulico por ponto', un: 'ponto', dica: 'tubos, conexões e registros de água e esgoto' },
-    { id: 'cxa', g: 'i', nome: 'Caixa d’água', un: 'unidade', dica: '' },
-    { id: 'kba', g: 'i', nome: 'Louças e metais de um banheiro', un: 'banheiro', dica: 'vaso, pia, chuveiro, torneira e registros' },
-    { id: 'kco', g: 'i', nome: 'Pia da cozinha e tanque com torneiras', un: 'conjunto', dica: '' },
+    { id: 'cim', ref: 38, rt: 'o', g: 'b', nome: 'Cimento', un: 'saco 50 kg', dica: 'CP II, saco de 50 kg' },
+    { id: 'are', ref: 135, rt: 'o', g: 'b', nome: 'Areia média', un: 'm³', dica: 'preço do metro entregue na obra' },
+    { id: 'bri', ref: 160, rt: 'o', g: 'b', nome: 'Pedra britada', un: 'm³', dica: 'brita 1, entregue na obra' },
+    { id: 'blo', ref: 2.39, rt: 'o', g: 'b', nome: 'Bloco cerâmico 14×19×29', un: 'unidade', dica: 'o milheiro dividido por 1.000' },
+    { id: 'aco', ref: 9.07, rt: 'o', g: 'b', nome: 'Aço (ferro)', un: 'kg', dica: 'média de 5, 8 e 10 mm; a barra de 12 m dividida pelo peso' },
+    { id: 'tel', ref: 2.0, rt: 'o', g: 'b', nome: 'Telha cerâmica', un: 'unidade', dica: 'telha portuguesa, cerca de 18 por m²' },
+    { id: 'mad', ref: 38.82, rt: 'o', g: 'b', nome: 'Madeiramento do telhado', un: 'm² de telhado', dica: 'tesouras, terças, caibros e ripas' },
+    { id: 'for', ref: 40, rt: 'o', g: 'a', nome: 'Forro de PVC instalado (material)', un: 'm²', dica: 'com perfis e acabamento' },
+    { id: 'laj', ref: 77, rt: 'o', g: 'a', nome: 'Laje treliçada (vigotas + lajotas ou EPS)', un: 'm²', dica: 'só o kit, sem o concreto' },
+    { id: 'pis', ref: 45, rt: 'e', g: 'a', nome: 'Piso cerâmico', un: 'm²', dica: 'o piso que você vai usar' },
+    { id: 'rev', ref: 45, rt: 'e', g: 'a', nome: 'Revestimento de parede', un: 'm²', dica: 'banheiros e cozinha' },
+    { id: 'acl', ref: 30, rt: 'o', g: 'a', nome: 'Argamassa colante', un: 'saco 20 kg', dica: 'AC-II ou AC-III' },
+    { id: 'tin', ref: 280, rt: 'o', g: 'a', nome: 'Tinta acrílica', un: 'lata 18 L', dica: 'a linha que você vai usar' },
+    { id: 'jan', ref: 540, rt: 'o', g: 'a', nome: 'Janelas', un: 'm² de janela', dica: 'alumínio ou aço, com vidro' },
+    { id: 'pin', ref: 650, rt: 'e', g: 'a', nome: 'Porta interna completa', un: 'unidade', dica: 'porta, batente, guarnição e fechadura' },
+    { id: 'pex', ref: 1100, rt: 'e', g: 'a', nome: 'Porta externa', un: 'unidade', dica: 'entrada e fundos' },
+    { id: 'pel', ref: 45, rt: 'o', g: 'i', nome: 'Material elétrico por ponto', un: 'ponto', dica: 'caixa, eletroduto, fio e tomada ou interruptor' },
+    { id: 'qdr', ref: 1800, rt: 'e', g: 'i', nome: 'Quadro, disjuntores e padrão de entrada', un: 'conjunto', dica: 'confira o padrão com a concessionária' },
+    { id: 'phi', ref: 90, rt: 'e', g: 'i', nome: 'Material hidráulico por ponto', un: 'ponto', dica: 'tubos, conexões e registros de água e esgoto' },
+    { id: 'cxa', ref: 550, rt: 'e', g: 'i', nome: 'Caixa d’água', un: 'unidade', dica: '' },
+    { id: 'kba', ref: 1200, rt: 'e', g: 'i', nome: 'Louças e metais de um banheiro', un: 'banheiro', dica: 'vaso, pia, chuveiro, torneira e registros' },
+    { id: 'kco', ref: 800, rt: 'e', g: 'i', nome: 'Pia da cozinha e tanque com torneiras', un: 'conjunto', dica: '' },
     { id: 'mo', g: 'm', nome: 'Mão de obra (empreita)', un: 'm² de casa', dica: 'o valor por m² que os pedreiros da sua cidade cobram' }
   ];
   const GRUPOS = { b: 'Materiais básicos', a: 'Acabamento', i: 'Instalações, louças e metais', m: 'Mão de obra' };
@@ -42,7 +42,10 @@ window.QUANT = (function () {
   const ARG = { cim: 4.6, are: 1.1 };                       /* argamassa 1:6 com aditivo, por m³ */
   const CONTRAPISO = { cim: 6.6, are: 1.1 };                /* 1:4, por m³ */
   const r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100;
-  const PADRAO = { quartos: 2, banheiros: 1, pd: 2.8, forro: 'pvc', fund: 'broca' };
+  const PADRAO = { quartos: 2, banheiros: 1, pd: 2.8, forro: 'laje', fund: 'broca' };
+  /* mão de obra no CUB (com encargos): Sinduscon-PR, composição do CUB out/2026 */
+  const MO_PCT = { 'R1-B': 0.529, 'R1-N': 0.584, 'R1-A': 0.519 };
+  const REF_FONTE = 'lojas online (Lar Pontual/Economat, Telhanorte, MadeiraMadeira), São Paulo, out–nov/2026';
 
   function modelo(p) {
     p = Object.assign({}, PADRAO, p);
@@ -105,7 +108,7 @@ window.QUANT = (function () {
     if (laje) add('03', 'Laje treliçada com capa de concreto', 'm²', Au, `área útil ${r1(Au)} m², capa de 0,06 m³/m²`, Object.assign(mix(CONCRETO, lajeConc), { laj: Au }));
     add('03', 'Aço (armação de fundação e estrutura)', 'kg', acoKg, 'taxa média de aço por m³ de concreto + 10% de perda', { aco: acoKg });
     add('04', 'Alvenaria de bloco cerâmico 14 cm', 'm²', alv, `${r1(Lw)} m de paredes × ${N2(h)} m − vãos`, Object.assign({ blo: alv * 17.5 }, mix(ARG, alv * 0.014)));
-    add('05', 'Telhado cerâmico com madeiramento', 'm²', tel, `projeção com beiral de 0,60 m ${r1(proj)} m² × inclinação 30%`, { tel: tel * 16 * 1.05, mad: tel });
+    add('05', 'Telhado cerâmico com madeiramento', 'm²', tel, `projeção com beiral de 0,60 m ${r1(proj)} m² × inclinação 30%`, { tel: tel * 17.85 * 1.03, mad: tel });
     if (!laje) add('05', 'Forro de PVC', 'm²', teto, `área útil ${r1(teto)} m²`, { for: teto * 1.05 });
     add('06', 'Janelas', 'm²', jan, `${q} quartos, sala, cozinha, área de serviço e ${b} banheiro(s)`, { jan });
     add('06', 'Portas internas', 'un', pin, `${q} quartos + ${b} banheiro(s)`, { pin });
@@ -142,9 +145,11 @@ window.QUANT = (function () {
   /* insumos que a casa usa (sem forro ou sem laje conforme a escolha) */
   function usados(m) { return INSUMOS.filter(i => (m.ins[i.id] || 0) > 0); }
 
-  function orcar(m, precos) {
-    const pr = id => +precos[id] || 0;
+  function orcar(m, precos, moRef) {
+    const ref = id => id === 'mo' ? (moRef || 0) : ((INSUMOS.find(i => i.id === id) || {}).ref || 0);
+    const pr = id => (+precos[id] > 0 ? +precos[id] : ref(id));
     const falta = usados(m).filter(i => !(pr(i.id) > 0));
+    const deRef = usados(m).filter(i => !(+precos[i.id] > 0));
     const moTot = m.A * pr('mo');
     const etapas = ETAPAS.map(([id, nome, pm]) => {
       const sv = m.servicos.filter(s => s.et === id);
@@ -157,7 +162,7 @@ window.QUANT = (function () {
     const total = mat + miudos + moTot;
     const abc = usados(m).map(i => ({ ...i, q: m.ins[i.id], v: m.ins[i.id] * pr(i.id) })).sort((a, b) => b.v - a.v);
     let ac = 0; abc.forEach(x => { ac += x.v; x.acum = total ? ac / total : 0; x.cls = x.acum <= 0.8 ? 'A' : x.acum <= 0.95 ? 'B' : 'C'; });
-    return { falta, etapas, mat: mat + miudos, miudos, mo: moTot, total, m2: total / m.A, abc };
+    return { falta, deRef, pr, etapas, mat: mat + miudos, miudos, mo: moTot, total, m2: total / m.A, abc };
   }
 
 
@@ -191,5 +196,5 @@ window.QUANT = (function () {
     };
     return `Olá! Pode me passar o preço destes materiais${cidade ? ' em ' + cidade : ''}?\n` + usados(m).map(fmt).filter(Boolean).join('\n') + '\nObrigado!';
   }
-  return { INSUMOS, GRUPOS, ETAPAS, modelo, orcar, usados, listaCotacao, cronograma };
+  return { INSUMOS, GRUPOS, ETAPAS, MO_PCT, REF_FONTE, modelo, orcar, usados, listaCotacao, cronograma };
 })();

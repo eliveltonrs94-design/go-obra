@@ -271,3 +271,5 @@ details.fold.et summary{padding:12px 0}
 .desemb div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}
 .desemb i{width:100%;background:var(--navy);border-radius:6px 6px 0 0;border-top:3px solid var(--amb)}
 .desemb b{font:700 .62rem "Space Grotesk";white-space:nowrap}.desemb span{font-size:.62rem;color:var(--mut)}
+.cost .n small.ref{color:#8A5A12;font-weight:600}
+.cost input[type=text]::placeholder{color:#B9A57E}

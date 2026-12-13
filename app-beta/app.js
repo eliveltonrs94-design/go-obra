@@ -478,16 +478,29 @@ function gDef(c) {
   const g = S.g;
   if (!g.area) g.area = Math.max(30, Math.round(c.alvo));
   g.quartos ||= c.alvo < 70 ? '2' : '3'; g.banheiros ||= c.alvo < 90 ? '1' : '2';
-  g.forro ||= 'pvc'; g.fund ||= 'broca'; g.pd ||= '2.8'; g.tab ||= 'casa';
+  g.forro ||= 'laje'; g.fund ||= 'broca'; g.pd ||= '2.8'; g.tab ||= 'casa';
   S.pr ||= {};
   return g;
 }
 function gRadios(k, items) {
   return `<div class="opts g2">${items.map(([v, t, sub]) => `<label class="opt ${String(S.g[k]) === v ? 'on' : ''}"><input type="radio" name="g_${k}" data-g="${k}" value="${v}" ${String(S.g[k]) === v ? 'checked' : ''}><span><b>${t}</b>${sub ? `<span class="mut sm">${sub}</span>` : ''}</span></label>`).join('')}</div>`;
 }
+function moRef(c) { return Math.round(c.m2 * (QUANT.MO_PCT[V.padrao] || 0.55)); }
+function gOrc(m, c) { return QUANT.orcar(m, Object.fromEntries(Object.entries(S.pr).map(([k, v]) => [k, numP(v)])), numP(S.pr.mo) > 0 ? 0 : moRef(c)); }
 function gModelo() { const g = S.g; return QUANT.modelo({ area: num(g.area), quartos: +g.quartos, banheiros: +g.banheiros, forro: g.forro, fund: g.fund, pd: +g.pd }); }
 const numP = v => { const t = String(v ?? '').trim(); if (!t) return 0; if (t.includes(',')) return num(t); const n = /^\d+\.\d{1,2}$/.test(t) ? parseFloat(t) : num(t); return isFinite(n) ? n : 0; };
 const QN = (x, un) => { const n = /un|cj|pontos|saco|lata|unidade|banheiro|conjunto|ponto/.test(un) ? Math.ceil(x - 1e-9) : x; return N(n, n === Math.round(n) ? 0 : 1); };
+function listaPDF(m) {
+  const us = QUANT.usados(m).filter(i => i.id !== 'mo');
+  const w = window.open('', '_blank'); if (!w) return;
+  w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Lista de materiais · ${esc(V.cidade || 'minha obra')}</title><meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>body{font:14px/1.45 Inter,Arial,sans-serif;color:#14243A;margin:28px}h1{font:700 22px Arial;margin:0 0 4px}.s{color:#5B6576;margin:0 0 16px}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid #E6DFD0}th{background:#14243A;color:#fff;font-size:12px}td.q{text-align:right;white-space:nowrap;font-weight:700}td.p{width:110px;border-bottom:1px solid #999}.b{height:4px;width:60px;background:#E8A33D;margin:0 0 14px}.n{font-size:12px;color:#5B6576;margin-top:14px}</style></head><body>
+  <h1>Lista de materiais da obra</h1><div class="b"></div><p class="s">Casa de ${N(m.A)} m² · ${S.g.quartos} quartos · ${S.g.banheiros} banheiro(s)${V.cidade ? ' · ' + esc(V.cidade) : ''} · estimativa sem projeto (App do Método)</p>
+  <table><tr><th>Material</th><th style="text-align:right">Quantidade</th><th>Preço da loja</th></tr>${us.map(i => `<tr><td>${i.nome}<br><small style="color:#5B6576">${i.dica || ''}</small></td><td class="q">${QN(m.ins[i.id], i.un)} ${i.un}</td><td class="p"></td></tr>`).join('')}</table>
+  <p class="n">Peça o preço em 2 ou 3 lojas, com entrega na obra. Pergunte prazo de entrega e desconto à vista. Quantidades estimadas sem projeto: quando o projeto ficar pronto, quem confirma é o responsável técnico.</p>
+  <script>setTimeout(()=>print(),400)<\/script></body></html>`);
+  w.document.close();
+}
 function rObra() {
   if (S.step < STEPS.length) {
     view.innerHTML = `<div class="stephead"><div class="eyebrow">Gestão da obra</div><h1>Minha obra</h1></div><div class="card"><p>O quantitativo e o orçamento da sua casa nascem da viabilidade: é ela que diz o tamanho da casa que cabe no seu dinheiro.</p><a class="btn" href="#/viabilidade">Fazer a viabilidade primeiro</a></div>${roadmap()}`;
@@ -503,9 +516,9 @@ function rObra() {
       <input id="garea" data-g="area" inputmode="decimal" value="${esc(g.area)}">
       <label class="f">Quartos</label>${gRadios('quartos', [['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']])}
       <label class="f">Banheiros</label>${gRadios('banheiros', [['1', '1'], ['2', '2'], ['3', '3']])}
-      <label class="f">Em cima da casa</label>${gRadios('forro', [['pvc', 'Telhado + forro de PVC', 'o mais comum no MCMV'], ['laje', 'Telhado + laje', 'laje treliçada no teto']])}
+      <label class="f">Em cima da casa</label>${gRadios('forro', [['laje', 'Telhado + laje', 'laje treliçada no teto'], ['pvc', 'Telhado + forro de PVC', 'mais barato, menos durável']])}
       <label class="f">Fundação<small>Se não souber, deixe a mais comum. Quem define é o projeto estrutural.</small></label>${gRadios('fund', [['broca', 'Estaca broca + baldrame', 'a mais comum no interior'], ['sapata', 'Sapata + baldrame'], ['radier', 'Radier', 'laje no chão']])}
-      <label class="f">Pé-direito</label>${gRadios('pd', [['2.6', '2,60 m'], ['2.8', '2,80 m'], ['3', '3,00 m']])}</div>
+      <label class="f">Pé-direito</label>${gRadios('pd', [['2.8', 'Comum', '2,80 m'], ['3.2', 'Alto', '3,20 m']])}${+g.pd > 2.9 ? '<div class="warn sm"><b>Pé-direito alto encarece a casa.</b> Sobem a alvenaria, o reboco, a pintura e a estrutura: perto de 8% a mais no custo da obra, com a mesma área.</div>' : ''}</div>
       <div class="card amb sm">O app monta uma casa térrea com esses dados e calcula cada etapa pelas regras das normas e da prática de obra. Tudo o que for estimativa aparece marcado.</div>
       <button class="btn" data-go="quant">Gerar o quantitativo</button>`;
   } else {
@@ -518,15 +531,18 @@ function rObra() {
         <p class="mut sm" style="margin:8px 0 0">A maior parte da diferença entre orçamentos vem de quantidade errada. Se o seu projeto já existe e alguma medida passa de 10% de diferença, use a do projeto.</p></div>
       <div class="card"><h2>Serviços por etapa</h2>${porEt.map(([id, nome, sv]) => `<details class="fold et"><summary><span><b>${id}</b> ${nome}</span><span class="pill">${sv.length}</span></summary>${sv.map(s => `<div class="qrow"><div class="n">${s.nome}<small>${s.mem}</small></div><b>${QN(s.q, s.un)} <span>${s.un}</span></b><span class="pill es">ESTIMADO</span></div>`).join('')}</details>`).join('')}</div>
       <div class="card"><h2>Lista de materiais</h2><p class="sm mut">É esta lista que você leva para a loja pedir preço.</p>${QUANT.usados(m).filter(i => i.id !== 'mo').map(i => `<div class="qrow"><div class="n">${i.nome}</div><b>${QN(m.ins[i.id], i.un)} <span>${i.un}</span></b></div>`).join('')}
-      <div class="stack noprint" style="margin-top:12px"><button class="btn sec" id="cotar">Enviar a lista para a loja pedir preço</button></div></div>
+      <div class="stack noprint" style="margin-top:12px"><button class="btn sec" data-pdf>Baixar a lista em PDF</button><button class="btn sec" id="cotar">Mandar a lista no WhatsApp da loja</button></div></div>
       <button class="btn" data-go="precos">Colocar os preços da minha cidade</button>`;
     } else if (g.tab === 'precos') {
-      const us = QUANT.usados(m); const falta = us.filter(i => !(numP(S.pr[i.id]) > 0)).length;
-      body = `<div class="card amb sm"><b>Por que você digita os preços:</b> preço de material muda muito de uma cidade para outra. Peça na loja com a lista do passo 2, em pelo menos duas lojas, e use o menor. A mão de obra é o valor por m² que os pedreiros da sua cidade cobram.</div>
-      ${Object.entries(QUANT.GRUPOS).map(([gk, gn]) => { const it = us.filter(i => i.g === gk); return it.length ? `<div class="card"><h2>${gn}</h2>${it.map(i => `<div class="cost"><div class="n">${i.nome}<small>R$ por ${i.un}${i.dica ? ' · ' + i.dica : ''} · você precisa de ${QN(m.ins[i.id], i.un)}</small></div><input type="text" inputmode="decimal" data-p="${i.id}" placeholder="R$" value="${esc(S.pr[i.id] || '')}"></div>`).join('')}</div>` : ''; }).join('')}
-      <div class="sticky noprint"><div class="sm" id="falta">${falta ? `Faltam <b>${falta}</b> preço(s)` : 'Todos os preços preenchidos'}</div><button class="btn" data-go="orc" ${falta ? 'disabled' : ''}>Ver quanto custa</button></div>`;
+      const us = QUANT.usados(m); const mr = moRef(c);
+      const refDe = i => i.id === 'mo' ? mr : i.ref;
+      const meus = us.filter(i => numP(S.pr[i.id]) > 0).length;
+      body = `<div class="card amb sm"><b>Os campos já vêm com preço de referência</b> de lojas online, para você ver o custo na hora. Para o orçamento ficar com a cara da sua cidade, baixe a lista de materiais (passo 2), mande no WhatsApp de 2 ou 3 lojas e digite aqui o menor preço. Campo vazio = usa a referência.</div>
+      ${Object.entries(QUANT.GRUPOS).map(([gk, gn]) => { const it = us.filter(i => i.g === gk); return it.length ? `<div class="card"><h2>${gn}</h2>${it.map(i => `<div class="cost"><div class="n">${i.nome}<small>R$ por ${i.un}${i.dica ? ' · ' + i.dica : ''} · você precisa de ${QN(m.ins[i.id], i.un)}</small><small class="ref">${i.id === 'mo' ? `Referência pelo CUB ${V.padrao} de ${V.uf}: ${R(mr)}/m² (com encargos). Se o empreiteiro da sua cidade cobra menos, digite o valor dele.` : `Referência ${i.rt === 'o' ? 'online' : 'estimada'}: R$ ${N(refDe(i), 2)}`}</small></div><input type="text" inputmode="decimal" data-p="${i.id}" placeholder="${N(refDe(i), 2)}" value="${esc(S.pr[i.id] || '')}"></div>`).join('')}</div>` : ''; }).join('')}
+      <p class="sm mut">Fonte das referências: ${QUANT.REF_FONTE}. Mão de obra: CUB do Sinduscon do seu estado (${mesRef()}) × a parte da mão de obra na composição do CUB.</p>
+      <div class="sticky noprint"><div class="sm" id="falta">${meus ? `<b>${meus}</b> de ${us.length} preços são da sua cidade` : 'Todos os preços estão na referência'}</div><button class="btn" data-go="orc">Ver quanto custa</button></div>`;
     } else if (g.tab === 'cron') {
-      const o = QUANT.orcar(m, Object.fromEntries(Object.entries(S.pr).map(([k, v]) => [k, numP(v)])));
+      const o = gOrc(m, c);
       if (o.falta.length) body = `<div class="card"><p>O cronograma usa o custo de cada etapa. Primeiro coloque os preços da sua cidade.</p><button class="btn" data-go="precos">Colocar os preços</button></div>`;
       else {
         g.ini ||= (() => { const d = new Date(); d.setMonth(d.getMonth() + 1, 1); return d.toISOString().slice(0, 10); })();
@@ -545,13 +561,15 @@ function rObra() {
         <div class="stack noprint"><button class="btn sec" onclick="print()">Salvar em PDF</button></div>`;
       }
     } else {
-      const o = QUANT.orcar(m, Object.fromEntries(Object.entries(S.pr).map(([k, v]) => [k, numP(v)])));
+      const o = gOrc(m, c);
       if (o.falta.length) {
         body = `<div class="card"><p>Para calcular o custo, o app precisa dos preços da sua cidade. Faltam <b>${o.falta.length}</b>: ${o.falta.slice(0, 4).map(i => i.nome.toLowerCase()).join(', ')}${o.falta.length > 4 ? '…' : ''}.</p><button class="btn" data-go="precos">Colocar os preços</button></div>`;
       } else {
         const cubT = c.m2 * m.A; const dif = o.total / cubT - 1;
         const max = Math.max(...o.etapas.map(e => e.tot));
+        const nr = o.deRef.length;
         body = `${aviso}
+        ${nr ? `<div class="card amb sm"><b>${nr} de ${QUANT.usados(m).length} preços ainda são referência online.</b> O custo real é o da sua cidade: baixe a lista de materiais, cote em 2 ou 3 lojas pelo WhatsApp e troque os preços no passo 3.<div class="stack noprint" style="margin-top:10px"><button class="btn sec" data-pdf>Baixar a lista de materiais em PDF</button></div></div>` : ''}
         <div class="card navy"><div class="eyebrow">Construção da casa · ${N(m.A)} m² · sem terreno</div>
           <div class="big" data-count="${Math.round(o.total)}">${R(o.total)}</div>
           <p class="mut sm" style="margin:0">Faixa provável: <b style="color:#fff">${R(o.total * 0.9)} a ${R(o.total * 1.15)}</b></p>
@@ -569,9 +587,10 @@ function rObra() {
   view.querySelectorAll('[data-g]').forEach(el => el.addEventListener(el.type === 'radio' || el.type === 'date' ? 'change' : 'input', () => { S.g[el.dataset.g] = el.value; save(); if (el.type === 'radio' || el.type === 'date') { const y = scrollY; rObra(); scrollTo(0, y); } }));
   view.querySelectorAll('[data-p]').forEach(el => el.addEventListener('input', () => {
     S.pr[el.dataset.p] = el.value.trim(); save();
-    const m = gModelo(); const falta = QUANT.usados(m).filter(i => !(numP(S.pr[i.id]) > 0)).length;
-    $('#falta').innerHTML = falta ? `Faltam <b>${falta}</b> preço(s)` : 'Todos os preços preenchidos'; view.querySelector('[data-go="orc"]').disabled = !!falta;
+    const us = QUANT.usados(gModelo()); const meus = us.filter(i => numP(S.pr[i.id]) > 0).length;
+    $('#falta').innerHTML = meus ? `<b>${meus}</b> de ${us.length} preços são da sua cidade` : 'Todos os preços estão na referência';
   }));
+  view.querySelectorAll('[data-pdf]').forEach(b => b.onclick = () => listaPDF(gModelo()));
   const ct = $('#cotar'); if (ct) ct.onclick = async () => { const t = QUANT.listaCotacao(gModelo(), V.cidade); try { if (navigator.share) await navigator.share({ text: t }); else { await navigator.clipboard.writeText(t); ct.textContent = 'Lista copiada: cole no WhatsApp da loja'; } } catch (e) {} };
 }
 function roadmap() {
