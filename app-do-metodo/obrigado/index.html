@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Seu App do Método chegou</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#14243A;--deep:#0D1828;--edge:#2A3D5C;--gold:#E8A33D;--gold2:#F4C36E;--paper:#FFFDF8;--ink:#14243A;--soft:#5A6577;--mute:#A9B6CA;--ok:#2F9E68;--line:#E4DCCB}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--navy);color:#F3F0E8;font:17px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;letter-spacing:-.02em;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(26px,4vw,38px)}
+h2{font-size:clamp(22px,3vw,30px)}
+p{margin:0 0 1em}
+.wrap{max-width:560px;margin:0 auto;padding:26px 16px 40px;text-align:center}
+.ok{display:inline-flex;gap:8px;align-items:center;background:rgba(47,158,104,.15);color:#7FD3A7;border:1px solid rgba(47,158,104,.5);border-radius:99px;padding:6px 14px;font-size:14px;font-weight:600;margin-bottom:16px}
+.steps{display:flex;gap:6px;justify-content:center;margin:0 0 14px;font-size:13px;color:var(--mute)}
+.steps span{padding:4px 10px;border-radius:99px;border:1px solid var(--edge)}
+.steps .on{background:var(--gold);color:var(--navy);border-color:var(--gold);font-weight:700}
+.lead{color:var(--mute)}
+.phone{position:relative;width:min(340px,88vw);margin:18px auto 22px;aspect-ratio:9/16;border-radius:30px;padding:8px;background:#0A1320;box-shadow:0 0 0 2px var(--edge),0 30px 70px -30px rgba(0,0,0,.8)}
+.phone video{width:100%;height:100%;object-fit:cover;border-radius:23px;background:#000}
+#som{position:absolute;left:50%;top:44%;transform:translateX(-50%);border:0;border-radius:99px;background:var(--gold);color:var(--navy);font:700 16px/1.2 Inter,sans-serif;padding:14px 20px;box-shadow:0 10px 30px rgba(0,0,0,.45);cursor:pointer;white-space:nowrap}
+.offer{background:#fff;color:var(--ink);border-radius:18px;padding:26px 22px;text-align:left}
+.offer h2{text-align:center}
+.offer ul{list-style:none;padding:0;margin:12px 0 18px}
+.offer li{padding:7px 0 7px 28px;border-bottom:1px solid var(--line);position:relative;font-size:16px}
+.offer li::before{content:"";position:absolute;left:5px;top:14px;width:12px;height:6px;border-left:2px solid var(--ok);border-bottom:2px solid var(--ok);transform:rotate(-45deg)}
+.pr{text-align:center;margin:6px 0 16px}
+.pr s{color:var(--soft);font-size:20px}
+.pr b{display:block;font:700 54px/1 "Space Grotesk",sans-serif;color:var(--ink)}
+.pr span{color:var(--soft);font-size:15px}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:60px;padding:0 18px;border-radius:12px;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1E1405;font:700 18px "Space Grotesk",sans-serif;text-decoration:none;text-align:center;box-shadow:0 10px 26px -10px rgba(232,163,61,.7)}
+.skip{display:block;text-align:center;margin:16px 0 4px;color:var(--soft);font-size:15px;text-decoration:underline}
+.why{font-size:15px;color:var(--soft);text-align:center;margin:0 0 14px}
+.gar{font-size:14px;color:var(--soft);text-align:center;margin:12px 0 0}
+#ofr{opacity:.25;pointer-events:none;transition:opacity .4s}
+#ofr.on{opacity:1;pointer-events:auto}
+.wait{font-size:14px;color:var(--mute);margin:0 0 12px}
+</style>
+<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");fbq("init","439428815263584");fbq("track","PageView");fbq("track","ViewContent",{content_name:"Upsell Método pós-app",value:157,currency:"BRL"});</script>
+</head>
+<body>
+<div class="wrap">
+ <div class="steps"><span>1. App ✓</span><span class="on">2. Um passo antes</span><span>3. Acesso</span></div>
+ <div class="ok">✓ Compra aprovada · o acesso ao app foi para o seu e-mail</div>
+ <h1>Antes de abrir o seu app, assista a este vídeo de 2 minutos</h1>
+ <p class="lead">O app te mostra se a casa cabe no seu dinheiro. O vídeo mostra o que vem depois, e uma condição que só aparece nesta página.</p>
+
+ <div class="phone"><video id="vsl" src="../../casa-financiada/v/vsl.mp4" poster="../../casa-financiada/v/vsl.jpg" autoplay muted playsinline preload="auto" aria-label="Vídeo: eu acabei de entregar essa casa"></video><button id="som" type="button">🔊 Toque para assistir com som</button></div>
+
+ <p class="wait" id="wait">A condição especial aparece logo abaixo do vídeo.</p>
+
+ <div class="offer" id="ofr">
+  <h2>Só para quem já tem o app: o curso completo por R$157</h2>
+  <p class="why">Você já deu o primeiro passo com o app. O Método Construção Financiada te leva do terreno às chaves, etapa por etapa.</p>
+  <ul>
+   <li>48 aulas gravadas: as 11 etapas da obra financiada pela Caixa</li>
+   <li>Planilha de gestão da obra e modelos de contrato</li>
+   <li>Como passar pela medição do banco sem atrasar a obra</li>
+   <li>O seu app continua seu, agora com o curso por trás de cada número</li>
+  </ul>
+  <div class="pr"><s>R$197</s><b>R$157</b><span>pagamento único · ou parcelado no cartão</span></div>
+  <a class="btn" data-up="aceitar" href="https://pay.kiwify.com.br/HRhpmFk?src=upsell-app47">Sim, quero o curso por R$157</a>
+  <a class="skip" data-up="recusar" href="#">Não, obrigado. Quero só o app</a>
+  <p class="gar">7 dias de garantia. Condição válida só nesta página, logo após a compra do app.</p>
+ </div>
+</div>
+
+<script>
+(function(){
+ var v=document.getElementById("vsl"),b=document.getElementById("som"),o=document.getElementById("ofr"),w=document.getElementById("wait");
+ function show(){o.classList.add("on");if(w)w.remove();}
+ setTimeout(show,45000);
+ b.addEventListener("click",function(){v.currentTime=0;v.muted=false;v.controls=true;v.play();b.remove();try{fbq("trackCustom","VSLPlay",{local:"upsell-app47"})}catch(e){}});
+ v.addEventListener("timeupdate",function(){if(!v.muted&&v.currentTime>60)show()});
+ v.addEventListener("ended",function(){show();try{fbq("trackCustom","VSLFim",{local:"upsell-app47"})}catch(e){}});
+ var q=location.search.slice(1),tok=new URLSearchParams(location.search).get("token");
+ var a=document.querySelector('[data-up="aceitar"]'),n=document.querySelector('[data-up="recusar"]');
+ a.addEventListener("click",function(){try{fbq("track","InitiateCheckout",{content_name:"Método pós-app",value:157,currency:"BRL"})}catch(e){}});
+ if(!tok){
+  if(q)a.href+="&"+q;
+  n.addEventListener("click",function(e){e.preventDefault();n.textContent="Tudo certo! O acesso ao app está no seu e-mail.";n.style.textDecoration="none"});
+  return;
+ }
+ var box=document.createElement("div");box.id="kiwify-upsell-HRhpmFk";box.setAttribute("data-upsell-url","");box.setAttribute("data-downsell-url","");box.setAttribute("style","--kiwify-upsell-accept-bg:#E8A33D;--kiwify-upsell-accept-color:#1E1405");
+ box.innerHTML='<button class="btn" style="border:0;cursor:pointer" id="kiwify-upsell-trigger-HRhpmFk">'+a.textContent+'</button><div class="skip" style="cursor:pointer" id="kiwify-upsell-cancel-trigger-HRhpmFk">'+n.textContent+'</div>';
+ box.querySelector("button").addEventListener("click",function(){try{fbq("track","InitiateCheckout",{content_name:"Método pós-app",value:157,currency:"BRL"})}catch(e){}});
+ a.parentNode.replaceChild(box,a);n.remove();
+ var sc=document.createElement("script");sc.src="https://snippets.kiwify.com/upsell-v2/upsell.min.js";document.body.appendChild(sc);
+})();
+</script>
+</body>
+</html>
