@@ -10,7 +10,10 @@ window.QUANT = (function () {
     { id: 'blo', ref: 2.39, rt: 'o', g: 'b', nome: 'Bloco cerâmico 14×19×29', un: 'unidade', dica: 'o milheiro dividido por 1.000' },
     { id: 'aco', ref: 9.07, rt: 'o', g: 'b', nome: 'Aço (ferro)', un: 'kg', dica: 'média de 5, 8 e 10 mm; a barra de 12 m dividida pelo peso' },
     { id: 'tel', ref: 2.0, rt: 'o', g: 'b', nome: 'Telha cerâmica', un: 'unidade', dica: 'telha portuguesa, cerca de 18 por m²' },
-    { id: 'mad', ref: 38.82, rt: 'o', g: 'b', nome: 'Madeiramento do telhado', un: 'm² de telhado', dica: 'tesouras, terças, caibros e ripas' },
+    { id: 'tfi', ref: 73, rt: 'o', g: 'b', nome: 'Telha de fibrocimento 6 mm (2,44 × 1,10 m)', un: 'unidade', dica: 'telha ondulada' },
+    { id: 'tsa', ref: 158.62, rt: 'o', g: 'b', nome: 'Telha sanduíche (termoacústica)', un: 'm²', dica: 'aço com isopor (EPS) de 30 mm' },
+    { id: 'mad', ref: 38.82, rt: 'o', g: 'b', nome: 'Estrutura do telhado (madeira)', un: 'm² de telhado', dica: 'tesouras, terças, caibros e ripas' },
+    { id: 'cal', ref: 52.30, rt: 'o', g: 'b', nome: 'Calhas e rufos', un: 'metro', dica: 'chapa galvanizada' },
     { id: 'for', ref: 40, rt: 'o', g: 'a', nome: 'Forro de PVC instalado (material)', un: 'm²', dica: 'com perfis e acabamento' },
     { id: 'laj', ref: 77, rt: 'o', g: 'a', nome: 'Laje treliçada (vigotas + lajotas ou EPS)', un: 'm²', dica: 'só o kit, sem o concreto' },
     { id: 'pis', ref: 45, rt: 'e', g: 'a', nome: 'Piso cerâmico', un: 'm²', dica: 'o piso que você vai usar' },
@@ -42,28 +45,37 @@ window.QUANT = (function () {
   const ARG = { cim: 4.6, are: 1.1 };                       /* argamassa 1:6 com aditivo, por m³ */
   const CONTRAPISO = { cim: 6.6, are: 1.1 };                /* 1:4, por m³ */
   const r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100;
-  const PADRAO = { quartos: 2, banheiros: 1, pd: 2.8, forro: 'laje', fund: 'broca' };
+  const PADRAO = { quartos: 2, suite: false, pd: 2.8, forro: 'laje', fund: 'broca', cob: 'aparente', telha: 'ceramica' };
+  /* limites de quartos e suíte pela área (PREMISSA, regra prática do autor a confirmar) */
+  const maxQuartos = A => A < 38 ? 1 : A < 55 ? 2 : A < 110 ? 3 : 4;
+  const SUITE_MIN = { 1: 45, 2: 62, 3: 78, 4: 110 };
+  const cabeSuite = (A, q) => A >= SUITE_MIN[q];
+  const TELHAS = { ceramica: { nome: 'Telha cerâmica', inc: 0.30 }, fibro: { nome: 'Telha de fibrocimento', inc: 0.15 }, sanduiche: { nome: 'Telha sanduíche', inc: 0.10 } };
   /* mão de obra no CUB (com encargos): Sinduscon-PR, composição do CUB out/2026 */
   const MO_PCT = { 'R1-B': 0.529, 'R1-N': 0.584, 'R1-A': 0.519 };
   const REF_FONTE = 'lojas online (Lar Pontual/Economat, Telhanorte, MadeiraMadeira), São Paulo, out–nov/2026';
 
   function modelo(p) {
     p = Object.assign({}, PADRAO, p);
-    const A = Math.max(30, +p.area || 0), q = Math.max(1, +p.quartos || 1), b = Math.max(1, +p.banheiros || 1), h = +p.pd || 2.8;
+    const A = Math.max(30, +p.area || 0), q = Math.min(maxQuartos(A), Math.max(1, +p.quartos || 1)), suite = !!p.suite && cabeSuite(A, q), b = 1 + (suite ? 1 : 0) + (A >= 130 ? 1 : 0), h = +p.pd || 2.8;
+    const plat = p.cob === 'platibanda'; const tk = plat && p.telha === 'ceramica' ? 'fibro' : (TELHAS[p.telha] ? p.telha : 'ceramica'); const TL = TELHAS[tk];
+    const pl = p.planta || {};
     /* casa térrea retangular 1 : 1,4 (PREMISSA) */
     const W = Math.sqrt(A / 1.4), L = 1.4 * W;
-    const Pe = 2 * (W + L);
-    const Li = 3.5 * Math.sqrt(A) + 2.5 * (q + b - 3);
+    const Pe = +pl.pe > 0 ? +pl.pe : 2 * (W + L);
+    const Li = +pl.li > 0 ? +pl.li : 3.5 * Math.sqrt(A) + 2.5 * (q + b - 3);
     const Lw = Pe + Li;
     const esp = 0.14;
     const Au = A - Lw * esp;                                   /* área útil (piso) */
     /* vãos */
-    const jan = q * 1.2 + 1.8 + 1.2 + 1.0 + b * 0.36;          /* m² de janela */
+    const jan = +pl.jan > 0 ? +pl.jan : q * 1.2 + 1.8 + 1.2 + 1.0 + b * 0.36;          /* m² de janela */
     const pin = q + b, pex = 2;
     const vaosExt = jan + pex * 0.9 * 2.1, vaosInt = pin * 0.8 * 2.1;
     const nVaos = q + b + 3 + pin + pex;
+    const memAlv = plat ? ` + platibanda de 1 m` : '';
     /* alvenaria */
-    const alvB = Lw * h, alv = alvB - vaosExt - vaosInt;
+    const platH = plat ? 1.0 : 0;
+    const alvB = Lw * h + Pe * platH, alv = alvB - vaosExt - vaosInt;
     /* estrutura e fundação (parte E: estimativa por norma) */
     const nPil = Math.ceil(Lw / 3.5) + 4;
     const pil = nPil * 0.14 * 0.30 * h;
@@ -79,10 +91,11 @@ window.QUANT = (function () {
     const acoKg = (fund * (p.fund === 'broca' ? 37 : 50) + (p.fund === 'radier' ? 0 : bald * 70) + pil * 100 + (cinta + verga) * 90 + (laje ? Au * 3 : 0)) * 1.10;
     const concTot = fund + (p.fund === 'radier' ? 0 : bald) + pil + cinta + verga + lajeConc;
     /* cobertura: beiral 0,60 m, inclinação 30% (telha cerâmica) */
-    const proj = (W + 1.2) * (L + 1.2), tel = proj * 1.044;
+    const proj = plat ? A : (W + 1.2) * (L + 1.2), tel = proj * Math.sqrt(1 + TL.inc * TL.inc);
+    const calhaM = plat ? Pe + L : 0;
     /* revestimentos */
     const rebInt = (Pe + 2 * Li) * h - 2 * vaosInt - vaosExt;
-    const rebExt = Pe * (h + 0.2) - vaosExt;
+    const rebExt = Pe * (h + 0.2 + platH * 2) - vaosExt;
     const cerPar = b * 15 + 1.8 + 1.2;
     const teto = Au;
     const contra = Au, piso = Au;
@@ -107,8 +120,10 @@ window.QUANT = (function () {
     add('03', 'Cinta de amarração, vergas e contravergas', 'm³', cinta + verga, `cinta 14×20 em ${r1(Lw)} m + ${nVaos} vergas`, mix(CONCRETO, cinta + verga));
     if (laje) add('03', 'Laje treliçada com capa de concreto', 'm²', Au, `área útil ${r1(Au)} m², capa de 0,06 m³/m²`, Object.assign(mix(CONCRETO, lajeConc), { laj: Au }));
     add('03', 'Aço (armação de fundação e estrutura)', 'kg', acoKg, 'taxa média de aço por m³ de concreto + 10% de perda', { aco: acoKg });
-    add('04', 'Alvenaria de bloco cerâmico 14 cm', 'm²', alv, `${r1(Lw)} m de paredes × ${N2(h)} m − vãos`, Object.assign({ blo: alv * 17.5 }, mix(ARG, alv * 0.014)));
-    add('05', 'Telhado cerâmico com madeiramento', 'm²', tel, `projeção com beiral de 0,60 m ${r1(proj)} m² × inclinação 30%`, { tel: tel * 17.85 * 1.03, mad: tel });
+    add('04', 'Alvenaria de bloco cerâmico 14 cm', 'm²', alv, `${r1(Lw)} m de paredes × ${N2(h)} m${memAlv} − vãos`, Object.assign({ blo: alv * 17.5 }, mix(ARG, alv * 0.014)));
+    const telIns = tk === 'ceramica' ? { tel: tel * 17.85 * 1.03, mad: tel } : tk === 'fibro' ? { tfi: tel * 0.44 * 1.10, mad: tel * 0.55 } : { tsa: tel * 1.05, mad: tel * 0.5 };
+    add('05', `${TL.nome}${plat ? ' escondida pela platibanda' : ''}`, 'm²', tel, `${plat ? 'área da casa' : 'projeção com beiral de 0,60 m'} ${r1(proj)} m² × inclinação de ${Math.round(TL.inc * 100)}%`, telIns);
+    if (plat) add('05', 'Calhas e rufos da platibanda', 'm', calhaM, `perímetro ${r1(Pe)} m + calha ${r1(L)} m`, { cal: calhaM });
     if (!laje) add('05', 'Forro de PVC', 'm²', teto, `área útil ${r1(teto)} m²`, { for: teto * 1.05 });
     add('06', 'Janelas', 'm²', jan, `${q} quartos, sala, cozinha, área de serviço e ${b} banheiro(s)`, { jan });
     add('06', 'Portas internas', 'un', pin, `${q} quartos + ${b} banheiro(s)`, { pin });
@@ -138,7 +153,7 @@ window.QUANT = (function () {
       ['Concreto e aço', `${r1(concTot)} m³ e ${Math.round(acoKg)} kg`]
     ];
     const indices = { concreto: concTot / A, aco: acoKg / A, alvenaria: alv / A, telhado: tel / proj };
-    return { p, A, Au, Pe, Li, servicos: S, ins, medidas, indices, litros };
+    return { p, A, Au, Pe, Li, q, b, suite, tk, plat, servicos: S, ins, medidas, indices, litros };
   }
   function N2(x) { return x.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 
@@ -179,10 +194,13 @@ window.QUANT = (function () {
     const DM = 21;
     const meses = Math.ceil(fim / DM);
     const mes = Array(meses).fill(0);
-    const et = o.etapas.map(e => { const c = t[e.id]; for (let d = c.ini; d < c.fim; d++) mes[Math.floor(d / DM)] += e.tot / c.dur; return { ...e, ...c }; });
+    const et0 = o.etapas.map(e => { const c = t[e.id]; for (let d = c.ini; d < c.fim; d++) mes[Math.floor(d / DM)] += e.tot / c.dur; return { ...e, ...c }; });
     const d0 = inicio ? new Date(inicio + 'T12:00:00') : new Date();
-    const nomeMes = i => { const d = new Date(d0.getFullYear(), d0.getMonth() + i, 1); return d.toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' }).replace('.', '').replace(' de ', '/'); };
+    const nomeMes = i => { const d = new Date(d0.getFullYear(), d0.getMonth() + i, 1); return d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', ''); };
+    const crit = new Set(); let cur = ordem.reduce((a, id) => t[id].fim > t[a].fim ? id : a, ordem[0]);
+    while (cur) { crit.add(cur); cur = CRON[cur][1]; }
     const pico = Math.max(...mes);
+    const et = et0.map(e => ({ ...e, crit: crit.has(e.id) }));
     return { etapas: et.sort((a, b) => a.ini - b.ini || a.id.localeCompare(b.id)), fim, meses, DM, mes: mes.map((v, i) => ({ v, nome: nomeMes(i) })), pico, fator: f };
   }
 
@@ -196,5 +214,5 @@ window.QUANT = (function () {
     };
     return `Olá! Pode me passar o preço destes materiais${cidade ? ' em ' + cidade : ''}?\n` + usados(m).map(fmt).filter(Boolean).join('\n') + '\nObrigado!';
   }
-  return { INSUMOS, GRUPOS, ETAPAS, MO_PCT, REF_FONTE, modelo, orcar, usados, listaCotacao, cronograma };
+  return { INSUMOS, GRUPOS, ETAPAS, MO_PCT, REF_FONTE, TELHAS, maxQuartos, cabeSuite, SUITE_MIN, modelo, orcar, usados, listaCotacao, cronograma };
 })();

@@ -463,7 +463,7 @@ function rResultado() {
   <div class="card amb sm"><b>Quem mais decide o custo da obra é você.</b> Estes números são referência: o CUB calcula a casa-padrão, e os custos à parte vêm das obras do autor. Confirme tudo com o seu construtor e na simulação da Caixa. Ciente em ${new Date(V.ciente).toLocaleDateString('pt-BR')}.</div>
 
   <div class="stack noprint">
-    <a class="btn" href="#/obra">Levar para o orçamento da obra</a>
+    <div class="card navy"><div class="eyebrow">E agora?</div><h2 style="color:#fff;margin:4px 0 6px">Saiba quanto material a sua casa vai precisar</h2><p class="mut sm">Tijolo, areia, pedra, ferro, telha… O app monta a lista da sua casa, etapa por etapa, para você cotar nas lojas.</p><a class="btn" href="#/obra" onclick="S.g && (S.g.tab = 'casa'); save()">Gerar a lista de material</a></div>
     <button class="btn sec" onclick="print()">Salvar em PDF</button>
     <button class="btn ghost" id="refazer">Refazer a viabilidade</button>
   </div>`;
@@ -472,13 +472,15 @@ function rResultado() {
 }
 
 /* ---------- Minha obra: sua casa → quantitativo → preços → orçamento ---------- */
+const FIG_PD = `<svg class="fig" viewBox="0 0 320 150" fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#14243A" stroke-width="2.5"><path d="M20 130h120M20 130V52M140 130V52M14 52h132"/><path d="M180 130h120M180 130V36M300 130V36M174 36h132"/></g><g fill="#E8A33D"><circle cx="70" cy="80" r="6"/><rect x="64" y="88" width="12" height="26" rx="5"/><rect x="65" y="112" width="4" height="18" rx="2"/><rect x="71" y="112" width="4" height="18" rx="2"/><circle cx="230" cy="80" r="6"/><rect x="224" y="88" width="12" height="26" rx="5"/><rect x="225" y="112" width="4" height="18" rx="2"/><rect x="231" y="112" width="4" height="18" rx="2"/></g><g stroke="#8A93A3" stroke-width="1.2"><path d="M118 52v78M114 52h8M114 130h8"/><path d="M278 36v94M274 36h8M274 130h8"/></g><g font-family="Inter" font-size="11" font-weight="700" fill="#14243A"><text x="88" y="95">2,80 m</text><text x="248" y="88">3,20 m</text><text x="40" y="146" font-weight="600" fill="#5B6576">Comum</text><text x="210" y="146" font-weight="600" fill="#5B6576">Alto</text></g></svg>`;
+const FIG_COB = `<svg class="fig" viewBox="0 0 320 140" fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#14243A" stroke-width="2.5"><path d="M10 120h140"/><path d="M26 120V66h108v54"/><path d="M14 68 80 30l66 38" stroke="#E8A33D" stroke-width="4"/><rect x="66" y="88" width="20" height="32"/><rect x="38" y="80" width="18" height="14"/><rect x="104" y="80" width="18" height="14"/></g><g stroke="#14243A" stroke-width="2.5"><path d="M170 120h140"/><path d="M186 120V50h108v70"/><path d="M186 62h108" stroke="#8A93A3" stroke-dasharray="4 4"/><path d="M190 58 290 52" stroke="#E8A33D" stroke-width="3" stroke-dasharray="2 5"/><rect x="226" y="88" width="20" height="32"/><rect x="198" y="80" width="18" height="14"/><rect x="264" y="80" width="18" height="14"/></g><g font-family="Inter" font-size="11" font-weight="600" fill="#5B6576"><text x="38" y="136">Telhado aparente</text><text x="208" y="136">Platibanda</text></g></svg>`;
 const GT = [['casa', 'Sua casa'], ['quant', 'Quantitativo'], ['precos', 'Preços'], ['orc', 'Orçamento'], ['cron', 'Cronograma']];
 function gDef(c) {
   S.g ||= {};
   const g = S.g;
   if (!g.area) g.area = Math.max(30, Math.round(c.alvo));
-  g.quartos ||= c.alvo < 70 ? '2' : '3'; g.banheiros ||= c.alvo < 90 ? '1' : '2';
-  g.forro ||= 'laje'; g.fund ||= 'broca'; g.pd ||= '2.8'; g.tab ||= 'casa';
+  g.quartos ||= String(Math.min(QUANT.maxQuartos(num(g.area)), c.alvo < 70 ? 2 : 3)); g.suite ||= 'nao';
+  g.forro ||= 'laje'; g.fund ||= 'broca'; g.pd ||= '2.8'; g.cob ||= 'aparente'; g.telha ||= 'ceramica'; g.planta ||= 'nao'; g.tab ||= 'casa';
   S.pr ||= {};
   return g;
 }
@@ -487,8 +489,9 @@ function gRadios(k, items) {
 }
 function moRef(c) { return Math.round(c.m2 * (QUANT.MO_PCT[V.padrao] || 0.55)); }
 function gOrc(m, c) { return QUANT.orcar(m, Object.fromEntries(Object.entries(S.pr).map(([k, v]) => [k, numP(v)])), numP(S.pr.mo) > 0 ? 0 : moRef(c)); }
-function peDiff(c) { const g = S.g, base = { area: num(g.area), quartos: +g.quartos, banheiros: +g.banheiros, forro: g.forro, fund: g.fund }; const a = QUANT.orcar(QUANT.modelo({ ...base, pd: 2.8 }), {}, 0), b = QUANT.orcar(QUANT.modelo({ ...base, pd: 3.2 }), {}, 0); return b.mat - a.mat; }
-function gModelo() { const g = S.g; return QUANT.modelo({ area: num(g.area), quartos: +g.quartos, banheiros: +g.banheiros, forro: g.forro, fund: g.fund, pd: +g.pd }); }
+function gParams(pd) { const g = S.g; return { area: num(g.area), quartos: +g.quartos, suite: g.suite === 'sim', forro: g.forro, fund: g.fund, pd: pd || +g.pd, cob: g.cob, telha: g.telha, planta: g.planta === 'sim' ? { pe: num(g.pPe), li: num(g.pLi), jan: num(g.pJan) } : null }; }
+function peDiff(c) { const base = gParams(); const a = QUANT.orcar(QUANT.modelo({ ...base, pd: 2.8 }), {}, 0), b = QUANT.orcar(QUANT.modelo({ ...base, pd: 3.2 }), {}, 0); return b.mat - a.mat; }
+function gModelo() { return QUANT.modelo(gParams()); }
 const numP = v => { const t = String(v ?? '').trim(); if (!t) return 0; if (t.includes(',')) return num(t); const n = /^\d+\.\d{1,2}$/.test(t) ? parseFloat(t) : num(t); return isFinite(n) ? n : 0; };
 const QN = (x, un) => { const n = /un|cj|pontos|saco|lata|unidade|banheiro|conjunto|ponto/.test(un) ? Math.ceil(x - 1e-9) : x; return N(n, n === Math.round(n) ? 0 : 1); };
 function listaPDF(m) {
@@ -513,27 +516,34 @@ function rObra() {
   const aviso = `<div class="warn sm"><b>Estimativa sem projeto.</b> Estes números servem para orçar e planejar, não para executar a obra. Quando os projetos ficarem prontos, quem confirma as quantidades é o responsável técnico.</div>`;
   let body = '';
   if (g.tab === 'casa') {
-    body = `<div class="card"><label class="f" for="garea">Área da casa (m²)<small>Veio da sua viabilidade (até ${N(c.alvo)} m²). Se já tem projeto, use a área dele.</small></label>
-      <input id="garea" data-g="area" inputmode="decimal" value="${esc(g.area)}">
-      <label class="f">Quartos</label>${gRadios('quartos', [['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']])}
-      <label class="f">Banheiros</label>${gRadios('banheiros', [['1', '1'], ['2', '2'], ['3', '3']])}
-      <label class="f">Em cima da casa</label>${gRadios('forro', [['laje', 'Telhado + laje', 'laje treliçada no teto'], ['pvc', 'Telhado + forro de PVC', 'mais barato, menos durável']])}
-      <label class="f">Fundação<small>Se não souber, deixe a mais comum. Quem define é o projeto estrutural.</small></label>${gRadios('fund', [['broca', 'Estaca broca + baldrame', 'a mais comum no interior'], ['sapata', 'Sapata + baldrame'], ['radier', 'Radier', 'laje no chão']])}
-      <label class="f">Pé-direito</label>${gRadios('pd', [['2.8', 'Comum', '2,80 m'], ['3.2', 'Alto', '3,20 m']])}${+g.pd > 2.9 ? `<div class="warn sm"><b>Pé-direito alto encarece a casa.</b> Com a mesma área, sobem a alvenaria, o reboco, a pintura e a estrutura: na sua casa, cerca de ${R(peDiff(c))} a mais só de material, pelos preços de referência.</div>` : ''}</div>
-      <div class="card amb sm">O app monta uma casa térrea com esses dados e calcula cada etapa pelas regras das normas e da prática de obra. Tudo o que for estimativa aparece marcado.</div>
-      <button class="btn" data-go="quant">Gerar o quantitativo</button>`;
+    const A = num(g.area), mq = QUANT.maxQuartos(A); if (+g.quartos > mq) g.quartos = String(mq);
+    const sMin = QUANT.SUITE_MIN[+g.quartos], cabe = A >= sMin; if (!cabe) g.suite = 'nao';
+    const plat = g.cob === 'platibanda'; if (plat && g.telha === 'ceramica') g.telha = 'fibro';
+    const Q = (n, t, sub, html) => `<div class="card qz"><div class="qn">${n}</div><h3>${t}</h3>${sub ? `<p class="sm mut">${sub}</p>` : ''}${html}</div>`;
+    body = `<div class="card navy"><div class="eyebrow">Próximo passo</div><h2 style="color:#fff;margin:4px 0 6px">Saiba quanto material a sua casa vai precisar</h2><p class="mut sm" style="margin:0">Quantos tijolos, quanta areia, quanta pedra, quanto ferro… Como você ainda não tem o projeto, responda algumas perguntas rápidas sobre a casa. Leva 1 minuto.</p></div>
+      ${Q(1, 'Tamanho da casa', `Veio da sua viabilidade: até ${N(c.alvo)} m².`, `<input id="garea" data-g="area" inputmode="decimal" value="${esc(g.area)}"><small class="sm mut">m² de casa. Se já tem projeto, use a área dele.</small>`)}
+      ${Q(2, 'A casa vai ter laje?', 'A laje fica em cima dos cômodos, embaixo do telhado.', gRadios('forro', [['laje', 'Sim, com laje', 'mais resistente e fresca'], ['pvc', 'Não, forro de PVC', 'mais barato']]))}
+      ${Q(3, 'Pé-direito alto?', 'Pé-direito é a altura do chão até o teto.', FIG_PD + gRadios('pd', [['2.8', 'Não, comum', '2,80 m'], ['3.2', 'Sim, alto', '3,20 m']]) + (+g.pd > 2.9 ? `<div class="warn sm"><b>Pé-direito alto encarece a casa.</b> Com a mesma área, sobem a alvenaria, o reboco, a pintura e a estrutura: cerca de ${R(peDiff(c))} a mais só de material, pelos preços de referência.</div>` : ''))}
+      ${Q(4, 'Como vai ser o telhado?', 'Na platibanda, uma mureta na frente esconde o telhado.', FIG_COB + gRadios('cob', [['aparente', 'Telhado aparente', 'com beiral'], ['platibanda', 'Platibanda', 'fachada reta, telhado escondido']]))}
+      ${Q(5, 'Qual telha?', plat ? 'Com platibanda, o telhado tem pouca inclinação: a telha cerâmica não serve.' : '', gRadios('telha', (plat ? [] : [['ceramica', 'Cerâmica', 'a mais comum']]).concat([['fibro', 'Fibrocimento', 'mais barata, esquenta mais'], ['sanduiche', 'Sanduíche', 'termoacústica, mais cara']])))}
+      ${Q(6, 'Quantos quartos?', `Com ${N(A)} m², cabem até ${mq} quarto(s) sem a casa ficar apertada.`, gRadios('quartos', [['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']].filter(x => +x[0] <= mq)))}
+      ${Q(7, 'Um dos quartos é suíte?', cabe ? 'Suíte é o quarto com banheiro próprio.' : '', cabe ? gRadios('suite', [['nao', 'Não'], ['sim', 'Sim, 1 suíte']]) : `<div class="note sm"><b>Aqui não cabe suíte.</b> Com ${g.quartos} quarto(s), a suíte pede pelo menos ${sMin} m²: abaixo disso a casa fica muito pequena.</div>`)}
+      ${Q(8, 'Fundação', 'Se não souber, deixe a mais comum. Quem define é o projeto estrutural.', gRadios('fund', [['broca', 'Estaca broca + baldrame', 'a mais comum no interior'], ['sapata', 'Sapata + baldrame'], ['radier', 'Radier', 'laje no chão']]))}
+      ${Q(9, 'Você já tem a planta da casa?', 'Com 3 medidas da planta, o quantitativo fica mais perto do real.', gRadios('planta', [['nao', 'Ainda não'], ['sim', 'Sim, tenho a planta']]) + (g.planta === 'sim' ? `<div class="pl3"><label class="f">Perímetro das paredes de fora (m)<small>a volta da casa, somando as 4 faces</small></label><input data-g="pPe" inputmode="decimal" value="${esc(g.pPe || '')}"><label class="f">Comprimento das paredes de dentro (m)<small>some as paredes internas da planta</small></label><input data-g="pLi" inputmode="decimal" value="${esc(g.pLi || '')}"><label class="f">Área das janelas (m²)<small>largura × altura de cada janela, somadas</small></label><input data-g="pJan" inputmode="decimal" value="${esc(g.pJan || '')}"><p class="sm mut">Campo vazio = o app estima. Ler o PDF da planta direto no app vem numa próxima versão.</p></div>` : ''))}
+      <button class="btn" data-go="quant">Gerar a lista de material</button>`;
   } else {
     const m = gModelo();
     if (g.tab === 'quant') {
       const porEt = QUANT.ETAPAS.map(([id, nome]) => [id, nome, m.servicos.filter(s => s.et === id)]).filter(x => x[2].length);
-      body = `${aviso}
+      body = `<div class="card ok2"><b>Pronto!</b> Você acabou de fazer, em segundos, o levantamento de material que pagaria a um engenheiro para fazer. Agora baixe a lista e peça preço nas lojas da sua cidade e nas lojas online.<div class="stack noprint" style="margin-top:10px"><button class="btn" data-pdf>Baixar a lista em PDF</button></div></div>
+      ${aviso}
       <div class="card navy"><div class="eyebrow">Confira estas 5 medidas com o seu projeto</div>
         <div class="med">${m.medidas.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
         <p class="mut sm" style="margin:8px 0 0">A maior parte da diferença entre orçamentos vem de quantidade errada. Se o seu projeto já existe e alguma medida passa de 10% de diferença, use a do projeto.</p></div>
       <div class="card"><h2>Serviços por etapa</h2>${porEt.map(([id, nome, sv]) => `<details class="fold et"><summary><span><b>${id}</b> ${nome}</span><span class="pill">${sv.length}</span></summary>${sv.map(s => `<div class="qrow"><div class="n">${s.nome}<small>${s.mem}</small></div><b>${QN(s.q, s.un)} <span>${s.un}</span></b><span class="pill es">ESTIMADO</span></div>`).join('')}</details>`).join('')}</div>
       <div class="card"><h2>Lista de materiais</h2><p class="sm mut">É esta lista que você leva para a loja pedir preço.</p>${QUANT.usados(m).filter(i => i.id !== 'mo').map(i => `<div class="qrow"><div class="n">${i.nome}</div><b>${QN(m.ins[i.id], i.un)} <span>${i.un}</span></b></div>`).join('')}
       <div class="stack noprint" style="margin-top:12px"><button class="btn sec" data-pdf>Baixar a lista em PDF</button><button class="btn sec" id="cotar">Mandar a lista no WhatsApp da loja</button></div></div>
-      <button class="btn" data-go="precos">Colocar os preços da minha cidade</button>`;
+      <div class="card amb"><h3>Mas ainda não acabou</h3><p class="sm">Quer saber quanto a sua obra deve custar? O app monta um orçamento de referência com preços de lojas online. É uma estimativa: o custo real da sua obra só sai com o projeto definido e os preços da sua cidade.</p><button class="btn" data-go="orc">Gerar o orçamento de referência</button><button class="btn ghost" data-go="precos">Antes, colocar os preços da minha cidade</button></div>`;
     } else if (g.tab === 'precos') {
       const us = QUANT.usados(m); const mr = moRef(c);
       const refDe = i => i.id === 'mo' ? mr : i.ref;
@@ -553,9 +563,9 @@ function rObra() {
           <p class="mut sm" style="margin:0">${N(k.fim)} dias úteis, começando em ${new Date(g.ini + 'T12:00:00').toLocaleDateString('pt-BR')}.</p>
           <div class="kpi"><div><small>Mês mais pesado</small><b>${R(k.pico)}</b></div><div><small>Média por mês</small><b>${R(o.total / k.meses)}</b></div></div></div>
         <div class="card"><label class="f" for="gini">Início previsto da obra</label><input id="gini" type="date" data-g="ini" value="${esc(g.ini)}"></div>
-        <div class="card"><h2>Etapas no tempo</h2><div class="gantt">${k.etapas.map(e => `<div class="gr"><div class="gn"><b>${e.id}</b> ${e.nome}<small>${e.dur} dias úteis</small></div><div class="gt"><i style="left:${e.ini / k.fim * 100}%;width:${e.dur / k.fim * 100}%"></i></div></div>`).join('')}
+        <div class="card"><h2>Etapas no tempo</h2><div class="gantt">${k.etapas.map(e => `<div class="gr"><div class="gn"><b>${e.id}</b> ${e.nome}<small>${e.dur} dias úteis</small></div><div class="gt"><i class="${e.crit ? 'cr' : ''}" style="left:${e.ini / k.fim * 100}%;width:${e.dur / k.fim * 100}%"></i></div></div>`).join('')}
           <div class="gr gm"><div class="gn"></div><div class="gt">${k.mes.map(x => `<span style="width:${100 / k.meses}%">${x.nome}</span>`).join('')}</div></div></div>
-          <p class="sm mut">As etapas que se sobrepõem andam juntas na obra: hidráulica e elétrica entram enquanto a alvenaria sobe, e as portas entram com o reboco.</p></div>
+          <p class="sm"><span class="lg cr"></span> <b>Caminho crítico:</b> ${k.etapas.filter(e => e.crit).length} etapas em sequência. Se uma delas atrasar, a obra toda atrasa. <span class="lg"></span> As outras têm folga.</p><p class="sm mut">As etapas que se sobrepõem andam juntas na obra: hidráulica e elétrica entram enquanto a alvenaria sobe, e as portas entram com o reboco.</p></div>
         <div class="card"><h2>Quanto sai por mês</h2><p class="sm mut">Material e mão de obra de cada etapa, divididos pelos dias dela. Na obra financiada, a Caixa libera por medição do que foi feito: separe o dinheiro do primeiro mês antes de começar.</p>
           <div class="desemb">${k.mes.map(x => `<div><i style="height:${Math.max(4, x.v / k.pico * 100)}%"></i><b>${R(x.v).replace('R$', '').trim()}</b><span>${x.nome}</span></div>`).join('')}</div></div>
         <div class="card"><h2>Premissas do cronograma</h2><ul class="sm prem"><li>1 equipe (2 pedreiros e 2 serventes), ${k.DM} dias úteis por mês, sem chuva forte.</li><li>Prazos de referência para uma casa de 70 m², ajustados pela área da sua casa.</li><li>Não entram: aprovação do projeto, alvará, contrato com a Caixa e espera da primeira medição.</li></ul></div>
@@ -571,10 +581,11 @@ function rObra() {
         const nr = o.deRef.length;
         body = `${aviso}
         ${nr ? `<div class="card amb sm"><b>${nr} de ${QUANT.usados(m).length} preços ainda são referência online.</b> O custo real é o da sua cidade: baixe a lista de materiais, cote em 2 ou 3 lojas pelo WhatsApp e troque os preços no passo 3.<div class="stack noprint" style="margin-top:10px"><button class="btn sec" data-pdf>Baixar a lista de materiais em PDF</button></div></div>` : ''}
-        <div class="card navy"><div class="eyebrow">Construção da casa · ${N(m.A)} m² · sem terreno</div>
+        <div class="card navy"><span class="refb">Orçamento de referência · não é o custo real da sua obra</span><div class="eyebrow" style="margin-top:10px">Construção da casa · ${N(m.A)} m² · sem terreno</div>
           <div class="big" data-count="${Math.round(o.total)}">${R(o.total)}</div>
           <p class="mut sm" style="margin:0">Faixa provável: <b style="color:#fff">${R(o.total * 0.9)} a ${R(o.total * 1.15)}</b></p>
           <div class="kpi"><div><small>Por m²</small><b>${R(o.m2)}</b></div><div><small>Material</small><b>${R(o.mat)}</b></div><div><small>Mão de obra</small><b>${R(o.mo)}</b></div><div><small>CUB ${c.casa.nome.match(/\((.*)\)/)[1]} do estado</small><b>${R(c.m2)}/m²</b></div></div></div>
+        <div class="note sm"><b>Por que é referência:</b> o custo real da sua obra só sai quando o projeto estiver definido (pé-direito, banheiros, telhado, acabamentos) e com os preços das lojas da sua cidade. Use este número para planejar, não para fechar contrato.</div>
         ${Math.abs(dif) > 0.25 ? `<div class="warn sm"><b>Seu orçamento ficou ${N(Math.abs(dif) * 100)}% ${dif < 0 ? 'abaixo' : 'acima'} do CUB.</b> ${dif < 0 ? 'Pode ser preço bom na sua cidade, mas confira se algum preço ficou baixo demais e as 5 medidas do quantitativo.' : 'Confira se algum preço ficou alto demais ou se a casa tem acabamento acima do padrão.'}</div>` : `<div class="note sm">Seu orçamento está a ${N(Math.abs(dif) * 100)}% do CUB do padrão escolhido: dentro da faixa esperada.</div>`}
         <div class="card"><h2>Custo por etapa</h2>${o.etapas.filter(e => e.tot > 0).map(e => `<div class="etb"><div class="n"><b>${e.id}</b> ${e.nome}<small>material ${R(e.mat)} · mão de obra ${R(e.mo)}</small></div><b>${R(e.tot)}</b><i style="width:${e.tot / max * 100}%"></i></div>`).join('')}</div>
         <div class="card"><h2>Onde está o dinheiro</h2><p class="sm mut">Os itens da classe A somam cerca de 80% do custo. É neles que uma boa compra mais economiza.</p>${o.abc.filter(x => x.cls === 'A').map(x => `<div class="qrow"><div class="n">${x.nome}<small>${QN(x.q, x.un)} ${x.un} · ${N(x.v / o.total * 100, 1)}% da obra</small></div><b>${R(x.v)}</b><span class="pill">A</span></div>`).join('')}</div>
@@ -585,6 +596,7 @@ function rObra() {
   }
   view.innerHTML = head + tabs + body;
   view.querySelectorAll('[data-tab],[data-go]').forEach(b => b.onclick = () => { S.g.tab = b.dataset.tab || b.dataset.go; save(); rObra(); scrollTo(0, 0); if (S.g.tab === 'orc') countUp(); });
+  const ga = $('#garea'); if (ga) ga.addEventListener('change', () => { const y = scrollY; rObra(); scrollTo(0, y); });
   view.querySelectorAll('[data-g]').forEach(el => el.addEventListener(el.type === 'radio' || el.type === 'date' ? 'change' : 'input', () => { S.g[el.dataset.g] = el.value; save(); if (el.type === 'radio' || el.type === 'date') { const y = scrollY; rObra(); scrollTo(0, y); } }));
   view.querySelectorAll('[data-p]').forEach(el => el.addEventListener('input', () => {
     S.pr[el.dataset.p] = el.value.trim(); save();
