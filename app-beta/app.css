@@ -291,3 +291,18 @@ details.fold.et summary{padding:12px 0}
 .fachada{display:block;width:100%;height:auto;border-radius:14px;margin:8px 0;border:1px solid var(--line)}
 .pwrap.proj{background:#fff;text-align:center}
 .pwrap.proj img{max-width:100%;max-height:560px;height:auto}
+.pdbox{display:flex;align-items:stretch;gap:10px;margin:6px 0}
+.pdbox #pdfig{flex:1}
+.pdsl{display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:64px;padding:4px 0;background:var(--paper);border:1px solid var(--line);border-radius:14px}
+.pdsl b{font-size:13px;color:#8A5A12}
+.pdsl small{font-size:11px;color:var(--mut,#6B7280)}
+.pdsl input{writing-mode:vertical-lr;direction:rtl;width:32px;height:150px;margin:6px 0;accent-color:#E8A33D}
+.pwrap.hq{background:#2A2D31;padding:0;border:0;overflow:hidden}
+.ppanel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;background:#F4F2EE;border-radius:14px;padding:10px}
+.pp-b{background:#fff;border-radius:10px;padding:8px 10px;font-size:12px}
+.pp-b small{display:block;font-size:10px;letter-spacing:1px;font-weight:800;color:#14243A;margin-bottom:6px}
+.pp-at{border:1px solid #E5E1D8;border-radius:8px;padding:6px 8px;font-size:11px;color:#555}.pp-at b{display:block;font-size:18px;color:#14243A}
+.pp-r{display:flex;gap:8px;align-items:center;margin:5px 0;font-size:11px;font-weight:600;color:#14243A}.pp-r em{display:block;font-style:normal;font-weight:400;color:#6B7280;font-size:10px}
+.sw{width:30px;height:30px;border-radius:6px;flex:none}.sw.mad{background:repeating-linear-gradient(90deg,#9A6A41 0 6px,#7E5330 6px 7px)}.sw.porc{background:#C4C0B9;background-image:linear-gradient(#AFAAA2 1px,transparent 1px),linear-gradient(90deg,#AFAAA2 1px,transparent 1px);background-size:12px 12px}.sw.cer{background:#ECE9E3;background-image:linear-gradient(#D2CEC6 1px,transparent 1px),linear-gradient(90deg,#D2CEC6 1px,transparent 1px);background-size:6px 6px}
+.pp-l{display:flex;align-items:center;gap:8px;font-size:11px;margin:4px 0}.pp-l i{width:26px;flex:none}.lg1{height:5px;background:#151617}.lg2{height:2px;background:#151617}.lg3{height:12px;border-left:2px solid #151617;border-top:1px solid #151617;border-top-right-radius:12px}.lg4{height:5px;background:#fff;border:1px solid #151617}
+.pp-b dl{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;margin:0;font-size:11px}.pp-b dt{color:#6B7280}.pp-b dd{margin:0;font-weight:600;color:#14243A}

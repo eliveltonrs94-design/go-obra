@@ -185,13 +185,14 @@ window.QUANT = (function () {
   const CRON = { '01': [5, null, 0], '02': [15, '01', 1], '03': [20, '02', 1], '04': [22, '02', 0.4], '05': [15, '04', 1],
     '10': [12, '04', 0.6], '11': [12, '04', 0.6], '07': [30, '05', 1], '06': [6, '07', 0.6], '08': [20, '07', 0.9],
     '09': [16, '08', 0.5], '12': [5, '08', 1], '13': [4, '09', 1] };
-  function cronograma(m, o, inicio) {
+  function cronograma(m, o, inicio, alvoMeses) {
     const f = Math.pow(m.A / 70, 0.8);
     const t = {};
     const ordem = ['01', '02', '03', '04', '05', '10', '11', '07', '06', '08', '09', '12', '13'];
     ordem.forEach(id => { const [d, pre, lag] = CRON[id]; const dur = Math.max(2, Math.round(d * f)); const ini = pre ? t[pre].ini + Math.round(t[pre].dur * lag) : 0; t[id] = { ini, dur, fim: ini + dur }; });
-    const fim = Math.max(...Object.values(t).map(x => x.fim));
     const DM = 21;
+    if (alvoMeses) { const f0 = Math.max(...Object.values(t).map(x => x.fim)), k = alvoMeses * DM / f0; Object.values(t).forEach(x => { x.ini = Math.round(x.ini * k); x.dur = Math.max(2, Math.round(x.dur * k)); x.fim = x.ini + x.dur; }); const f1 = Math.max(...Object.values(t).map(x => x.fim)), lim = alvoMeses * DM; if (f1 > lim) Object.values(t).forEach(x => { if (x.fim > lim) { x.dur -= x.fim - lim; x.fim = lim; } }); }
+    const fim = Math.max(...Object.values(t).map(x => x.fim));
     const meses = Math.ceil(fim / DM);
     const mes = Array(meses).fill(0);
     const et0 = o.etapas.map(e => { const c = t[e.id]; for (let d = c.ini; d < c.fim; d++) mes[Math.floor(d / DM)] += e.tot / c.dur; return { ...e, ...c }; });
