@@ -489,9 +489,14 @@ function gRadios(k, items) {
 }
 function moRef(c) { return Math.round(c.m2 * (QUANT.MO_PCT[V.padrao] || 0.55)); }
 function gOrc(m, c) { return QUANT.orcar(m, Object.fromEntries(Object.entries(S.pr).map(([k, v]) => [k, numP(v)])), numP(S.pr.mo) > 0 ? 0 : moRef(c)); }
-function gParams(pd) { const g = S.g; return { area: num(g.area), compacta: g.compacta === 'sim', quartos: +g.quartos, suite: g.suite === 'sim', forro: g.forro, fund: g.fund, pd: pd || +g.pd, cob: g.cob, telha: g.telha, planta: g.planta === 'sim' ? { pe: num(g.pPe), li: num(g.pLi), jan: num(g.pJan) } : (g.plUse ? (p => p && { pe: p.pe, li: p.li, jan: p.jan })(gPlanta(+g.plUse)) : null), ...(g.plUse && g.planta !== 'sim' ? { area: (gPlanta(+g.plUse) || {}).A || num(g.area) } : {}) }; }
+function gParams(pd) { const g = S.g; return { area: num(g.area), compacta: g.compacta === 'sim', quartos: +g.quartos, suite: g.suite === 'sim', forro: g.forro, fund: g.fund, pd: pd || +g.pd, cob: g.cob, telha: g.telha, planta: g.planta === 'sim' ? { pe: num(g.pPe), li: num(g.pLi), jan: num(g.pJan) } : (g.plUse ? (p => p && { pe: p.pe, li: p.li, jan: p.jan })(gPlanta(+g.plUse)) : null), ...(g.plUse && g.planta !== 'sim' ? (u => u ? { area: u.A || num(g.area), ...(u.proj ? { quartos: u.q, suite: u.s } : {}) } : {})(gPlanta(+g.plUse)) : {}) }; }
 function gLote() { const g = S.g, tf = num(g.tf), tp = num(g.tp); return tf >= 5 && tf * tp >= 125 ? { tf, tp, bw: tf - 1.5, bd: tp - 6.5 } : null; }
-function gPlanta(op) { const g = S.g, L = gLote(); if (!L) return null; const A = Math.min(num(g.area), L.bw * L.bd); return PLANTA.gerar(A, +g.quartos, g.suite === 'sim', L.bw, L.bd, op); }
+function gOpcoes() { const g = S.g, L = gLote(); if (!L) return []; const A = Math.min(num(g.area), L.bw * L.bd), q = +g.quartos, su = g.suite === 'sim';
+  const pr = window.PROJETOS ? PROJETOS.cabem(L.tf, L.tp, A, q, su) : [];
+  return [...pr.slice(0, 1).map(p => ({ t: 'proj', p })), { t: 'gen', k: 1 }, { t: 'gen', k: 2 }, ...pr.slice(1, 3).map(p => ({ t: 'proj', p }))]; }
+function gPlanta(op) { const g = S.g, L = gLote(); if (!L) return null; const o = gOpcoes()[op - 1]; if (!o) return null;
+  if (o.t === 'proj') { const p = o.p, W = Math.max(3.3, Math.min(p.f - 1.5, 7)), D = p.A / W; return { proj: p, nome: `Projeto ESANTOS nº ${p.n}`, W, D, A: p.A, q: p.q, s: p.s, pe: Math.round(2 * (W + D) * 1.15 * 100) / 100 }; }
+  const A = Math.min(num(g.area), L.bw * L.bd); return PLANTA.gerar(A, +g.quartos, g.suite === 'sim', L.bw, L.bd, o.k); }
 function peDiff(c) { const base = gParams(); const a = QUANT.orcar(QUANT.modelo({ ...base, pd: 2.8 }), {}, 0), b = QUANT.orcar(QUANT.modelo({ ...base, pd: 3.2 }), {}, 0); return b.mat - a.mat; }
 function gModelo() { return QUANT.modelo(gParams()); }
 const numP = v => { const t = String(v ?? '').trim(); if (!t) return 0; if (t.includes(',')) return num(t); const n = /^\d+\.\d{1,2}$/.test(t) ? parseFloat(t) : num(t); return isFinite(n) ? n : 0; };
@@ -540,11 +545,12 @@ function rObra() {
       ${(() => { const L = gLote(); if (!L) return Q(9, 'Quer uma ideia de planta?', '', `<div class="note sm">Escolha o terreno na pergunta 1 para o app desenhar uma ideia de planta que cabe nele.</div>`);
         const op = +g.plOp || 0;
         if (!op) return Q(9, 'Quer uma ideia de planta?', 'Ainda não tem projeto? O app desenha uma ideia de casa que cabe no seu terreno, com as medidas de cada cômodo.', `<button class="btn" data-plop="1">Trazer uma ideia de planta</button>`);
-        const p = gPlanta(op);
-        return Q(9, `Ideia de planta · opção ${op}`, `${p.nome}. Casa de ${N(p.W, 2)} × ${N(p.D, 2)} m = <b>${N(p.A)} m²</b>.`, `<div class="pwrap">${PLANTA.svg(p, L)}</div>
-          <p class="sm mut">É uma ideia para você ter noção do espaço e calcular o material. O projeto de verdade é feito por um arquiteto ou engenheiro, com as regras da sua prefeitura.</p>
-          ${+g.plUse === op ? `<div class="note sm"><b>✓ Esta planta está sendo usada</b> no quantitativo, no orçamento e no cronograma.</div>` : `<button class="btn" data-pluse="${op}">Usar esta planta</button>`}
-          <button class="btn sec" data-plop="${op === 1 ? 2 : 1}" style="margin-top:8px">${op === 1 ? 'Gostou? Quer uma segunda opção? Ver opção 2' : 'Voltar para a opção 1'}</button>
+        const ops = gOpcoes(); if (op > ops.length) { g.plOp = '1'; } const op2 = Math.min(op, ops.length), p = gPlanta(op2), nx = op2 % ops.length + 1;
+        const fig = p.proj ? `<div class="pwrap proj"><img src="proj/p${p.proj.n}.png?v=1" alt="Planta do projeto ${p.proj.n}" loading="lazy"></div><div class="note sm"><b>Projeto real da ESANTOS.</b> Lote de ${N(p.proj.f, p.proj.f % 1 ? 2 : 0)} × ${N(p.proj.d, p.proj.d % 1 ? 1 : 0)} m · ${N(p.A, 2)} m² · ${p.q} quarto(s)${p.s ? ' (1 suíte)' : ''} · ${p.proj.b} banheiro(s). É um dos 20 projetos do pacote Minha Casa Minha Vida da ESANTOS.</div>` : `<div class="pwrap">${PLANTA.svg(p, L)}</div>`;
+        return Q(9, `Ideia de planta · opção ${op2} de ${ops.length}`, p.proj ? `${p.nome}: cabe no seu terreno.` : `${p.nome}. Casa de ${N(p.W, 2)} × ${N(p.D, 2)} m = <b>${N(p.A)} m²</b>.`, `${fig}
+          <p class="sm mut">${p.proj ? 'O quantitativo usa a área e os cômodos deste projeto.' : 'É uma ideia para você ter noção do espaço e calcular o material.'} O projeto da sua casa é feito por um arquiteto ou engenheiro, com as regras da sua prefeitura.</p>
+          ${+g.plUse === op2 ? `<div class="note sm"><b>✓ Esta planta está sendo usada</b> no quantitativo, no orçamento e no cronograma.</div>` : `<button class="btn" data-pluse="${op2}">Usar esta planta</button>`}
+          <button class="btn sec" data-plop="${nx}" style="margin-top:8px">${nx === 1 ? 'Voltar para a opção 1' : `Gostou? Quer outra opção? Ver opção ${nx}`}</button>
           <div class="fwrap"><h3 style="margin:16px 0 4px">Fachada modelo</h3><p class="sm mut" style="margin:0 0 8px">Como a frente desta casa pode ficar. Escolha o estilo:</p>${gRadios('fach', [['eco', 'Econômica', 'telhado aparente, pintura e esquadria branca'], ['premium', 'Premium', 'platibanda, ripado, pedra e esquadria preta']])}
           ${FACHADA.svg(p, { estilo: g.fach === 'premium' ? 'premium' : 'eco', cob: g.cob, telha: g.telha, pd: g.pd })}
           <p class="sm mut">${g.fach === 'premium' ? 'A premium custa mais: revestimento, platibanda e esquadria preta entram acima do padrão do CUB. O orçamento do app continua no padrão escolhido.' : 'A econômica segue o padrão das casas do Minha Casa Minha Vida e cabe no custo do CUB.'} Fachada ilustrativa: a definitiva sai do projeto.</p></div>`); })()}
