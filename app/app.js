@@ -497,9 +497,9 @@ function rObra() {
   ${roadmap(1)}`;
   view.querySelectorAll('[data-o]').forEach(el => el.addEventListener('change', () => { (S.orc[el.dataset.o] ||= {}).real = num(el.value); save(); const y = scrollY; rObra(); scrollTo(0, y); }));
 }
-function roadmap(done) {
-  const f = [['viab', 'Viabilidade', 'Quanto de casa cabe no seu dinheiro'], ['orc', 'Orçamento por etapa', 'O custo de cada fase da obra'], ['cron', 'Cronograma', 'O tempo de cada etapa'], ['med', 'Medições do banco', 'Quando o dinheiro da Caixa entra'], ['gas', 'Gastos real × previsto', 'Controle do que já saiu'], ['dia', 'Diário de obra e fotos', 'A história da sua casa, dia a dia']];
-  return `<div class="card"><h2>A ordem da sua obra no app</h2><p class="sm mut">Uma etapa leva à outra, na ordem em que a obra acontece.</p><div class="road">${f.map(([ic, t, d], i) => `<div class="st ${i > done ? 'soon' : ''}"><span class="ic">${ICO[ic]}</span><div class="n">${t}<small>${d}</small></div><span class="pill ${i > done ? 'blue' : 'ok'}">${i > done ? 'em breve' : 'pronto'}</span></div>`).join('')}</div></div>`;
+function roadmap() {
+  const f = [['viab', 'Viabilidade', 'Quanto de casa cabe no seu dinheiro'], ['orc', 'Quantitativo', 'Quanto material a sua casa leva'], ['orc', 'Orçamento por etapa', 'Quanto custa cada fase, com os preços da sua cidade'], ['cron', 'Cronograma', 'O tempo de cada etapa e quanto sai por mês'], ['med', 'Medições do banco', 'Quando o dinheiro da Caixa entra'], ['gas', 'Gastos real × previsto', 'Controle do que já saiu'], ['dia', 'Diário de obra e fotos', 'A história da sua casa, dia a dia']];
+  return `<div class="card"><h2>A ordem da sua obra no app</h2><p class="sm mut">Uma etapa leva à outra, na ordem em que a obra acontece.</p><div class="road">${f.map(([ic, t, d], i) => `<div class="st ${i ? 'lock' : ''}"><span class="ic">${ICO[ic]}</span><div class="n">${t}<small>${d}</small></div>${i ? '<span class="pill lk">🔒 Liberado após 7 dias</span>' : '<span class="pill ok">pronto</span>'}</div>`).join('')}</div></div>`;
 }
 function hello() {
   const n = primeiroNome();
