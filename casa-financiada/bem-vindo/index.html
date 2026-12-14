@@ -39,6 +39,7 @@ h1 em{font-style:normal;color:var(--gold)}
  </div>
 
  <div id="oferta">
+  <p class="doze" hidden style="margin:0 0 10px;font-size:15px;line-height:1.4;color:#DCE4EF">Você já ganhou 6 meses de grupo. No <b style="color:#E8A33D">Acompanhamento são 12 meses</b> comigo, com o meu olhar no seu caso e encontro ao vivo toda semana.</p>
   <p class="price"><s>R$697</s> &nbsp;→&nbsp; <b>R$297</b> ou 12x · só nesta página</p>
   <div class="kw" id="kw">
    <div id="kiwify-upsell-Cne1RUj" data-upsell-url="" data-downsell-url="" style="--kiwify-upsell-accept-bg:#E8A33D;--kiwify-upsell-accept-color:#1E1405">
@@ -76,5 +77,6 @@ var CHECKOUT_RESERVA="https://pay.kiwify.com.br/Cne1RUj?src=upsell"; /* oferta A
  }
 })();
 </script>
+<script>fetch("../vagas.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){if(d.grupo_aberto!==false){var e=document.querySelector(".doze");if(e)e.hidden=false}}).catch(function(){})</script>
 </body>
 </html>
