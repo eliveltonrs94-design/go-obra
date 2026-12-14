@@ -174,20 +174,32 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--gold2);outline-off
 @media(max-width:900px){.risk{grid-template-columns:repeat(2,minmax(0,1fr))}.risk::before{display:none}.hvis{order:0}.hero .hgrid{gap:22px}}
 @media(max-width:600px){.vs table,.cmp table{font-size:13.5px}.vs th,.vs td,.cmp th,.cmp td{padding:9px 6px}.risk{grid-template-columns:minmax(0,1fr)}.reels{grid-template-columns:repeat(4,72%);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}.reel{scroll-snap-align:start}.phone{width:min(230px,62vw)}.phone.vsl{width:min(330px,86vw)}.hvis:has(.vsl){order:-1}.chip{font-size:12px}.chip.who{left:-4px}.chip.ok{right:-4px}.hero h1{font-size:31px}}
 
-/* bonus 3: grupo de duvidas */
-.grp .wrap{max-width:880px}
+/* bonus 1: grupo de duvidas */
+.grp{background:radial-gradient(700px 420px at 10% 0,rgba(232,163,61,.22),transparent 65%),linear-gradient(160deg,#0B1524,var(--navy) 60%,#1E3452);color:#F3F0E8}
+.grp>.wrap:first-child{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(28px,5vw,64px);align-items:center}
+.grp h2{color:#fff}.grp h2 b{color:var(--gold)}.grp .lead{color:#DCE4EF}
 .grp .tag{display:inline-block;background:var(--gold);color:#1E1405;font:700 13px Inter;letter-spacing:.12em;text-transform:uppercase;padding:7px 14px;border-radius:99px}
 .grp .gfree{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
-.grp .gfree div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-.grp .gfree b{display:block;font-family:"Space Grotesk";font-size:19px;color:var(--navy);line-height:1.15}
-.grp .gfree span{display:block;font-size:14px;color:var(--soft);margin-top:4px}
-.grp .dif{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 20px}
+.grp .gfree div{background:rgba(255,255,255,.06);border:1px solid rgba(232,163,61,.35);border-radius:12px;padding:12px 14px}
+.grp .gfree b{display:block;font-family:"Space Grotesk";font-size:19px;color:var(--gold);line-height:1.15}
+.grp .gfree span{display:block;font-size:14px;color:#DCE4EF;margin-top:4px}
+.grp .gnote{margin:0 0 18px;font-size:15.5px;color:#C9D3E2}.grp .gnote b{color:#fff}
+.grp .gchat{background:#0B141A;border-radius:22px;padding:0 0 12px;box-shadow:0 30px 70px -30px rgba(0,0,0,.8);border:1px solid rgba(255,255,255,.08);overflow:hidden}
+.grp .gchat-h{display:flex;gap:10px;align-items:center;background:#1F2C34;padding:12px 14px;margin-bottom:10px}
+.grp .gchat-h img{border-radius:50%;object-fit:cover}
+.grp .gchat-h b{display:block;font-size:15px;color:#E9EDEF}.grp .gchat-h span{font-size:12.5px;color:#8696A0}
+.grp .m{max-width:86%;margin:6px 12px;padding:8px 11px;border-radius:10px;font-size:14px;line-height:1.4;color:#E9EDEF}
+.grp .m.q{background:#202C33}.grp .m.a{background:#005C4B;margin-left:auto}
+.grp .m.a b{display:block;font-size:12.5px;color:#7FE3C8;margin-bottom:2px}
+.grp .gchat small{display:block;text-align:center;font-size:11.5px;color:#8696A0;margin-top:8px}
+.grp .dif{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:26px}
 .grp .dif>div{border-radius:14px;padding:14px 16px}
 .grp .dif em{display:block;font:700 11.5px Inter;letter-spacing:.12em;text-transform:uppercase;font-style:normal;margin-bottom:4px}
 .grp .dif b{display:block;font:700 17px/1.2 "Space Grotesk";margin-bottom:6px}
 .grp .dif ul{margin:0;padding-left:18px;font-size:14.5px}
-.grp .dif .g{background:#fff;border:2px solid var(--gold)}.grp .dif .g em{color:#A4650F}
-.grp .dif .a{background:#fff;border:1px dashed #B9C3D3;color:#3A4558}.grp .dif .a em{color:var(--soft)}
+.grp .dif .g{background:rgba(232,163,61,.12);border:2px solid var(--gold)}.grp .dif .g em{color:var(--gold)}
+.grp .dif .a{background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.3);color:#C9D3E2}.grp .dif .a em{color:#8FA0B8}
+@media(max-width:820px){.grp>.wrap:first-child{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){.grp .gfree,.grp .dif{grid-template-columns:1fr}}
 /* bonus 1: App do Metodo */
 .appb{background:radial-gradient(700px 420px at 90% 10%,rgba(232,163,61,.16),transparent 65%),linear-gradient(160deg,#0B1524,var(--navy) 60%,#1E3452);color:#F3F0E8}
@@ -344,12 +356,12 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--gold2);outline-off
    <p class="kicker rv">2027: R$144,5 bilhões do FGTS para habitação</p>
    <h1 class="rv">2027 vai ser <b>mais um ano de aluguel</b>, ou o ano da sua casa própria?</h1>
    <p class="lead rv">O dinheiro para habitação em 2027 já está aprovado. O que segura a maioria das famílias no aluguel é não saber por onde começar e o medo de a obra parar no meio. Eu te mostro as 11 etapas para construir sua casa financiada com segurança, do terreno à averbação.</p>
-   <a class="bteaser rv" href="#app"><i>🎁</i><span><small>Não saia antes de ver o bônus</small><b>Só o bônus nº 1 já vale o valor do curso</b><em>No fim da página tem o App do Método, exclusivo de quem entra no lançamento. Ver o bônus ↓</em></span></a>
+   <a class="bteaser rv" href="#grupo"><i>💬</i><span><small>Bônus nº 1 · só para as 100 primeiras pessoas</small><b>6 meses de grupo para tirar as suas dúvidas comigo</b><em>Você estuda pelo curso e pergunta direto a quem conduz obras financiadas todos os dias. E ainda leva o App do Método (bônus nº 2). Ver os bônus ↓</em></span></a>
    <p class="lossline rv">Um único erro na obra financiada pode custar de <b>R$5 mil a R$15 mil</b>. O método, em 48 aulas gravadas, que te ensina a evitar sai por:</p>
    <div class="price rv"><s>R$378</s><strong><small>12x</small> R$20,37</strong><span>ou R$197 à vista no Pix<br>preço de lançamento</span></div>
    <a class="btn pulse rv cta" href="https://pay.kiwify.com.br/axlUjGp?src=pagina-cfss">Quero sair do aluguel em 2027</a>
    <p class="riskline rv"><b style="color:#2F9E68">Garantia de 7 dias:</b> entre, assista e teste. Não gostou, pede o reembolso de 100% na própria Kiwify.</p>
-   <ul class="seals rv"><li>Risco zero: 7 dias para testar</li><li>Para quem vai começar ou já começou</li><li>Planilha e kits liberados na hora</li><li>48 aulas gravadas, assista no seu ritmo</li></ul>
+   <ul class="seals rv"><li>Grupo de dúvidas comigo por 6 meses (100 primeiras)</li><li>Risco zero: 7 dias para testar</li><li>Para quem vai começar ou já começou</li><li>Planilha e kits liberados na hora</li><li>48 aulas gravadas, assista no seu ritmo</li></ul>
   </div>
   <div class="hvis">
    <div class="phone vsl"><video id="vsl" src="v/vsl.mp4" poster="v/vsl.jpg" autoplay muted playsinline preload="auto" aria-label="Vídeo: eu acabei de entregar essa casa"></video><button id="vslsom" type="button">🔊 Toque para assistir com som</button></div>
@@ -368,6 +380,37 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--gold2);outline-off
   </div>
   <p class="lead rv" style="margin-top:22px">Um único erro desses na obra custa milhares de reais. O que você aprende aqui, na ordem certa e com a conta na mão, vale muito mais que os R$197 do curso.</p>
   <div class="zero rv"><i>✓</i><span>Você não perde nada: entra, assiste, usa a planilha e os modelos. Se não gostar, pede o reembolso na própria plataforma em até 7 dias e recebe tudo de volta.</span></div>
+ </div>
+</section>
+
+<section class="band grp" id="grupo">
+ <div class="wrap">
+  <div>
+   <span class="tag rv">Bônus nº 1 · só para as 100 primeiras pessoas</span>
+   <h2 class="rv">O maior bônus: <b>6 meses de grupo</b> para tirar as suas dúvidas comigo</h2>
+   <p class="lead rv">Muita gente assiste a parte das aulas e resolve o resto no grupo, perguntando a quem fez o curso. É isso que você leva: acesso direto a quem conduz obras financiadas pela Caixa todos os dias. O processo de financiamento leva de 2 a 3 meses, e é nele que as dúvidas aparecem: documento, simulação, avaliação, contrato, medição. Você não fica sozinho quando travar.</p>
+   <div class="gfree rv">
+    <div><b>6 meses</b><span>de grupo, contados da sua compra</span></div>
+    <div><b>Todo dia útil</b><span>eu respondo as dúvidas do grupo</span></div>
+    <div><b>Do crédito à averbação</b><span>tudo sobre o financiamento da sua casa</span></div>
+   </div>
+   <p class="gnote rv"><b>Só para as 100 primeiras pessoas que entrarem no curso.</b> Depois disso, quem comprar o curso não leva o grupo: ele passa a ser vendido à parte.</p>
+   <a class="btn cta rv" href="https://pay.kiwify.com.br/axlUjGp?src=pagina-cfss-grupo">Quero o curso com a minha vaga no grupo</a>
+  </div>
+  <div class="gvis rv">
+   <div class="gchat" aria-label="Exemplo ilustrativo de conversa no grupo">
+    <div class="gchat-h"><img src="autor.jpg" alt="" width="38" height="38"><span><b>Dúvidas do Financiamento</b>Eng. Elivelton e alunos do Método</span></div>
+    <div class="m q">A Caixa pediu a PCI de novo. O que eu confiro antes de reenviar?</div>
+    <div class="m a"><b>Eng. Elivelton</b>Confere se o orçamento bate com o cronograma etapa por etapa e se o total fecha com o valor da avaliação. A aula 8.2 mostra o passo a passo.</div>
+    <div class="m q">Meu terreno é de contrato de gaveta. Dá para financiar a construção?</div>
+    <div class="m a"><b>Eng. Elivelton</b>Primeiro o terreno precisa estar no seu nome na matrícula. Te explico o caminho aqui no grupo.</div>
+    <small>Exemplo ilustrativo de como o grupo funciona</small>
+   </div>
+  </div>
+ </div>
+ <div class="wrap dif rv">
+  <div class="g"><em>Bônus nº 1 · grupo de dúvidas</em><b>Para as dúvidas do processo</b><ul><li>Perguntas sobre o financiamento, da simulação à averbação</li><li>Respostas no grupo, todo dia útil</li><li>6 meses, para as 100 primeiras pessoas</li></ul></div>
+  <div class="a"><em>Acompanhamento 12 meses · à parte</em><b>Para quem quer o meu olhar no seu caso</b><ul><li>Eu olho os seus documentos, orçamento e medições</li><li>Encontro ao vivo toda semana</li><li>12 meses, do terreno às chaves</li></ul></div>
  </div>
 </section>
 
@@ -478,7 +521,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--gold2);outline-off
 <section class="band appb" id="app">
  <div class="wrap">
   <div>
-   <span class="tag rv">Bônus nº 1 · só no lançamento</span>
+   <span class="tag rv">Bônus nº 2 · só no lançamento</span>
    <h2 class="rv">App do Método: da conta da casa ao <b>orçamento e cronograma</b>, no seu celular</h2>
    <p class="lead rv">Primeiro o app diz quanto de casa cabe no seu dinheiro. Depois ele monta a sua casa: calcula o material de cada etapa, faz o orçamento com os preços da sua cidade e mostra quanto tempo a obra leva e quanto sai do seu bolso em cada mês.</p>
    <ul class="feat">
@@ -489,7 +532,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--gold2);outline-off
     <li class="rv"><i>5</i><div><b>Quanto custa a sua casa</b><span>O orçamento de cada etapa, com material e mão de obra separados, pelos preços da sua cidade, e os itens que mais pesam no seu bolso.</span></div></li>
     <li class="rv"><i>6</i><div><b>Quanto tempo leva e quanto sai por mês</b><span>O cronograma da obra e o mês mais pesado, para você se preparar antes de cada etapa.</span></div></li>
    </ul>
-   <div class="b2 rv"><span>+ Bônus nº 2</span><b>8 formas de economizar até R$ 20 mil na sua obra</b><em>As contas feitas numa casa de verdade, de 92 m², com o valor de cada forma. Em PDF.</em></div>
+   <div class="b2 rv"><span>+ Bônus nº 3</span><b>8 formas de economizar até R$ 20 mil na sua obra</b><em>As contas feitas numa casa de verdade, de 92 m², com o valor de cada forma. Em PDF.</em></div>
    <div class="free rv">
     <div><b>R$ 0</b><span>Você não paga nada pelo app</span></div>
     <div><b>Sem assinatura</b><span>Nenhuma mensalidade para quem entra agora</span></div>
@@ -507,26 +550,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--gold2);outline-off
    <a class="btn cta rv" href="https://pay.kiwify.com.br/axlUjGp?src=pagina-cfss-app">Quero o curso com o app de bônus</a>
    <p class="fine">Os números do app são estimativas de referência para a viabilidade. A simulação e a avaliação da Caixa confirmam os valores do seu caso.</p>
   </div>
-  <div class="vis rv"><div class="ph"><span class="seal">Bônus<br>nº 1</span><video src="v/app-demo.mp4" poster="v/app-demo.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Demonstração do App do Método"></video></div></div>
- </div>
-</section>
-
-<section class="band sand grp" id="grupo">
- <div class="wrap">
-  <span class="tag rv">Bônus nº 3 · só para as 100 primeiras pessoas</span>
-  <h2 class="rv">Grupo de Dúvidas do Financiamento: <b>6 meses</b> para perguntar a quem faz isso todo dia</h2>
-  <p class="lead rv">O processo de financiamento leva de 2 a 3 meses, e é nele que as dúvidas aparecem: documento, simulação, avaliação, contrato, medição. No grupo você pergunta e eu respondo, com a prática de quem conduz obras financiadas pela Caixa todos os dias. Você estuda pelo curso e não fica sozinho quando travar.</p>
-  <div class="gfree rv">
-   <div><b>6 meses</b><span>de grupo, contados da sua compra</span></div>
-   <div><b>Todo dia útil</b><span>respondo as dúvidas do grupo uma vez por dia</span></div>
-   <div><b>Do crédito à averbação</b><span>tudo sobre o financiamento da sua casa</span></div>
-  </div>
-  <p class="soft rv" style="margin:0 0 18px"><b>Só para as 100 primeiras pessoas que entrarem no curso.</b> Depois disso, quem comprar o curso não leva o grupo: ele passa a ser vendido à parte.</p>
-  <div class="dif rv">
-   <div class="g"><em>Bônus nº 3 · grupo de dúvidas</em><b>Para as dúvidas do processo</b><ul><li>Perguntas sobre o financiamento, da simulação à averbação</li><li>Respostas no grupo, uma vez por dia útil</li><li>6 meses, para as 100 primeiras pessoas</li></ul></div>
-   <div class="a"><em>Acompanhamento 12 meses · à parte</em><b>Para quem quer o meu olhar no seu caso</b><ul><li>Eu olho os seus documentos, orçamento e medições</li><li>Encontro ao vivo toda semana</li><li>12 meses, do terreno às chaves</li></ul></div>
-  </div>
-  <a class="btn cta rv" href="https://pay.kiwify.com.br/axlUjGp?src=pagina-cfss-grupo">Quero o curso com a minha vaga no grupo</a>
+  <div class="vis rv"><div class="ph"><span class="seal">Bônus<br>nº 2</span><video src="v/app-demo.mp4" poster="v/app-demo.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Demonstração do App do Método"></video></div></div>
  </div>
 </section>
 
@@ -608,6 +632,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--gold2);outline-off
  <div class="offer">
   <h2>Preço de lançamento</h2>
   <ul id="offerlist"></ul>
+  <p style="margin:6px 0 14px;padding:10px 14px;border-radius:12px;background:rgba(232,163,61,.14);border:1.5px solid var(--gold);font-size:15px;color:var(--ink)">💬 <b>Bônus nº 1:</b> 6 meses de grupo para tirar as suas dúvidas comigo, só para as 100 primeiras pessoas.</p>
   <p class="lossline">Um único erro na entrada, na taxa de medição ou no INSS custa de R$5 mil a R$15 mil.</p>
   <div class="price"><s>R$378</s><strong><small>12x</small> R$20,37</strong><span>ou R$197 à vista no Pix</span></div>
   <a class="btn cta" id="buy" href="https://pay.kiwify.com.br/axlUjGp?src=pagina-cfss">Quero o curso por R$197</a>
@@ -652,7 +677,7 @@ const pains=[["O valor do terreno entra no financiamento?","Aulas 2.2 e 6.1: com
 document.getElementById('pains').innerHTML=pains.map(p=>`<div class="pain"><q>${p[0]}</q>${p[1]}</div>`).join('');
 const mods=[["Comece aqui",["O mapa da jornada","Quem vai te guiar"]],["Fundamentos",["De onde vem o dinheiro","Os 3 caminhos: MCMV, Pró-cotista e SBPE","Quem pode financiar","Os mitos que travam"]],["Onde você se encaixa",["As faixas do MCMV e o seu enquadramento","Sua modalidade: com ou sem terreno","Sua renda: o que conta e o que derruba"]],["Simulação",["Faça a sua simulação","Como ler o resultado","PRICE × SAC","Quando a renda trava a parcela"]],["Quanto custa de verdade",["O mapa dos custos","Antes, durante e no fim da obra","Sua planilha de custo total"]],["Aprovação de crédito",["Aprovação","Sinais de alerta","Perguntas antes de assinar"]],["Terreno",["Não tenho, já tenho ou lote financiado","O que a Caixa exige do terreno","Antes de comprar","Contrato e preço"]],["Projeto",["Projeto dentro do orçamento","Valorizar o imóvel"]],["Prefeitura e PCI",["Prefeitura e alvará","O que é a PCI"]],["Assinatura e início da obra",["Engenharia e laudo","Formulários e conformidade","Assinatura, ITBI e registro","Início da obra"]],["Liberação do dinheiro",["Como o dinheiro é liberado","O que trava uma liberação"]],["Execução da obra",["Quem faz o quê","Como contratar a obra","Acompanhando a obra","O que não pode durante a obra"]],["Encerramento",["Do fim da obra à averbação","Começa a parcela"]],["Extras",["Estudo de caso: a mesma casa em 8 simulações","Gestão de obra com IA"]]];
 document.getElementById('mods').innerHTML=mods.map((m,i)=>`<div class="mod${i===8?' pci':''}"><h3><span>${i<13?'Módulo '+i:'Bônus'}</span>${m[0]}</h3><ul>${m[1].map(a=>`<li>${a}</li>`).join('')}</ul></div>`).join('');
-const stack=[["Curso Método Construção Financiada","48 aulas curtas das 11 etapas, gravadas, com o checklist de cada módulo",197],["App do Método (bônus nº 1, só no lançamento)","Viabilidade, INSS da obra, quantitativo, orçamento com os preços da sua cidade e cronograma, no celular","app"],["8 formas de economizar até R$ 20 mil na sua obra (bônus nº 2)","PDF com as contas feitas numa casa de 92 m²",0],["Grupo de Dúvidas do Financiamento por 6 meses (bônus nº 3)","Só para as 100 primeiras pessoas: pergunte tudo sobre o financiamento da sua casa","grupo"],["Planilha GO + 3 aulas de uso","Orçamento, cronograma, caixa e medições, com o exemplo de 79 m²",97],["Kit Sem Susto","Checklist das 11 etapas, planilha de custo total, guia das medições, perguntas para o construtor",37],["Kit de contratação","Contrato de empreita por etapas, recibos, proposta e relatório semanal (Word)",47],["Obra do zero à averbação","Uma casa de 79 m² do início ao fim, com custo, caixa e medições",0]];
+const stack=[["Curso Método Construção Financiada","48 aulas curtas das 11 etapas, gravadas, com o checklist de cada módulo",197],["Grupo de Dúvidas do Financiamento por 6 meses (bônus nº 1)","Só para as 100 primeiras pessoas: pergunte direto a mim tudo sobre o financiamento da sua casa","grupo"],["App do Método (bônus nº 2, só no lançamento)","Viabilidade, INSS da obra, quantitativo, orçamento com os preços da sua cidade e cronograma, no celular","app"],["8 formas de economizar até R$ 20 mil na sua obra (bônus nº 3)","PDF com as contas feitas numa casa de 92 m²",0],["Planilha GO + 3 aulas de uso","Orçamento, cronograma, caixa e medições, com o exemplo de 79 m²",97],["Kit Sem Susto","Checklist das 11 etapas, planilha de custo total, guia das medições, perguntas para o construtor",37],["Kit de contratação","Contrato de empreita por etapas, recibos, proposta e relatório semanal (Word)",47],["Obra do zero à averbação","Uma casa de 79 m² do início ao fim, com custo, caixa e medições",0]];
 document.getElementById('stack').innerHTML=stack.map(s=>`<div class="item"><div><b>${s[0]}</b><p>${s[1]}</p></div>${s[2]==='app'?'<s style="text-decoration:none;color:var(--gold);font-weight:700">exclusivo</s>':s[2]==='grupo'?'<s style="text-decoration:none;color:var(--gold);font-weight:700">100 vagas</s>':s[2]?`<s>R$${s[2]}</s>`:'<s>bônus</s>'}</div>`).join('');
 document.getElementById('offerlist').innerHTML=stack.map(s=>`<li>${s[0]}</li>`).join('')+'<li>Garantia de 7 dias</li>';
 const faq=[["Ainda não sei nada sobre construir financiado. É para mim?","É o melhor momento para entrar. O curso começa do zero, no perfil de crédito e na simulação, antes de você gastar com terreno, projeto ou construtor."],["E se eu entrar e não gostar?","Você não perde nada. Em até 7 dias pede o reembolso na própria plataforma (Kiwify) e recebe 100% de volta, sem precisar explicar o motivo."],["Funciona para MCMV, Pró-cotista e SBPE?","Sim. As etapas são as mesmas; onde a regra muda entre as linhas, a aula mostra a diferença."],["Já comecei o processo. Ainda serve?","Serve. Você entra na etapa em que está e usa a planilha e os modelos dali em diante. Os módulos de obra, medições, entrega e averbação são os que mais ajudam quem já assinou."],["Sou leigo. Vou entender?","O curso foi feito para quem vai construir a própria casa, não para engenheiros. Cada termo técnico é explicado com exemplo."],["As aulas são gravadas?","Sim. São 48 aulas curtas na área de membros: você assiste no seu ritmo e volta nelas em cada etapa da obra."],["Posso tirar dúvidas?","Sim. As 100 primeiras pessoas ganham 6 meses no Grupo de Dúvidas do Financiamento, onde eu respondo as perguntas sobre o processo uma vez por dia útil. Se você quer que eu olhe os documentos, o orçamento e as medições do seu caso, com encontro ao vivo toda semana por 12 meses, existe o Acompanhamento, oferecido à parte logo depois da compra."],["Ainda tem vaga no grupo?","Se o grupo ainda aparece nesta página, a sua vaga está garantida. Quando as 100 vagas acabarem, ele sai da oferta e passa a ser vendido à parte."],["Preciso de Excel?","A Planilha GO funciona no Excel e também abre no Google Planilhas."],["Por quanto tempo tenho acesso?","Acesso às aulas, à planilha e aos modelos por 1 ano, com as atualizações de regras nesse período."],["Como recebo?","Na hora da compra você recebe o acesso por e-mail. A planilha e os kits já ficam liberados, e as aulas entram na área de membros até 11/01. O link do grupo de dúvidas fica na área de membros, na aula de boas-vindas."]];
