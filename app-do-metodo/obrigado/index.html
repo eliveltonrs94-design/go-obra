@@ -41,7 +41,7 @@ p{margin:0 0 1em}
 #ofr.on{opacity:1;pointer-events:auto}
 .wait{font-size:14px;color:var(--mute);margin:0 0 12px}
 </style>
-<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");fbq("init","439428815263584");fbq("track","PageView");fbq("track","ViewContent",{content_name:"Upsell Método pós-app",value:157,currency:"BRL"});</script>
+<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");fbq("init","439428815263584");fbq("track","PageView");fbq("track","ViewContent",{content_name:"Upsell Método pós-app",value:97,currency:"BRL"});</script>
 </head>
 <body>
 <div class="wrap">
@@ -55,16 +55,17 @@ p{margin:0 0 1em}
  <p class="wait" id="wait">A condição especial aparece logo abaixo do vídeo.</p>
 
  <div class="offer" id="ofr">
-  <h2>Só para quem já tem o app: o curso completo por R$157</h2>
+  <h2>Só para quem já tem o app: o curso completo + 6 meses de grupo comigo por R$97</h2>
   <p class="why">Você já deu o primeiro passo com o app. O Método Construção Financiada te leva do terreno às chaves, etapa por etapa.</p>
   <ul>
    <li>48 aulas gravadas: as 11 etapas da obra financiada pela Caixa</li>
    <li>Planilha de gestão da obra e modelos de contrato</li>
    <li>Como passar pela medição do banco sem atrasar a obra</li>
+   <li>6 meses no grupo de dúvidas comigo, incluso só nesta oferta (fora daqui ele sai por R$67 à parte)</li>
    <li>O seu app continua seu, agora com o curso por trás de cada número</li>
   </ul>
-  <div class="pr"><s>R$197</s><b>R$157</b><span>ou 12x de R$16,24 no cartão</span></div>
-  <a class="btn" data-up="aceitar" href="https://pay.kiwify.com.br/HRhpmFk?src=upsell-app47">Sim, quero o curso por R$157</a>
+  <div class="pr"><s>R$264</s><b>R$97</b><span>ou 12x de R$10,03 no cartão</span></div>
+  <a class="btn" data-up="aceitar" href="https://pay.kiwify.com.br/HRhpmFk?src=upsell-app47">Sim, quero o curso e o grupo por R$97</a>
   <a class="skip" data-up="recusar" href="#">Não, obrigado. Quero só o app</a>
   <p class="gar">7 dias de garantia. Condição válida só nesta página, logo após a compra do app.</p>
  </div>
@@ -80,7 +81,7 @@ p{margin:0 0 1em}
  v.addEventListener("ended",function(){show();try{fbq("trackCustom","VSLFim",{local:"upsell-app47"})}catch(e){}});
  var q=location.search.slice(1),tok=new URLSearchParams(location.search).get("token");
  var a=document.querySelector('[data-up="aceitar"]'),n=document.querySelector('[data-up="recusar"]');
- a.addEventListener("click",function(){try{fbq("track","InitiateCheckout",{content_name:"Método pós-app",value:157,currency:"BRL"})}catch(e){}});
+ a.addEventListener("click",function(){try{fbq("track","InitiateCheckout",{content_name:"Método pós-app",value:97,currency:"BRL"})}catch(e){}});
  if(!tok){
   if(q)a.href+="&"+q;
   n.addEventListener("click",function(e){e.preventDefault();n.textContent="Tudo certo! O acesso ao app está no seu e-mail.";n.style.textDecoration="none"});
@@ -88,7 +89,7 @@ p{margin:0 0 1em}
  }
  var box=document.createElement("div");box.id="kiwify-upsell-HRhpmFk";box.setAttribute("data-upsell-url","https://eliveltonrs94-design.github.io/go-obra/casa-financiada/bem-vindo/");box.setAttribute("data-downsell-url","");box.setAttribute("style","--kiwify-upsell-accept-bg:#E8A33D;--kiwify-upsell-accept-color:#1E1405");
  box.innerHTML='<button class="btn" style="border:0;cursor:pointer" id="kiwify-upsell-trigger-HRhpmFk">'+a.textContent+'</button><div class="skip" style="cursor:pointer" id="kiwify-upsell-cancel-trigger-HRhpmFk">'+n.textContent+'</div>';
- box.querySelector("button").addEventListener("click",function(){try{fbq("track","InitiateCheckout",{content_name:"Método pós-app",value:157,currency:"BRL"})}catch(e){}});
+ box.querySelector("button").addEventListener("click",function(){try{fbq("track","InitiateCheckout",{content_name:"Método pós-app",value:97,currency:"BRL"})}catch(e){}});
  a.parentNode.replaceChild(box,a);n.remove();
  var sc=document.createElement("script");sc.src="https://snippets.kiwify.com/upsell-v2/upsell.min.js";document.body.appendChild(sc);
 })();
