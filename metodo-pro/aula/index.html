@@ -357,7 +357,7 @@ if(ja||/[?&]oferta=1/.test(location.search))revela();
 // Player do VTurb: usa a função própria de mostrar elementos escondidos
 const sp=document.querySelector('vturb-smartplayer');
 if(sp){sp.addEventListener('player:ready',()=>{try{sp.displayHiddenElements(OFERTA_EM,['.esconder'],{persist:true})}catch(e){}});
- const t=setInterval(()=>{try{const v=sp.video||sp.querySelector('video');if(v&&v.currentTime>=OFERTA_EM){revela();clearInterval(t)}}catch(e){}},2000);}
+ const t=setInterval(()=>{try{if(!sp.inSmartAutoPlay&&Number(sp.currentTime)>=OFERTA_EM){revela();clearInterval(t)}}catch(e){}},2000);}
 // Vídeo comum (teste)
 const v=document.getElementById('vsl');
 if(v){v.addEventListener('timeupdate',()=>{if(v.currentTime>=OFERTA_EM)revela()});if(!v.getAttribute('src'))v.closest('.vid').insertAdjacentHTML('beforeend','<p style="padding:40px 16px;color:#A9B6CA">Vídeo da aula em breve.</p>');}
