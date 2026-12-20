@@ -282,18 +282,18 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--gold2);outline-off
 <section class="hero" style="padding-bottom:40px">
  <div class="wrap center">
   <p class="kicker">Aula para engenheiros, arquitetos, técnicos em edificações e construtores</p>
-  <h1 style="max-width:19em;margin-inline:auto">Como cobrar de <b>3% a 30%</b> de cada obra financiada pela Caixa, do atendimento às chaves</h1>
+  <h1 style="max-width:19em;margin-inline:auto">Como transformar o que você já sabe em <b>novos clientes e obras</b> em 2027</h1>
   <p class="lead" style="margin-inline:auto">Assista até o fim, com som. No final eu mostro como entrar na turma fundadora do PRO.</p>
   <div class="vid" id="vslbox">
    <vturb-smartplayer id="vid-6b27368e29914b6687577a7b" style="display:block;margin:0 auto;width:100%;max-width:400px;"><div class="vturb-player-placeholder" style="position:relative;width:100%;padding:177.7777777777777% 0 0;z-index:0;background-color:black;"></div></vturb-smartplayer>
    <script type="text/javascript">var s=document.createElement("script");s.src="https://scripts.converteai.net/5fe369eb-d6a6-4207-ae8d-051522ba7628/players/6b27368e29914b6687577a7b/v4/player.js",s.async=!0,document.head.appendChild(s);</script>
   </div>
-  <p class="fine" style="color:var(--mute)">Ative o som. A aula tem cerca de 25 minutos.</p>
+  <p class="fine" style="color:var(--mute)">Ative o som. A aula tem cerca de 22 minutos.</p>
   <div class="nesta"><p class="nk">Nesta aula você vai ver</p><ol>
-   <li><b>Por que tanto profissional fica só no projeto</b> e deixa o dinheiro da obra para outro.</li>
-   <li><b>Onde estão os clientes</b> que acham que não conseguem financiar e só precisam de quem conduza.</li>
-   <li><b>O caminho na Caixa</b>: viabilidade, aprovação e documentos, sem travar em exigência.</li>
-   <li><b>Quanto cobrar em cada nível</b>, da assessoria de 3% à obra completa por medição.</li>
+   <li><b>Encontrar</b>: onde estão as famílias que acham que não conseguem financiar e só precisam de quem conduza.</li>
+   <li><b>Viabilizar</b>: como transformar a renda e o terreno da família em uma obra que fecha a conta.</li>
+   <li><b>Aprovar</b>: o caminho na Caixa, sem travar em exigência.</li>
+   <li><b>Executar</b>: conduzir a obra por medição até as chaves.</li>
   </ol></div>
  </div>
 </section>
@@ -329,7 +329,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--gold2);outline-off
   <img src="autor-obra.jpg" alt="Eng. Civil Elivelton Santos na obra" loading="lazy">
   <div>
    <h2>Quem ensina</h2>
-   <p>Elivelton Santos, engenheiro civil, dono da ESANTOS Engenharia e Arquitetura. Há mais de 10 anos conduz obras financiadas pela Caixa, do primeiro atendimento à casa averbada.</p>
+   <p>Elivelton Santos, engenheiro civil, dono da ESANTOS Engenharia e Arquitetura. Conduz obras financiadas pela Caixa, do primeiro atendimento à casa averbada.</p>
    <div class="nums"><div><b>Dezenas</b><span>de obras financiadas</span></div><div><b>+100</b><span>processos conduzidos</span></div><div><b>R$10 mi</b><span>em operações</span></div></div>
   </div>
  </div>
@@ -356,8 +356,9 @@ let ja=false;try{ja=localStorage.getItem(KEY)==='1'}catch(e){}
 if(ja||/[?&]oferta=1/.test(location.search))revela();
 // Player do VTurb: usa a função própria de mostrar elementos escondidos
 const sp=document.querySelector('vturb-smartplayer');
-if(sp){sp.addEventListener('player:ready',()=>{try{sp.displayHiddenElements(OFERTA_EM,['.esconder'],{persist:true})}catch(e){}});
- const t=setInterval(()=>{try{if(!sp.inSmartAutoPlay&&Number(sp.currentTime)>=OFERTA_EM){revela();clearInterval(t)}}catch(e){}},2000);}
+document.addEventListener('player:ready',e=>{const p=(e.detail&&e.detail.player)||document.querySelector('vturb-smartplayer');try{p.displayHiddenElements(OFERTA_EM,['.esconder'],{persist:true})}catch(_){}});
+if(sp){
+ const t=setInterval(()=>{try{if(!sp.inSmartAutoPlay&&!sp.inResume&&Number(sp.currentTime)>=OFERTA_EM){revela();clearInterval(t)}}catch(e){}},2000);}
 // Vídeo comum (teste)
 const v=document.getElementById('vsl');
 if(v){v.addEventListener('timeupdate',()=>{if(v.currentTime>=OFERTA_EM)revela()});if(!v.getAttribute('src'))v.closest('.vid').insertAdjacentHTML('beforeend','<p style="padding:40px 16px;color:#A9B6CA">Vídeo da aula em breve.</p>');}
