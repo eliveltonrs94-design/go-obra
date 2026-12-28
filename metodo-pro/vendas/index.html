@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 é o ano da construção financiada · Método Construção Financiada PRO</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Para engenheiros, arquitetos, técnicos e construtores: como conduzir obras financiadas pela Caixa do crédito à chave e ganhar de várias formas com a mesma obra em 2027.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE engenheiro que já conduziu 40 obras financiadas falando com quem vai construir: direto, honesto, sem promessa milagrosa
+   IDEA a ficha de acompanhamento da obra: uma linha de 11 etapas que a pessoa vai riscando, do terreno à matrícula averbada
+   PICTURE a linha das 11 etapas como um cartão de obra, com a etapa atual marcada e a PCI em destaque
+   COLOUR identidade do Método: azul-marinho #14243A, papel #FFFDF8, âmbar #E8A33D como única luz, verde só para "feito"
+   TYPE Space Grotesk 700 + Inter
+   LAYOUT laptop: título e preço à esquerda, cartão das etapas à direita; celular: título, cartão, preço; seções alternam marinho e papel, barra fixa de compra */
+:root{--navy:#14243A;--deep:#0D1828;--edge:#2A3D5C;--gold:#E8A33D;--gold2:#F4C36E;--paper:#FFFDF8;--sand:#F3EEE3;--ink:#14243A;--soft:#5A6577;--mute:#A9B6CA;--ok:#2F9E68;--line:#E4DCCB;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:12px}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:78px;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.06;letter-spacing:-.02em;margin:0 0 .45em;text-wrap:balance}
+h1{font-size:clamp(34px,4vw,52px)}
+h2{font-size:clamp(28px,3.4vw,44px)}
+h3{font-size:20px;letter-spacing:-.01em}
+p{margin:0 0 1em}
+img{max-width:100%;display:block}
+.wrap{max-width:1180px;margin:0 auto}
+.band{padding:clamp(52px,7vw,100px) max(5vw,16px)}
+.dark{background:var(--navy);color:#F3F0E8}
+.dark .soft,.dark .lead{color:var(--mute)}
+.sand{background:var(--sand)}
+.lead{font-size:clamp(17px,1.5vw,20px);color:var(--soft);max-width:40em}
+.soft{color:var(--soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:58px;padding:0 30px;border-radius:12px;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1E1405;font:700 19px "Space Grotesk",sans-serif;text-decoration:none;text-align:center;box-shadow:0 10px 26px -10px rgba(232,163,61,.7);transition:transform .15s}
+.btn::after{content:"→"}
+.btn:hover{transform:translateY(-1px)}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.seals{display:flex;flex-wrap:wrap;gap:6px 18px;margin:16px 0 0;padding:0;list-style:none;font-size:14px;color:var(--mute)}
+.seals li{padding-left:20px;position:relative}
+.seals li::before{content:"";position:absolute;left:2px;top:6px;width:10px;height:5px;border-left:2px solid var(--ok);border-bottom:2px solid var(--ok);transform:rotate(-45deg)}
+.notice{background:var(--gold);color:#1E1405;text-align:center;font:600 14px Inter,sans-serif;padding:9px 16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:16px max(5vw,16px);background:var(--navy);color:#F3F0E8}
+.brand{display:flex;align-items:center;gap:10px;font:700 19px "Space Grotesk"}
+.brand i{width:30px;height:30px;border-radius:8px;background:var(--gold);display:grid;place-items:center;color:#1E1405;font:700 13px "Space Grotesk";font-style:normal}
+.top span{font-size:14px;color:var(--mute)}
+.hero{background:radial-gradient(800px 420px at 85% 20%,rgba(232,163,61,.13),transparent 65%),var(--navy);color:#F3F0E8;padding:clamp(28px,4vw,56px) max(5vw,16px) clamp(56px,7vw,96px)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:clamp(28px,4vw,60px);align-items:center;max-width:1180px;margin:0 auto}
+.hero h1 b{color:var(--gold)}
+.hero .lead{color:#C9D3E2}
+.price{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:22px 0 16px}
+.price s{color:var(--mute);font-size:19px;white-space:nowrap}
+.price strong{font:700 56px/1 "Space Grotesk";white-space:nowrap}
+.price span{font-size:14px;color:var(--mute);line-height:1.35}
+.card{background:var(--paper);color:var(--ink);border-radius:18px;padding:22px 22px 18px;box-shadow:0 30px 70px -24px rgba(0,0,0,.6);position:relative}
+.card header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:6px}
+.card header b{font:700 18px "Space Grotesk"}
+.card header span{font-size:13px;color:var(--soft)}
+.route{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}
+.route li{display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:15px;font-weight:500}
+.route li i{width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font:700 13px "Space Grotesk";font-style:normal}
+.route li.done i{background:var(--ok);border-color:var(--ok);color:#fff}
+.route li.now i{background:var(--gold);border-color:var(--gold);color:#1E1405;box-shadow:0 0 0 5px rgba(232,163,61,.25)}
+.route li.key{font-weight:700}
+.route li small{display:block;font-size:12px;color:var(--soft);font-weight:500}
+.card footer{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--navy);color:#F3F0E8;font-size:14px}
+.card footer svg{flex:none}
+.card footer b{color:var(--gold2)}
+.pains{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px;margin-top:28px}
+.pain{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;font-size:16px}
+.pain q{display:block;font:600 18px/1.3 "Space Grotesk";margin-bottom:8px;quotes:"“" "”"}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4vw,56px);align-items:start}
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(17em,1fr));gap:14px;margin-top:30px}
+.mod{border:1px solid var(--edge);border-radius:14px;padding:18px 20px;background:rgba(255,255,255,.03)}
+.mod h3{display:flex;gap:10px;align-items:baseline}
+.mod h3 span{color:var(--gold);font-size:15px;white-space:nowrap}
+.mod ul{margin:0;padding-left:18px;color:#D3DBE7;font-size:15px}
+.mod.pci{border-color:var(--gold);background:rgba(232,163,61,.08)}
+.stack{display:grid;gap:12px;margin-top:26px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 20px}
+.item b{font-family:"Space Grotesk";font-size:18px}
+.item p{margin:2px 0 0;font-size:15px;color:var(--soft)}
+.item s{color:var(--soft);white-space:nowrap;font-size:15px}
+.total{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px 20px;font:700 19px "Space Grotesk"}
+.cal{width:100%;border-collapse:collapse;font-size:15px;background:#fff;border-radius:14px;overflow:hidden}
+.cal th,.cal td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.cal th{background:var(--navy);color:#F3F0E8;font:600 14px Inter}
+.cal td:first-child{font-weight:700;white-space:nowrap}
+.scroll{overflow-x:auto}
+.isnt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:26px}
+.isnt div{border-radius:14px;padding:20px 22px;background:#fff;border:1px solid var(--line)}
+.isnt ul{margin:0;padding-left:18px}
+.isnt li{margin-bottom:6px}
+.author{display:grid;grid-template-columns:minmax(0,.6fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.author img{border-radius:18px;aspect-ratio:4/5;object-fit:cover;object-position:50% 12%;width:100%}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:12px;margin:22px 0}
+.nums div{border-top:2px solid var(--gold);padding-top:8px}
+.nums b{display:block;font:700 30px/1.1 "Space Grotesk";white-space:nowrap}
+.nums span{font-size:14px;color:var(--mute)}
+.offer{max-width:640px;margin:0 auto;background:var(--paper);color:var(--ink);border-radius:20px;padding:clamp(24px,4vw,40px);box-shadow:0 30px 70px -24px rgba(0,0,0,.55);text-align:center}
+.offer ul{list-style:none;padding:0;margin:18px 0;text-align:left;display:grid;gap:8px}
+.offer li{padding-left:28px;position:relative}
+.offer li::before{content:"";position:absolute;left:4px;top:7px;width:12px;height:6px;border-left:2.5px solid var(--ok);border-bottom:2.5px solid var(--ok);transform:rotate(-45deg)}
+.offer .price{justify-content:center}
+.offer .price s,.offer .price span{color:var(--soft)}
+.offer .btn{width:100%}
+.guar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center;max-width:820px;margin:0 auto}
+.seal{width:112px;height:112px;border-radius:50%;border:3px solid var(--gold);display:grid;place-items:center;text-align:center;font:700 15px/1.1 "Space Grotesk";color:var(--ink);background:#fff}
+.seal b{display:block;font-size:34px}
+.faq{max-width:820px;margin:26px auto 0}
+.faq details{border-bottom:1px solid var(--line);padding:6px 0}
+.faq summary{cursor:pointer;font:600 18px "Space Grotesk";padding:12px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::after{content:"+";color:#B57618;font-size:22px}
+.faq details[open] summary::after{content:"–"}
+.faq p{color:var(--soft);font-size:16px}
+.final{text-align:center}
+.foot{background:var(--deep);color:var(--mute);font-size:13px;padding:28px max(5vw,16px);text-align:center}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap;padding:10px 16px;background:rgba(13,24,40,.96);color:#F3F0E8;font-size:15px}
+.bar .btn{min-height:46px;font-size:16px;padding:0 20px}
+.center{text-align:center}.center .lead{margin-inline:auto}
+
+.kicker{display:inline-block;font:600 13px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--gold2);border:1px solid rgba(244,195,110,.4);border-radius:99px;padding:5px 12px;margin:0 0 16px}
+.hvis{position:relative;display:grid;place-items:center;padding:10px 0 20px}
+.phone{width:min(300px,78vw);aspect-ratio:9/16;border-radius:34px;padding:9px;background:#0A1320;box-shadow:0 0 0 2px #2A3D5C,0 40px 80px -30px rgba(0,0,0,.8),0 0 120px -20px rgba(232,163,61,.35);transform:rotate(2deg);animation:float 6s ease-in-out infinite}
+.phone video{width:100%;height:100%;object-fit:cover;border-radius:26px;display:block;background:#0D1828}
+.chip{position:absolute;display:flex;align-items:center;gap:10px;background:var(--paper);color:var(--ink);border-radius:14px;padding:9px 14px 9px 9px;font-size:13px;line-height:1.25;box-shadow:0 18px 40px -16px rgba(0,0,0,.6)}
+.chip b{display:block;font:700 14px "Space Grotesk"}
+.chip img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:50% 15%}
+.chip.who{left:0;bottom:18%;animation:float 7s ease-in-out -2s infinite}
+.chip.ok{right:0;top:14%;animation:pop 5s ease-in-out infinite}
+.chip.ok i{width:34px;height:34px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:700}
+@keyframes float{50%{translate:0 -10px}}
+@keyframes pop{0%,8%{opacity:0;transform:scale(.85)}16%,80%{opacity:1;transform:none}92%,100%{opacity:0;transform:scale(.95)}}
+.pulse{animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 10px 26px -10px rgba(232,163,61,.7)}50%{box-shadow:0 10px 26px -10px rgba(232,163,61,.7),0 0 0 9px rgba(232,163,61,.16)}}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.rv.in{opacity:1;transform:none}
+.risk{list-style:none;margin:34px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;position:relative}
+.risk::before{content:"";position:absolute;left:0;right:0;top:23px;height:3px;background:linear-gradient(90deg,var(--gold),#C0392B);transform-origin:left;transform:scaleX(var(--p,0));transition:transform 1.4s ease}
+.risk li{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:62px 18px 18px;font-size:15px}
+.risk li i{position:absolute;top:4px;left:18px;width:40px;height:40px;border-radius:50%;background:var(--navy);color:var(--gold2);display:grid;place-items:center;font:700 16px "Space Grotesk";font-style:normal;box-shadow:0 0 0 5px var(--paper)}
+.risk li b{display:block;font:700 18px/1.25 "Space Grotesk";margin-bottom:6px}
+.risk li em{display:block;font-style:normal;color:#A3341F;font-weight:600;font-size:14px;margin-bottom:10px}
+.risk li span{display:block;border-top:1px dashed var(--line);padding-top:10px;color:var(--soft)}
+.risk li span::before{content:"No curso: ";font-weight:700;color:var(--ok)}
+.vs table,.cmp table{width:100%;border-collapse:collapse;font-size:15px}
+.vs{margin-top:22px}
+.vs th,.vs td,.cmp th,.cmp td{padding:11px 12px;border-bottom:1px solid var(--edge);text-align:left;vertical-align:top}
+.vs th,.cmp th{font:600 13px Inter;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.vs td:first-child,.cmp td:first-child{font-weight:600;color:#F3F0E8}
+.vs td:nth-child(2),.cmp td:nth-child(2){color:var(--mute)}
+.vs td:nth-child(2)::before,.cmp td:nth-child(2)::before{content:"✕ ";color:#E07A5F}
+.vs td:nth-child(3),.cmp td:nth-child(3){color:#F3F0E8}
+.vs td:nth-child(3)::before,.cmp td:nth-child(3)::before{content:"✓ ";color:#5BD08F;font-weight:700}
+.cmp{margin-top:28px;background:rgba(255,255,255,.03);border:1px solid var(--edge);border-radius:16px;padding:6px 16px;overflow-x:auto}
+.cmp td:nth-child(3){font-weight:600}
+.reels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:30px}
+.reel{margin:0}
+.reel video{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:20px;background:var(--navy);box-shadow:0 24px 50px -24px rgba(0,0,0,.5)}
+.reel figcaption{font:600 16px "Space Grotesk";margin-top:10px}
+.route li{transition:background .3s}
+.route li.tick i{animation:tick .5s ease}
+@keyframes tick{40%{transform:scale(1.25)}}
+@media(max-width:900px){.risk{grid-template-columns:repeat(2,minmax(0,1fr))}.risk::before{display:none}.hvis{order:0}.hero .hgrid{gap:22px}}
+@media(max-width:600px){.vs table,.cmp table{font-size:13.5px}.vs th,.vs td,.cmp th,.cmp td{padding:9px 6px}.risk{grid-template-columns:minmax(0,1fr)}.reels{grid-template-columns:repeat(4,72%);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}.reel{scroll-snap-align:start}.phone{width:min(230px,62vw)}.chip{font-size:12px}.chip.who{left:-4px}.chip.ok{right:-4px}.hero h1{font-size:31px}}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.phone,.chip,.pulse{animation:none}.risk::before{transition:none}}
+
+.rent{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:baseline;margin:24px 0 8px;font-weight:600}
+.rent b{font:700 32px "Space Grotesk";color:var(--gold2)}
+.rent input{grid-column:1/-1;width:100%;accent-color:var(--gold);height:28px}
+.paid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 16px}
+.paid div{background:rgba(255,255,255,.04);border:1px solid var(--edge);border-radius:14px;padding:14px 12px}
+.paid span{display:block;font-size:13px;color:var(--mute)}
+.paid b{display:block;font:700 clamp(18px,2vw,24px) "Space Grotesk";color:#FF8A73;white-space:nowrap}
+.years{display:grid;gap:8px}
+.years div{display:grid;grid-template-columns:80px 1fr auto;align-items:center;gap:12px;padding:14px 18px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--edge);font-weight:600}
+.years b{font:700 26px "Space Grotesk";color:var(--mute)}
+.years i{font-style:normal;font-size:22px;color:#E07A5F}
+.years div.y{background:rgba(232,163,61,.12);border-color:var(--gold)}
+.years div.y b{color:var(--gold2)}.years div.y i{color:#5BD08F}
+.years div:not(.y) span{color:var(--mute);text-decoration:line-through}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:clamp(36px,5vw,60px)}
+.stats div{border-top:3px solid var(--gold);padding-top:12px}
+.stats b{display:block;font:700 clamp(28px,3vw,40px)/1.1 "Space Grotesk";color:#F3F0E8}
+.stats span{font-size:15px;color:var(--mute)}
+.reels{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.paid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.hgrid,.two,.author{grid-template-columns:minmax(0,1fr)}.author img{max-width:340px}}
+@media(max-width:600px){.route{grid-template-columns:minmax(0,1fr)}.isnt,.guar{grid-template-columns:minmax(0,1fr)}.seal{margin:0 auto}.item{grid-template-columns:minmax(0,1fr)}.bar span{display:none}.price strong{font-size:46px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+.st{background:#FFFDF8;color:#14243A}
+.st .stk{display:inline-flex;align-items:center;gap:8px;font:600 13px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#C9852A}
+.st .stk::before{content:"";width:22px;height:2px;background:currentColor}
+.st h2{font-family:"Space Grotesk",Inter,sans-serif;color:#14243A;opacity:1}
+.st .stl{font-size:clamp(18px,1.6vw,20px);color:#5A6577;max-width:780px}
+.st .street{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:30px}
+.st .h{border-radius:22px;padding:26px 24px;position:relative;overflow:hidden}
+.st .h.ok{background:#EAF6EF;border:1px solid #BFE3CF;color:#14243A}
+.st .h.bad{background:#FBEDEA;border:1px solid #F0C6BC}
+.st .h svg{width:74px;height:62px;display:block;margin-bottom:12px}
+.st .h b.t{display:block;font:700 21px/1.2 "Space Grotesk",sans-serif;margin-bottom:4px}
+.st .h .sub{font-size:14.5px;color:#5A6577;margin:0 0 14px}
+.st .h ul{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:15.5px}
+.st .h li{padding-left:28px;position:relative;line-height:1.45}
+.st .h.ok li::before{content:"✓";position:absolute;left:4px;color:#2F9E68;font-weight:700}
+.st .h.bad li::before{content:"✕";position:absolute;left:4px;color:#D2553F;font-weight:700}
+.st .tag{position:absolute;top:22px;right:22px;font:700 12px/1 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;border-radius:99px;padding:7px 10px}
+.st .ok .tag{background:#2F9E68;color:#fff}.st .bad .tag{background:#D2553F;color:#fff}
+.st .lesson{margin-top:22px;background:#14243A;color:#EEF1F6;border-radius:22px;padding:clamp(22px,3vw,32px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;align-items:center}
+.st .lesson p.big{font:600 clamp(21px,2.3vw,27px)/1.3 "Space Grotesk",sans-serif;margin:0}
+.st .lesson p.big em{font-style:normal;color:#F4C36E}
+.st .lesson ul{margin:0;padding:0;list-style:none;display:grid;gap:10px;font-size:15.5px;color:#D3DBE7}
+.st .lesson li{padding-left:26px;position:relative}
+.st .lesson li::before{content:"";position:absolute;left:2px;top:9px;width:10px;height:10px;border-radius:50%;background:#E8A33D}
+.st .lesson li b{color:#fff}
+.st .rel{font-size:13px;color:#5A6577;margin:14px 0 0}
+@media(max-width:820px){.st .street,.st .lesson{grid-template-columns:minmax(0,1fr)}}
+.gal{background:#F3EEE3;color:#14243A}
+.gal .gk{display:inline-flex;align-items:center;gap:8px;font:600 13px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#C9852A}
+.gal .gk::before{content:"";width:22px;height:2px;background:currentColor}
+.gal h2{font-family:"Space Grotesk",Inter,sans-serif;color:#14243A}
+.gal .gl{font-size:clamp(17px,1.5vw,19px);color:#5A6577;max-width:720px}
+.gal .grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:26px}
+.gal figure{margin:0;position:relative;border-radius:16px;overflow:hidden;aspect-ratio:4/5;background:#ddd;box-shadow:0 18px 36px -24px rgba(20,36,58,.55)}
+.gal figure img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.gal figure:hover img{transform:scale(1.05)}
+.gal figcaption{position:absolute;left:8px;bottom:8px;background:rgba(13,24,40,.82);color:#fff;font:600 12px Inter,sans-serif;border-radius:99px;padding:5px 10px}
+.gal .ig{display:inline-flex;align-items:center;gap:10px;margin-top:22px;color:#14243A;font:600 16px Inter,sans-serif;text-decoration:none;border:2px solid #14243A;border-radius:12px;padding:12px 18px}
+.gal .ig:hover{background:#14243A;color:#fff}
+.gal .ig svg{width:20px;height:20px}
+@media(max-width:900px){.gal .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.gal .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+.gal .feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:26px}
+.gal .feat figure{aspect-ratio:3/4}
+.gal .feat figure.big figcaption{font-size:13.5px;padding:7px 12px;left:10px;bottom:10px;right:10px;border-radius:12px}
+.gal .new{display:inline-block;background:#E8A33D;color:#1E1405;font:700 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:3px 7px;margin-right:6px}
+@media(max-width:620px){.gal .feat{grid-template-columns:repeat(2,minmax(0,1fr))}.gal .feat figure.big{grid-column:1/-1;aspect-ratio:4/5}}
+.who2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:26px}
+.who2 div{background:#fff;border:1px solid #E6DCC8;border-radius:20px;padding:24px 26px;box-shadow:0 14px 30px -24px rgba(20,36,58,.4)}
+.who2 b.tag{display:inline-block;background:#14243A;color:#F4C36E;border-radius:99px;padding:5px 14px;font:700 13px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;margin-bottom:10px}
+.who2 h3{margin:0 0 8px;font:700 24px/1.2 "Space Grotesk",sans-serif;color:#14243A}
+.who2 p{margin:0;color:#3D4A5E}
+.zero{margin-top:22px;display:flex;gap:16px;align-items:center;background:#EAF6EF;border-radius:18px;padding:18px 22px;color:#1F5E3E;font-weight:600}
+.zero i{font-style:normal;flex:none;width:44px;height:44px;border-radius:50%;background:#2F9E68;color:#fff;display:grid;place-items:center;font-size:22px}
+.riskline{font-size:15px;margin:12px 0 0;color:#3D4A5E}
+@media(max-width:900px){.who2{grid-template-columns:minmax(0,1fr)}}
+
+
+.ladder{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ladder li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;font-size:15px}
+.ladder li span{display:block;font-weight:600}
+.ladder li small{display:block;font-size:12px;color:var(--soft)}
+.ladder li b{font:700 18px "Space Grotesk";white-space:nowrap}
+.ladder .bar2{grid-column:1/-1;height:8px;border-radius:99px;background:var(--sand);overflow:hidden}
+.ladder .bar2 i{display:block;height:100%;width:var(--w);background:linear-gradient(90deg,var(--gold),var(--gold2));transform-origin:left;animation:grow 1.2s ease both}
+@keyframes grow{from{transform:scaleX(0)}}
+.who3{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:14px;margin-top:26px}
+.who3 div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.tag{display:inline-block;font:600 12px Inter;letter-spacing:.06em;text-transform:uppercase;background:var(--navy);color:var(--gold2);border-radius:99px;padding:4px 10px;margin-bottom:10px}
+.fine{font-size:13px;color:var(--soft);margin-top:10px}
+.dark .fine{color:var(--mute)}
+@media (max-width:820px){.hgrid,.two,.author,.isnt{grid-template-columns:minmax(0,1fr)}.risk{grid-template-columns:minmax(0,1fr)}.guar{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}.bar span{font-size:13px}}
+
+.vid{max-width:400px;margin:28px auto 10px;border-radius:16px;overflow:hidden;box-shadow:0 30px 70px -24px rgba(0,0,0,.6);border:1px solid var(--edge);background:#000}
+.vid video{width:100%;display:block;aspect-ratio:9/16;background:#000}
+.esconder{display:none}
+.nesta{max-width:560px;margin:26px auto 0;text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(244,195,110,.25);border-radius:16px;padding:18px 20px}
+.nesta .nk{font:700 13px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--gold2);margin:0 0 10px}
+.nesta ol{margin:0;padding-left:20px;display:grid;gap:9px;color:#C9D3E2;font-size:15.5px;line-height:1.45}.nesta b{color:#fff}
+.vstack{margin:18px 0 6px;border-top:1px dashed #d8cfbf;padding-top:12px;display:grid;gap:6px;text-align:left}
+.vstack p{display:flex;justify-content:space-between;gap:12px;margin:0;font-size:14.5px;color:#4a5568}.vstack b{color:#14243A;white-space:nowrap}
+.vstack .tot{border-top:1px solid #d8cfbf;padding-top:8px;margin-top:4px;font-weight:700}.vstack .tot b{text-decoration:line-through;color:#8a94a3}
+.duv{margin:10px 0 0;text-align:center}.duv a{color:#1D3352;font-weight:600;font-size:14.5px}
+
+/* página de vendas escrita: leitura em coluna, preço só na oferta */
+body{padding-bottom:0}
+body.bar-on{padding-bottom:78px}
+.col{max-width:720px;margin:0 auto}
+.col p{font-size:clamp(17px,1.35vw,19px)}
+.col h2{margin-top:.2em}
+.hero2{background:radial-gradient(900px 480px at 80% 10%,rgba(232,163,61,.16),transparent 65%),var(--navy);color:#F3F0E8;padding:clamp(36px,5vw,72px) max(5vw,16px) clamp(48px,6vw,84px)}
+.hero2 h1{font-size:clamp(34px,5vw,60px);max-width:15em}
+.hero2 h1 b{color:var(--gold)}
+.hero2 .lead{color:#C9D3E2;max-width:36em}
+.hero2 .src{font-size:12px;color:var(--mute);margin-top:18px}
+.hero2 .src a{color:var(--mute)}
+.money{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:28px 0 6px;max-width:760px}
+.money div{border:1px solid var(--edge);border-radius:14px;padding:14px 16px;background:rgba(255,255,255,.04)}
+.money b{display:block;font:700 clamp(24px,3vw,34px)/1.05 "Space Grotesk";color:var(--gold2);white-space:nowrap}
+.money span{font-size:14px;color:#C9D3E2;line-height:1.35;display:block;margin-top:4px}
+.go{display:inline-flex;align-items:center;gap:8px;margin-top:22px;color:var(--gold2);font:600 16px Inter;text-decoration:none}
+.go::after{content:"↓"}
+.pull{font:600 clamp(22px,2.4vw,28px)/1.3 "Space Grotesk";border-left:4px solid var(--gold);padding:4px 0 4px 18px;margin:28px 0}
+.dark .pull{color:#F3F0E8}
+.photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:26px 0 8px}
+.photos img{border-radius:12px;aspect-ratio:4/5;object-fit:cover;width:100%}
+.cap{font-size:13px;color:var(--soft)}
+.journey{list-style:none;margin:24px 0;padding:0;display:grid;gap:8px;counter-reset:j}
+.journey li{counter-increment:j;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px}
+.journey li::before{content:counter(j);width:32px;height:32px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font:700 14px "Space Grotesk"}
+.journey li.late{border-color:#C0392B;background:#FDF1EE}
+.journey li.late::before{background:#C0392B;border-color:#C0392B;color:#fff}
+.journey li.early{border-color:var(--ok);background:#EEF8F2}
+.journey li.early::before{background:var(--ok);border-color:var(--ok);color:#fff}
+.journey small{grid-column:2;display:block;color:var(--soft);font-size:13px;margin-top:-8px}
+.cons{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:10px;margin:20px 0}
+.cons div{border:1px solid var(--edge);border-radius:12px;padding:14px 16px;background:rgba(255,255,255,.03);color:#D3DBE7;font-size:16px}
+.ladder{display:table;width:100%;border-collapse:collapse;font-size:16px;background:#fff;border-radius:14px;overflow:hidden;margin:20px 0 8px}
+.ladder th,.ladder td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left}
+.ladder thead,.ladder thead tr{background:var(--navy)}.ladder th{background:var(--navy);color:#F3F0E8;font:600 14px Inter}
+.ladder td:first-child{white-space:normal;width:38%}
+.ladder tr.hl td{background:#FFF6E6}
+.steps{display:grid;gap:12px;margin:22px 0}
+.step{display:grid;grid-template-columns:54px minmax(0,1fr);gap:14px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.step i{width:50px;height:50px;border-radius:12px;background:var(--navy);color:var(--gold2);display:grid;place-items:center;font:700 22px "Space Grotesk";font-style:normal}
+.step h3{margin:2px 0 4px}
+.step p{margin:0;font-size:16px;color:var(--soft)}
+.street{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:20px 0}
+.street div{border-radius:14px;padding:16px 18px;border:1px solid var(--line);background:#fff;font-size:16px}
+.street div.good{border-color:var(--ok)}
+.street div.bad{border-color:#C0392B}
+.street b{display:block;font:700 18px "Space Grotesk";margin-bottom:6px}
+.check{list-style:none;padding:0;margin:18px 0;display:grid;gap:10px}
+.check li{padding-left:30px;position:relative;font-size:17px}
+.check li::before{content:"";position:absolute;left:5px;top:8px;width:13px;height:7px;border-left:2.5px solid var(--ok);border-bottom:2.5px solid var(--ok);transform:rotate(-45deg)}
+.dark .check li{color:#E3E8F0}
+.anchor{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:22px 0}
+.anchor div{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:16px}
+.anchor div:last-child{border-bottom:0}
+.anchor s{color:var(--soft);white-space:nowrap}
+.anchor b{white-space:nowrap}
+.bigprice{margin:6px 0 4px;font:700 clamp(54px,8vw,78px)/1 "Space Grotesk";color:var(--ink)}
+.bigprice small{font-size:.3em;color:var(--soft);font-weight:600}
+.from{font:600 20px Inter;color:var(--soft)}
+.from s{color:#B04A3A}
+.clock{display:flex;justify-content:center;gap:8px;margin:14px 0 6px}
+.clock div{background:var(--navy);color:#F3F0E8;border-radius:10px;padding:8px 10px;min-width:62px}
+.clock b{display:block;font:700 24px/1 "Space Grotesk"}
+.clock span{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.paths{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:22px 0}
+.paths div{border-radius:14px;padding:18px 20px;border:1px solid var(--edge);background:rgba(255,255,255,.03);color:#D3DBE7;font-size:16px}
+.paths div.yes{border-color:var(--gold);background:rgba(232,163,61,.10)}
+.paths b{display:block;font:700 19px "Space Grotesk";color:#F3F0E8;margin-bottom:6px}
+.note{font-size:13px;color:var(--soft)}
+.bar{transform:translateY(110%);transition:transform .3s}
+.bar{visibility:hidden}.bar.on{transform:none;visibility:visible}
+.after{display:none!important}
+body.encerrada .promo{display:none!important}
+body.encerrada .after{display:block!important}body.encerrada span.after{display:inline!important}
+@media (max-width:720px){
+ .money{grid-template-columns:1fr}
+ .photos{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .photos img:nth-child(3){display:none}
+ .street,.paths{grid-template-columns:1fr}
+ .ladder td,.ladder th{padding:10px 10px;font-size:15px}
+}
+
+.hwrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);gap:48px;align-items:center}
+.hpic{margin:0}.hpic img{border-radius:18px;aspect-ratio:4/5;object-fit:cover;width:100%;box-shadow:0 30px 70px -24px rgba(0,0,0,.6)}
+.hpic figcaption{font-size:13px;color:var(--mute);margin-top:8px}
+@media (max-width:900px){.hwrap{grid-template-columns:1fr}.hpic{display:none}}
+</style>
+<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");fbq("init","439428815263584");fbq("track","PageView");fbq("track","ViewContent",{content_name:"Aula PRO",value:697,currency:"BRL"});</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=439428815263584&ev=PageView&noscript=1" alt=""></noscript>
+</head>
+<body>
+<header class="top"><div class="brand"><i>PRO</i>Método Construção Financiada</div><span>Para engenheiros, arquitetos, técnicos em edificações e construtores</span></header>
+
+<section class="hero2">
+ <div class="wrap hwrap"><div>
+  <span class="kicker">2027 · Minha Casa Minha Vida</span>
+  <h1>2027 vai ser o ano da construção financiada. <b>Quem ficar de fora vai deixar muito dinheiro na mesa.</b></h1>
+  <p class="lead">O FGTS já reservou R$ 144,5 bilhões para habitação em 2027. Esse dinheiro vai virar casa, e cada casa precisa de alguém que conduza a obra do crédito até a chave. Nesta página eu te mostro como engenheiros, arquitetos, técnicos e construtores estão ganhando com isso de várias formas, mesmo começando sem capital e sem contatos.</p>
+  <div class="money">
+   <div><b>R$ 144,5 bi</b><span>do FGTS para habitação em 2027</span></div>
+   <div><b>5 formas</b><span>de ganhar dinheiro com a mesma obra financiada</span></div>
+   <div><b>Por etapa</b><span>o banco paga a obra conforme a medição</span></div>
+  </div>
+  <a class="go" href="#armadilha">Leia até o fim: no final eu te faço um convite</a>
+  <p class="src">Fonte: Conselho Curador do FGTS, orçamento aprovado em 29/10/2026 (<a href="https://www.folhape.com.br/economia/fgts-aprova-orcamento-de-r-1445-bilhoes-para-habitacao-em-2027/521423/" target="_blank" rel="noopener">Folha de Pernambuco</a>).</p>
+ </div><figure class="hpic"><img src="../entregas/familia.jpg" alt="Eng. Elivelton com a família na entrega da casa"><figcaption>Entrega de casa financiada pela Caixa · ESANTOS</figcaption></figure></div>
+</section>
+
+<section class="band">
+ <div class="col">
+  <p>Se você é engenheiro, arquiteto, técnico ou construtor, sabe construir bem, mas tem mês que o telefone simplesmente não toca, presta atenção nos próximos minutos.</p>
+  <p>Porque eu vou te contar como um engenheiro recém-formado, sem dinheiro para investir e sem contatos, chegou a <b>dezenas de obras financiadas, mais de 100 processos aprovados na Caixa e mais de R$ 10 milhões em operações</b>.</p>
+  <p>Quando você entender o que está aqui, três coisas mudam no seu trabalho:</p>
+  <ul class="check">
+   <li><b>Você para de depender de indicação e de sorte.</b> Passa a saber onde estão as pessoas que querem construir e ainda não sabem que podem.</li>
+   <li><b>Você para de brigar por preço.</b> Quem conduz o cliente do crédito até a chave não é comparado com o orçamento do vizinho.</li>
+   <li><b>Você para de bancar a obra com o seu caixa.</b> Na obra financiada, o banco paga etapa por etapa, depois de cada medição.</li>
+  </ul>
+  <div class="photos">
+   <img src="../entregas/familia.jpg" alt="Eng. Elivelton com a família na entrega da casa" loading="lazy">
+   <img src="../entregas/fachada-preta.jpg" alt="Fachada da casa entregue, com laço na porta" loading="lazy">
+   <img src="../entregas/interior-entrega.jpg" alt="Eng. Elivelton apresentando a casa à cliente" loading="lazy">
+  </div>
+  <p class="cap">Casas entregues pela ESANTOS, financiadas pela Caixa.</p>
+  <p>E não é teoria. Uma dessas casas foi paga pela Caixa, etapa por etapa, conforme as medições. O cliente chegou achando que não tinha como construir: não deu um real de entrada, porque o que ele já tinha pago no lote foi aproveitado no financiamento. Ele não pediu três orçamentos. Fechou comigo porque eu mostrei que ele podia.</p>
+  <p>E deixa eu ser direto: isso não tem nada a ver com virar influenciador ou ter milhares de seguidores. Você não precisa ser correspondente bancário, nem conhecer o gerente do banco, nem largar o que já faz. Não importa se você é recém-formado ou se já tem anos de obra. Depende de entrar no lugar certo, na hora certa.</p>
+ </div>
+</section>
+
+<section class="band sand">
+ <div class="col author">
+  <img src="../autor-obra.jpg" alt="Eng. Civil Elivelton Santos na obra" loading="lazy">
+  <div>
+   <h2>Muito prazer, eu sou o Elivelton Santos</h2>
+   <p>Engenheiro civil e dono da ESANTOS Engenharia e Arquitetura, em Angatuba, no interior de São Paulo.</p>
+   <p>Quando me formei, eu me sentia preparado para construir qualquer casa. Mas, quando saí do emprego para empreender, tomei um choque: <b>conhecimento técnico não faz o telefone tocar.</b> Tentei projeto estrutural, complementar, arquitetônico, administração de obra. Comprei curso de marketing e de gestão. Continuava faltando o principal: cliente.</p>
+   <p>Até que parei de perguntar "como eu posso ser um engenheiro melhor?" e comecei a perguntar <b>"por que um cliente escolheria justamente a minha empresa?"</b>. Essa pergunta mudou a minha carreira.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="armadilha">
+ <div class="col">
+  <h2>Por que tanto profissional bom tem tão pouco cliente?</h2>
+  <p>A maioria acha que é falta de marketing. Outros culpam a cidade pequena, o mercado saturado, o preço. Tem quem ache que precisa de mais uma pós, mais um software.</p>
+  <p class="pull">Não é nada disso. O motivo real eu chamo de Armadilha do Técnico.</p>
+  <p>A Armadilha do Técnico é acreditar que saber construir traz cliente. Quem cai nela vende engenharia: projeto, administração, obra avulsa. E fica esperando o cliente chegar pronto, com o dinheiro na mão.</p>
+  <p>Agora olha como o cliente decide com quem vai construir:</p>
+  <ol class="journey">
+   <li class="early">Ele sonha com a casa<small>Aqui quase nenhum profissional está presente</small></li>
+   <li class="early">Ele acha que não consegue<small>É aqui que quem conduz o processo entra</small></li>
+   <li>Vai ao banco, ao corretor, ao correspondente</li>
+   <li>O crédito fica resolvido</li>
+   <li class="late">Só então ele procura quem vai construir<small>Pede três, cinco, dez orçamentos e escolhe pelo preço</small></li>
+  </ol>
+  <p>Percebe? Quem vende só engenharia chega no último minuto da decisão, quando o cliente já está comparando. Aí não importa o quanto você é bom: você é só mais um número na planilha.</p>
+ </div>
+</section>
+
+<section class="band dark">
+ <div class="col">
+  <h2>As consequências você provavelmente conhece</h2>
+  <div class="cons">
+   <div>Guerra de preço em cada orçamento</div>
+   <div>Projeto vendido barato</div>
+   <div>Obra bancada com o seu caixa e recebida atrasada</div>
+   <div>Cliente que some quando a obra acaba</div>
+   <div>Aquele mês em que o telefone não toca</div>
+  </div>
+  <p class="pull">O que funciona é o contrário: entrar antes do dinheiro. Isso é a Obra Financiada Completa.</p>
+  <p>Você encontra a pessoa que quer uma casa e acha que não pode. Mostra que ela pode, viabiliza o financiamento pela Caixa, cuida da documentação e dos projetos, aprova na engenharia do banco, executa a obra e entrega a chave. O cliente não compra engenharia. Ele compra a casa.</p>
+  <ul class="check">
+   <li><b>O mercado é enorme e pouco dominado.</b> A maioria dos profissionais nem sabe por onde começar um processo na Caixa. Enquanto eles disputam as mesmas obras, você fala com gente que nem imaginava que podia construir.</li>
+   <li><b>Quem conduz desde o primeiro cálculo não é comparado por preço.</b> Você deixa de ser um orçamento e passa a ser a solução.</li>
+   <li><b>O banco paga por etapa medida.</b> A engenharia da Caixa mede o que foi feito e o recurso daquela etapa sai. Você não banca a obra inteira, só o giro de uma etapa.</li>
+  </ul>
+ </div>
+</section>
+
+<section class="band">
+ <div class="col">
+  <h2>Uma mesma obra, várias formas de ganhar dinheiro</h2>
+  <p>E aqui está o que pouca gente percebe: na obra financiada você escolhe quanto da jornada quer assumir. Você não fica preso a uma única forma de ganhar. Pode começar pela mais simples e crescer.</p>
+  <table class="ladder">
+   <thead><tr><th>Como você ganha</th><th>O que você faz</th></tr></thead>
+   <tbody>
+    <tr><td><b>1. Assessoria do processo</b></td><td>Conduz o crédito, a documentação e as liberações, sem assentar um tijolo</td></tr>
+    <tr><td><b>2. Projetos + assessoria</b></td><td>Entrega a solução completa até a aprovação na Caixa</td></tr>
+    <tr><td><b>3. Administração da obra</b></td><td>Planeja, acompanha e mede cada etapa</td></tr>
+    <tr><td><b>4. Empreitada de mão de obra</b></td><td>Monta e gerencia a equipe que executa</td></tr>
+    <tr class="hl"><td><b>5. Empreitada total</b></td><td>Projeto, processo, material e entrega da chave</td></tr>
+   </tbody>
+  </table>
+  <p class="note">Na ESANTOS a gente trabalha em todos esses níveis. Tem profissional que começa só viabilizando e aprovando, e depois cresce para a execução.</p>
+  <h3 style="margin-top:34px">Duas casas na mesma rua</h3>
+  <p>Duas famílias começaram a construir quase ao mesmo tempo, as duas pela Caixa.</p>
+  <div class="street">
+   <div class="good"><b>Com quem conduziu</b>Casa de R$ 210 mil conduzida pela ESANTOS do início ao fim. Pronta em 8 meses.</div>
+   <div class="bad"><b>Só com quem executou</b>A entrada de R$ 42 mil virou muito mais, o dinheiro da medição foi parar em outra obra, vieram cobranças fora do combinado. Mudaram um ano e meio depois.</div>
+  </div>
+  <p>A diferença não foi técnica. Foi quem conduziu. E é exatamente essa pessoa que o cliente quer contratar.</p>
+ </div>
+</section>
+
+<section class="band sand">
+ <div class="col">
+  <h2>O caminho em 4 passos</h2>
+  <div class="steps">
+   <div class="step"><i>1</i><div><h3>Encontrar quem acha que não pode</h3><p>O seu cliente não procura engenheiro, procura uma casa. Você fala com ele antes do banco e mostra quanto a renda permite, quanto custa a casa e quanto sai do bolso. Uma simulação bem feita na primeira conversa vale mais que qualquer portfólio.</p></div></div>
+   <div class="step"><i>2</i><div><h3>Viabilizar</h3><p>Análise de crédito, simulação, documentação do cliente e do terreno e projetos, na ordem certa. É aqui que você descobre cedo se o cliente vai ser aprovado, antes de gastar semanas com projeto.</p></div></div>
+   <div class="step"><i>3</i><div><h3>Aprovar na engenharia da Caixa</h3><p>Projeto aprovado na prefeitura, orçamento, cronograma físico-financeiro e os documentos técnicos. Quando está certo, a aprovação anda. Quando está errado, a obra fica parada meses.</p></div></div>
+   <div class="step"><i>4</i><div><h3>Executar por medição e entregar</h3><p>Você executa conforme o cronograma, a Caixa mede, o recurso é liberado, e no fim vem a entrega da casa. Cada etapa paga a próxima.</p></div></div>
+  </div>
+  <p>Agora imagina 2027. O seu telefone tocando com gente que ouviu falar de você pela família que você ajudou. Obras pagas etapa por etapa pelo banco, sem a angústia do cliente que atrasa. E, no fim de cada obra, uma família recebendo a chave da primeira casa, sabendo que foi você que fez aquilo acontecer.</p>
+  <p class="pull">Você deixa de vender engenharia e passa a vender a realização de um sonho.</p>
+ </div>
+</section>
+
+<section class="band dark" id="oferta">
+ <div class="col">
+  <p>Então me responde. Você entendeu que o que trava o profissional não é falta de técnica, é a Armadilha do Técnico, certo? Viu que, entrando antes do dinheiro, num mercado que vai receber R$ 144,5 bilhões em 2027, você deixa de ser comparado por preço e pode ganhar de várias formas com a mesma obra? E viu que são quatro passos, que dá para aprender sem capital e sem rede de contatos, correto?</p>
+  <p>Eu poderia guardar isso só para a ESANTOS. Mas toda semana chega mensagem de colega dizendo "eu sei construir, mas não tenho cliente". Eu já estive exatamente nesse lugar.</p>
+  <h2 style="margin-top:28px">Por isso eu criei o <span style="color:var(--gold)">Método Construção Financiada PRO</span></h2>
+  <p>O treinamento em que eu te mostro, passo a passo, como funciona a construção financiada pela Caixa, da primeira conversa com o cliente até a entrega da casa, exatamente como acontece na prática.</p>
+  <ul class="check">
+   <li><b>Fase 1, Encontrar o cliente:</b> como falar com quem acha que não pode construir e fazer a simulação na primeira conversa.</li>
+   <li><b>Fase 2, Viabilizar:</b> análise de crédito, simulação, documentação e projetos, na ordem certa.</li>
+   <li><b>Fase 3, Aprovar:</b> aprovação na engenharia da Caixa e cronograma físico-financeiro.</li>
+   <li><b>Fase 4, Executar e entregar:</b> obra, medições, liberação dos recursos e entrega da casa.</li>
+   <li><b>Como faturar e crescer:</b> quanto cobrar em cada uma das 5 formas, proposta e contratos.</li>
+  </ul>
+  <p>É para você que é engenheiro, arquiteto, técnico ou construtor, sabe construir mas tem poucos clientes, está cansado de disputar obra por preço e quer um mercado com demanda o ano inteiro. Mesmo que seja recém-formado, nunca tenha feito um processo na Caixa ou trabalhe numa cidade pequena.</p>
+ </div>
+</section>
+
+<section class="band sand">
+ <div class="col">
+  <h2>Quanto vale isso?</h2>
+  <p>Quando fui decidir o valor, pensei em tudo que me custou chegar aqui: anos de tentativa e erro, cursos que não resolveram, processos que voltaram da Caixa e me fizeram perder meses. Uma consultoria individual comigo, para montar esse processo dentro da sua empresa, não sai por menos de <b>R$ 5 mil</b>.</p>
+  <p>E uma única obra conduzida, em qualquer uma das 5 formas, já paga este treinamento.</p>
+  <div class="anchor">
+   <div><span>Método Construção Financiada PRO (1 ano de acesso)</span><s>R$ 997</s></div>
+   <div><span>Grupo de membros por 1 ano</span><b>incluso</b></div>
+   <div><span>App do Método para o seu cliente</span><s>R$ 47</s></div>
+   <div><span>Skills de IA para orçar e planejar (8º dia)</span><s>R$ 97</s></div>
+   <div><span>20 projetos de casas MCMV (8º dia)</span><s>R$ 47</s></div>
+   <div><b>Tudo somado</b><s>R$ 1.188</s></div>
+  </div>
+ </div>
+</section>
+
+<section class="band dark">
+ <div class="offer">
+  <div class="promo">
+   <p style="font:600 15px Inter;letter-spacing:.06em;text-transform:uppercase;color:#B57618;margin:0">Turma fundadora · até 31/12, 23h59</p>
+   <p class="from">De <s>R$ 1.188</s> por apenas</p>
+   <p class="bigprice">R$ 697</p>
+   <p class="from" style="margin-bottom:6px">à vista no Pix, ou em até 12x no cartão</p>
+   <div class="clock" id="clock" aria-label="Tempo até o fim da turma fundadora"><div><b id="cd">0</b><span>dias</span></div><div><b id="ch">0</b><span>horas</span></div><div><b id="cm">0</b><span>min</span></div><div><b id="cs">0</b><span>seg</span></div></div>
+   <p class="note" style="margin-bottom:16px">Em 01/01 o PRO volta para R$ 997 e os bônus da turma fundadora saem.</p>
+  </div>
+  <div class="after">
+   <p class="from">Turma fundadora encerrada. Valor atual:</p>
+   <p class="bigprice">R$ 997</p>
+  </div>
+  <ul>
+   <li>Método Construção Financiada PRO, com as aulas novas da turma fundadora</li>
+   <li>Grupo de membros e acesso por 1 ano</li>
+   <li>App do Método para o seu cliente</li>
+   <li>Skills de IA e 20 projetos MCMV (8º dia)</li>
+   <li>7 dias de garantia incondicional</li>
+  </ul>
+  <a class="btn buy" href="https://pay.kiwify.com.br/5pzi8k7?src=vendas-pro">Quero entrar na turma fundadora</a>
+  <p class="note" style="margin-top:12px">Pagamento seguro pela Kiwify. Acesso na hora, no seu e-mail.</p>
+ </div>
+</section>
+
+<section class="band">
+ <div class="guar">
+  <div class="seal"><span><b>7</b>dias</span></div>
+  <div>
+   <h2>O risco é todo meu</h2>
+   <p>Entra, assiste as aulas, usa as ferramentas. Se por qualquer motivo achar que não é para você, pede o reembolso na própria Kiwify em até 7 dias e recebe 100% de volta. Sem perguntas.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band dark">
+ <div class="col">
+  <h2>Agora você tem dois caminhos</h2>
+  <div class="paths">
+   <div><b>Caminho 1</b>Fechar esta página, voltar para a rotina e continuar esperando o cliente chegar pronto, disputando cada obra por preço. Daqui a um ano, a mesma luta, enquanto outro ocupa o seu espaço em 2027.</div>
+   <div class="yes"><b>Caminho 2</b>Entrar agora na turma fundadora e, daqui a algumas semanas, estar fazendo a sua primeira simulação na frente de uma família que nem sabia que podia construir.</div>
+  </div>
+  <p>O dinheiro do Minha Casa Minha Vida em 2027 já está reservado. A pergunta é se essas famílias vão construir com você ou com outro.</p>
+  <p class="center" style="margin-top:26px"><a class="btn buy" href="https://pay.kiwify.com.br/5pzi8k7?src=vendas-pro"><span class="promo">Garantir minha vaga por R$ 697</span><span class="after">Garantir minha vaga</span></a></p>
+ </div>
+</section>
+
+<section class="band sand">
+ <div class="col">
+  <h2>Perguntas frequentes</h2>
+  <div class="faq" id="faq"></div>
+  <p class="center" style="margin-top:22px"><a href="https://wa.me/5515997163821?text=Tenho%20uma%20d%C3%BAvida%20sobre%20o%20PRO" target="_blank" rel="noopener" style="color:var(--ink)">Tirar uma dúvida no WhatsApp antes de comprar</a></p>
+ </div>
+</section>
+
+<footer class="foot">Método Construção Financiada PRO · Eng. Civil Elivelton Santos · ESANTOS Engenharia e Arquitetura<br>Material educacional sem vínculo com a Caixa Econômica Federal. Não garante aprovação de crédito nem resultado financeiro.</footer>
+
+<div class="bar" id="bar"><span class="promo">PRO · R$ 697 até 31/12</span><span class="after">Método Construção Financiada PRO</span><a class="btn buy" href="https://pay.kiwify.com.br/5pzi8k7?src=vendas-pro">Garantir vaga</a></div>
+<script>
+{
+const DEADLINE=new Date('2026-12-31T23:59:59-03:00').getTime();
+if(Date.now()>DEADLINE)document.body.classList.add('encerrada');
+const faq=[["Sou técnico em edificações ou construtor. É para mim?","É. O curso mostra quem assina o quê: o que cabe no seu registro e quando trabalhar com um responsável técnico parceiro."],["As aulas já estão liberadas?","A maior parte já está no acesso. As aulas novas da turma fundadora entram na área de membros conforme forem liberadas, sem custo a mais."],["Por quanto tempo tenho acesso?","1 ano ao curso e ao grupo de membros. No checkout dá para escolher acesso vitalício por mais R$97, com todas as atualizações."],["Preciso pagar o Claude para usar as skills de IA?","Não para uma obra: o plano grátis do Claude usa as skills, com limite de uso. Para várias obras no dia a dia, o Claude Pro (cerca de US$20 por mês) vale a pena."],["E se eu não gostar?","Em até 7 dias você pede o reembolso na Kiwify e recebe 100% de volta."]];
+document.getElementById('faq').innerHTML=faq.map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
+const q=location.search.slice(1);
+document.querySelectorAll('a.buy').forEach(a=>{a.href=a.href+(q?'&'+q:'');a.addEventListener('click',()=>{try{fbq('track','InitiateCheckout',{content_name:'Método Construção Financiada PRO',value:697,currency:'BRL'})}catch(e){}})});
+const pad=n=>String(n).padStart(2,'0');
+function tick(){let s=Math.max(0,Math.floor((DEADLINE-Date.now())/1000));document.getElementById('cd').textContent=Math.floor(s/86400);document.getElementById('ch').textContent=pad(Math.floor(s%86400/3600));document.getElementById('cm').textContent=pad(Math.floor(s%3600/60));document.getElementById('cs').textContent=pad(s%60);if(s===0)document.body.classList.add('encerrada')}
+tick();setInterval(tick,1000);
+const bar=document.getElementById('bar'),of=document.getElementById('oferta');let seen=false;
+function chk(){const r=of.getBoundingClientRect();const on=r.top<innerHeight*0.6;bar.classList.toggle('on',on);document.body.classList.toggle('bar-on',on);if(on&&!seen){seen=true;try{fbq('track','ViewContent',{content_name:'Oferta PRO pagina de vendas'})}catch(e){}}}
+addEventListener('scroll',chk,{passive:true});chk();
+}
+</script>
+</body>
+</html>
